@@ -1,6 +1,6 @@
 import { Outlet } from "react-router"
 import CommonLayout from "./components/layout/commonLayout"
-import Navbar from "./components/layout/Navbar"
+import Navbar from "./components/Navbar"
 import Footer from "./components/layout/Footer"
 
 
@@ -9,7 +9,7 @@ function App() {
 
   return (
     <CommonLayout>
-      <Navbar />
+      <Navbar/>
      <div className="min-h-screen">
        <Outlet />
      </div>
