@@ -11,6 +11,8 @@ const page = (load: () => Promise<{ default: React.ComponentType }>) => lazy(loa
 
 const ComingSoon = page(() => import("@/pages/dashboard/ComingSoon"));
 const Overview = page(() => import("@/pages/dashboard/Overview"));
+const Tours = page(() => import("@/pages/dashboard/Tours"));
+const Destinations = page(() => import("@/pages/dashboard/Destinations"));
 
 export const router = createBrowserRouter([
   {
@@ -28,8 +30,8 @@ export const router = createBrowserRouter([
     path: "/admin",
     children: [
       { index: true, Component: Overview },
-      { path: "tours", Component: ComingSoon },
-      { path: "destinations", Component: ComingSoon },
+      { path: "tours", Component: Tours },
+      { path: "destinations", Component: Destinations },
       { path: "bookings", Component: ComingSoon },
       { path: "customers", Component: ComingSoon },
       { path: "guides", Component: ComingSoon },
