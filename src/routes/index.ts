@@ -20,6 +20,8 @@ const Guides = page(() => import("@/pages/dashboard/Guides"));
 const GuideDetail = page(() => import("@/pages/dashboard/GuideDetail"));
 const Transportation = page(() => import("@/pages/dashboard/Transportation"));
 const Hotels = page(() => import("@/pages/dashboard/Hotels"));
+const Payments = page(() => import("@/pages/dashboard/Payments"));
+const Reviews = page(() => import("@/pages/dashboard/Reviews"));
 
 export const router = createBrowserRouter([
   {
@@ -46,8 +48,8 @@ export const router = createBrowserRouter([
       { path: "guides/:id", Component: GuideDetail },
       { path: "transportation", Component: Transportation },
       { path: "hotels", Component: Hotels },
-      { path: "payments", Component: ComingSoon },
-      { path: "reviews", Component: ComingSoon },
+      { path: "payments", Component: Payments },
+      { path: "reviews", Component: Reviews },
       { path: "reports", Component: ComingSoon },
       { path: "settings", Component: ComingSoon },
       // old link kept working
