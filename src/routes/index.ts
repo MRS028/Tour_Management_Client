@@ -18,6 +18,8 @@ const Customers = page(() => import("@/pages/dashboard/Customers"));
 const CustomerDetail = page(() => import("@/pages/dashboard/CustomerDetail"));
 const Guides = page(() => import("@/pages/dashboard/Guides"));
 const GuideDetail = page(() => import("@/pages/dashboard/GuideDetail"));
+const Transportation = page(() => import("@/pages/dashboard/Transportation"));
+const Hotels = page(() => import("@/pages/dashboard/Hotels"));
 
 export const router = createBrowserRouter([
   {
@@ -42,8 +44,8 @@ export const router = createBrowserRouter([
       { path: "customers/:id", Component: CustomerDetail },
       { path: "guides", Component: Guides },
       { path: "guides/:id", Component: GuideDetail },
-      { path: "transportation", Component: ComingSoon },
-      { path: "hotels", Component: ComingSoon },
+      { path: "transportation", Component: Transportation },
+      { path: "hotels", Component: Hotels },
       { path: "payments", Component: ComingSoon },
       { path: "reviews", Component: ComingSoon },
       { path: "reports", Component: ComingSoon },
