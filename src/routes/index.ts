@@ -9,7 +9,7 @@ import { createBrowserRouter, redirect } from "react-router";
 // Dashboard pages are code-split so the public site stays light.
 const page = (load: () => Promise<{ default: React.ComponentType }>) => lazy(load);
 
-const ComingSoon = page(() => import("@/pages/dashboard/ComingSoon"));
+const NotFound = page(() => import("@/pages/dashboard/NotFound"));
 const Overview = page(() => import("@/pages/dashboard/Overview"));
 const Tours = page(() => import("@/pages/dashboard/Tours"));
 const Destinations = page(() => import("@/pages/dashboard/Destinations"));
@@ -22,6 +22,8 @@ const Transportation = page(() => import("@/pages/dashboard/Transportation"));
 const Hotels = page(() => import("@/pages/dashboard/Hotels"));
 const Payments = page(() => import("@/pages/dashboard/Payments"));
 const Reviews = page(() => import("@/pages/dashboard/Reviews"));
+const Reports = page(() => import("@/pages/dashboard/Reports"));
+const Settings = page(() => import("@/pages/dashboard/Settings"));
 
 export const router = createBrowserRouter([
   {
@@ -50,10 +52,11 @@ export const router = createBrowserRouter([
       { path: "hotels", Component: Hotels },
       { path: "payments", Component: Payments },
       { path: "reviews", Component: Reviews },
-      { path: "reports", Component: ComingSoon },
-      { path: "settings", Component: ComingSoon },
+      { path: "reports", Component: Reports },
+      { path: "settings", Component: Settings },
       // old link kept working
       { path: "analytics", loader: () => redirect("/admin/reports") },
+      { path: "*", Component: NotFound },
     ],
   },
   {

@@ -60,7 +60,7 @@ export function DestinationFormDialog({ open, onOpenChange, destination, onSubmi
           <DialogDescription>Destinations group your tours and appear on the public site.</DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form id="destination-form" onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 sm:grid-cols-2">
+          <form id="destination-form" onSubmit={form.handleSubmit(onSubmit)} className="grid items-start gap-4 sm:grid-cols-2">
             <FormField
               control={form.control}
               name="name"

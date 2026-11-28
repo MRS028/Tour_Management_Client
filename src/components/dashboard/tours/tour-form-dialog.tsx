@@ -88,7 +88,7 @@ export function TourFormDialog({ open, onOpenChange, tour, onSubmit }: TourFormD
         </DialogHeader>
 
         <Form {...form}>
-          <form id="tour-form" onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 sm:grid-cols-2">
+          <form id="tour-form" onSubmit={form.handleSubmit(onSubmit)} className="grid items-start gap-4 sm:grid-cols-2">
             <FormField
               control={form.control}
               name="name"

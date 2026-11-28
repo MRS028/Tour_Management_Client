@@ -53,7 +53,7 @@ export function GuideFormDialog({ open, onOpenChange, onSubmit }: { open: boolea
           <DialogDescription>They will get an invite to set up their guide profile.</DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form id="guide-form" onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 sm:grid-cols-2">
+          <form id="guide-form" onSubmit={form.handleSubmit(onSubmit)} className="grid items-start gap-4 sm:grid-cols-2">
             {text("name", "Full name", "Jane Doe")}
             {text("email", "Email", "jane@tourpro.app")}
             {text("phone", "Phone", "+44 20 7946 0000")}
