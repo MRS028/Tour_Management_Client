@@ -14,6 +14,10 @@ const Overview = page(() => import("@/pages/dashboard/Overview"));
 const Tours = page(() => import("@/pages/dashboard/Tours"));
 const Destinations = page(() => import("@/pages/dashboard/Destinations"));
 const Bookings = page(() => import("@/pages/dashboard/Bookings"));
+const Customers = page(() => import("@/pages/dashboard/Customers"));
+const CustomerDetail = page(() => import("@/pages/dashboard/CustomerDetail"));
+const Guides = page(() => import("@/pages/dashboard/Guides"));
+const GuideDetail = page(() => import("@/pages/dashboard/GuideDetail"));
 
 export const router = createBrowserRouter([
   {
@@ -34,8 +38,10 @@ export const router = createBrowserRouter([
       { path: "tours", Component: Tours },
       { path: "destinations", Component: Destinations },
       { path: "bookings", Component: Bookings },
-      { path: "customers", Component: ComingSoon },
-      { path: "guides", Component: ComingSoon },
+      { path: "customers", Component: Customers },
+      { path: "customers/:id", Component: CustomerDetail },
+      { path: "guides", Component: Guides },
+      { path: "guides/:id", Component: GuideDetail },
       { path: "transportation", Component: ComingSoon },
       { path: "hotels", Component: ComingSoon },
       { path: "payments", Component: ComingSoon },
