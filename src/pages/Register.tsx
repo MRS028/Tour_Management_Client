@@ -55,12 +55,9 @@ export function RegisterForm() {
   });
 
   // 2. Define a submit handler.
-  function onSubmit(values: RegisterFormValues) {
-    // This is where you would call your API to create a new user
-    console.log("Registration submitted with:", values);
-    // After successful registration, you might redirect or show a success message
-  }
-
+  const onSubmit = (values: RegisterFormValues) => {
+    console.log(values);
+  };
   return (
     <div className="flex min-h-screen items-center justify-center p-4 sm:p-6 bg-gray-50 dark:bg-gray-900">
       <Card className="w-full max-w-sm">
