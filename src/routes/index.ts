@@ -1,6 +1,7 @@
 import { lazy } from "react";
 import App from "@/App";
 import About from "@/pages/About";
+import Home from "@/pages/public/Home";
 import { createBrowserRouter, redirect } from "react-router";
 
 // Dashboard pages are code-split (rendered inside AdminLayout's <Suspense>).
@@ -27,6 +28,7 @@ export const router = createBrowserRouter([
     Component: App,
     path: "/",
     children: [
+      { index: true, Component: Home },
       {
         Component: About,
         path: "about",

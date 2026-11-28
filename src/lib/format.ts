@@ -17,6 +17,9 @@ const compactFormatter = new Intl.NumberFormat("en-US", {
 
 export const formatCurrency = (value: number) => currencyFormatter.format(value);
 
+/** Public site prices are in Bangladeshi Taka, matching the backend. */
+export const formatBDT = (value: number) => `৳${value.toLocaleString("en-IN")}`;
+
 export const formatCompactCurrency = (value: number) =>
   `$${compactFormatter.format(value)}`;
 
