@@ -11,12 +11,15 @@ interface StatCardProps {
   change?: number;
   comparison?: string;
   trend?: number[];
+  /** set for metrics where going down is good (e.g. cancellations) */
+  lowerIsBetter?: boolean;
   className?: string;
 }
 
 /** Compact KPI card: icon, big metric, growth chip and a tiny sparkline. */
-export function StatCard({ label, value, icon: Icon, change, comparison = "vs last month", trend, className }: StatCardProps) {
-  const positive = (change ?? 0) >= 0;
+export function StatCard({ label, value, icon: Icon, change, comparison = "vs last month", trend, lowerIsBetter, className }: StatCardProps) {
+  const up = (change ?? 0) >= 0;
+  const positive = lowerIsBetter ? !up : up;
 
   return (
     <Card className={cn("gap-0 rounded-2xl py-5 shadow-none transition-colors hover:border-primary/30", className)}>
@@ -38,7 +41,7 @@ export function StatCard({ label, value, icon: Icon, change, comparison = "vs la
                     positive ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive",
                   )}
                 >
-                  {positive ? <ArrowUpRight className="size-3" /> : <ArrowDownRight className="size-3" />}
+                  {up ? <ArrowUpRight className="size-3" /> : <ArrowDownRight className="size-3" />}
                   {Math.abs(change).toFixed(1)}%
                 </span>
                 <span className="text-muted-foreground">{comparison}</span>

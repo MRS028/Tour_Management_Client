@@ -13,6 +13,7 @@ const ComingSoon = page(() => import("@/pages/dashboard/ComingSoon"));
 const Overview = page(() => import("@/pages/dashboard/Overview"));
 const Tours = page(() => import("@/pages/dashboard/Tours"));
 const Destinations = page(() => import("@/pages/dashboard/Destinations"));
+const Bookings = page(() => import("@/pages/dashboard/Bookings"));
 
 export const router = createBrowserRouter([
   {
@@ -32,7 +33,7 @@ export const router = createBrowserRouter([
       { index: true, Component: Overview },
       { path: "tours", Component: Tours },
       { path: "destinations", Component: Destinations },
-      { path: "bookings", Component: ComingSoon },
+      { path: "bookings", Component: Bookings },
       { path: "customers", Component: ComingSoon },
       { path: "guides", Component: ComingSoon },
       { path: "transportation", Component: ComingSoon },
