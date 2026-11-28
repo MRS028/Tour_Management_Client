@@ -34,7 +34,6 @@ export default function Bookings() {
         setStatus,
         email: (b) => toast.success("Email drafted", { description: `Message to ${b.customerEmail} is ready in your outbox.` }),
       }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
 

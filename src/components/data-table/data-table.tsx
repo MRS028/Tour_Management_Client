@@ -10,7 +10,6 @@ import {
   useReactTable,
   type ColumnDef,
   type ColumnFiltersState,
-  type FilterFn,
   type Row,
   type SortingState,
   type VisibilityState,
@@ -47,10 +46,6 @@ interface DataTableProps<TData, TValue> {
   pageSize?: number;
   onRowClick?: (row: TData) => void;
 }
-
-/** Filter fn for faceted filters: the cell value must be one of the selected options. */
-export const inArrayFilter: FilterFn<unknown> = (row, columnId, value: string[]) =>
-  value.includes(String(row.getValue(columnId)));
 
 /** Reusable shadcn/TanStack data table with search, facets, sorting, visibility and pagination. */
 export function DataTable<TData, TValue>({

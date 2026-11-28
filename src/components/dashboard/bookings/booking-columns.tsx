@@ -11,7 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
-import { inArrayFilter } from "@/components/data-table/data-table";
+import { inArrayFilter } from "@/components/data-table/filters";
 import { selectColumn } from "@/components/data-table/select-column";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import type { Booking, BookingStatus } from "@/data/bookings";

@@ -1,12 +1,9 @@
 import { lazy } from "react";
 import App from "@/App";
-import AdminLayout from "@/components/layout/AdminLayout";
 import About from "@/pages/About";
-import { LoginForm } from "@/pages/Login";
-import { RegisterForm } from "@/pages/Register";
 import { createBrowserRouter, redirect } from "react-router";
 
-// Dashboard pages are code-split so the public site stays light.
+// Dashboard pages are code-split (rendered inside AdminLayout's <Suspense>).
 const page = (load: () => Promise<{ default: React.ComponentType }>) => lazy(load);
 
 const NotFound = page(() => import("@/pages/dashboard/NotFound"));
@@ -37,7 +34,8 @@ export const router = createBrowserRouter([
     ],
   },
   {
-    Component: AdminLayout,
+    // the admin shell is loaded by the router itself, so no Suspense is needed above it
+    lazy: () => import("@/components/layout/AdminLayout").then((m) => ({ Component: m.default })),
     path: "/admin",
     children: [
       { index: true, Component: Overview },
@@ -60,11 +58,11 @@ export const router = createBrowserRouter([
     ],
   },
   {
-    Component: LoginForm,
+    lazy: () => import("@/pages/Login").then((m) => ({ Component: m.LoginForm })),
     path: "/login",
   },
   {
-    Component: RegisterForm,
+    lazy: () => import("@/pages/Register").then((m) => ({ Component: m.RegisterForm })),
     path: "/register",
   }
 ]);

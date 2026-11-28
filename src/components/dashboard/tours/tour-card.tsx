@@ -7,7 +7,7 @@ import { TourActions, type TourActionHandlers } from "./tour-actions";
 import type { Tour } from "@/data/tours";
 import { formatCurrency, formatShortDate } from "@/lib/format";
 
-export function seatsLeft(tour: Tour) {
+function seatsLeft(tour: Tour) {
   return tour.seatsTotal - tour.seatsBooked;
 }
 
