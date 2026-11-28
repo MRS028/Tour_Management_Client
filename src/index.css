@@ -149,12 +149,21 @@
     @apply border-border outline-ring/50;
   }
   html {
+    color-scheme: light;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
   body {
     @apply bg-background text-foreground font-sans;
     font-feature-settings: "cv11", "ss01";
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  /* thin, quiet scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
   }
   /* tabular numbers keep metrics and tables aligned */
   .tabular {

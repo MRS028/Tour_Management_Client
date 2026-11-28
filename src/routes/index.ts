@@ -1,10 +1,15 @@
+import { lazy } from "react";
 import App from "@/App";
 import AdminLayout from "@/components/layout/AdminLayout";
 import About from "@/pages/About";
-import Analytics from "@/pages/Analytics";
 import { LoginForm } from "@/pages/Login";
 import { RegisterForm } from "@/pages/Register";
-import { createBrowserRouter } from "react-router";
+import { createBrowserRouter, redirect } from "react-router";
+
+// Dashboard pages are code-split so the public site stays light.
+const page = (load: () => Promise<{ default: React.ComponentType }>) => lazy(load);
+
+const ComingSoon = page(() => import("@/pages/dashboard/ComingSoon"));
 
 export const router = createBrowserRouter([
   {
@@ -21,10 +26,20 @@ export const router = createBrowserRouter([
     Component: AdminLayout,
     path: "/admin",
     children: [
-      {
-        Component: Analytics,
-        path: "analytics",
-      },
+      { index: true, Component: ComingSoon },
+      { path: "tours", Component: ComingSoon },
+      { path: "destinations", Component: ComingSoon },
+      { path: "bookings", Component: ComingSoon },
+      { path: "customers", Component: ComingSoon },
+      { path: "guides", Component: ComingSoon },
+      { path: "transportation", Component: ComingSoon },
+      { path: "hotels", Component: ComingSoon },
+      { path: "payments", Component: ComingSoon },
+      { path: "reviews", Component: ComingSoon },
+      { path: "reports", Component: ComingSoon },
+      { path: "settings", Component: ComingSoon },
+      // old link kept working
+      { path: "analytics", loader: () => redirect("/admin/reports") },
     ],
   },
   {
