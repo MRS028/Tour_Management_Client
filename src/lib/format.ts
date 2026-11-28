@@ -1,3 +1,6 @@
+/** "Today" for the mock data set, so dates in the demo always look current. */
+export const MOCK_TODAY = "2026-11-29";
+
 /** Shared formatters — change CURRENCY here to switch the whole app (e.g. "BDT"). */
 export const CURRENCY = "USD";
 

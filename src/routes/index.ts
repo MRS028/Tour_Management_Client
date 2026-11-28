@@ -10,6 +10,7 @@ import { createBrowserRouter, redirect } from "react-router";
 const page = (load: () => Promise<{ default: React.ComponentType }>) => lazy(load);
 
 const ComingSoon = page(() => import("@/pages/dashboard/ComingSoon"));
+const Overview = page(() => import("@/pages/dashboard/Overview"));
 
 export const router = createBrowserRouter([
   {
@@ -26,7 +27,7 @@ export const router = createBrowserRouter([
     Component: AdminLayout,
     path: "/admin",
     children: [
-      { index: true, Component: ComingSoon },
+      { index: true, Component: Overview },
       { path: "tours", Component: ComingSoon },
       { path: "destinations", Component: ComingSoon },
       { path: "bookings", Component: ComingSoon },
