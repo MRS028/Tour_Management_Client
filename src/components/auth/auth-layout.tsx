@@ -21,8 +21,8 @@ const perks = [
 /** Split-screen layout for sign in, register, verification and password reset. */
 export function AuthLayout({ title, description, children, footer }: AuthLayoutProps) {
   return (
-    <div className="grid min-h-svh lg:grid-cols-[1fr_1.05fr]">
-      <div className="flex flex-col px-6 py-6 sm:px-10">
+    <div className="grid min-h-svh grid-cols-1 lg:grid-cols-[1fr_1.05fr]">
+      <div className="flex min-w-0 flex-col px-6 py-6 sm:px-10">
         <div className="flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2.5">
             <BrandMark />
@@ -33,7 +33,7 @@ export function AuthLayout({ title, description, children, footer }: AuthLayoutP
 
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10">
           <h1 className="font-display text-[2.3rem] leading-[1.1] text-balance">{title}</h1>
-          <div className="mt-3 text-muted-foreground">{description}</div>
+          <div className="mt-3 text-muted-foreground [overflow-wrap:anywhere]">{description}</div>
           <div className="mt-8">{children}</div>
           {footer && <div className="mt-6 text-center text-sm text-muted-foreground">{footer}</div>}
         </div>

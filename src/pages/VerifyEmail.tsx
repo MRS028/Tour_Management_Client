@@ -116,7 +116,7 @@ export default function VerifyEmail() {
       title="Check your email"
       description={
         <>
-          We sent a 6-digit code to <span className="font-medium text-foreground">{email}</span>. It expires in 10 minutes.
+          We sent a 6-digit code to <span className="font-medium break-all text-foreground">{email}</span>. It expires in 10 minutes.
         </>
       }
       footer={
@@ -157,13 +157,13 @@ export default function VerifyEmail() {
           >
             <InputOTPGroup>
               {[0, 1, 2].map((i) => (
-                <InputOTPSlot key={i} index={i} className="size-12 text-lg" aria-invalid={!!error} />
+                <InputOTPSlot key={i} index={i} className="size-9 text-base min-[360px]:size-10 sm:size-12 sm:text-lg" aria-invalid={!!error} />
               ))}
             </InputOTPGroup>
             <InputOTPSeparator />
             <InputOTPGroup>
               {[3, 4, 5].map((i) => (
-                <InputOTPSlot key={i} index={i} className="size-12 text-lg" aria-invalid={!!error} />
+                <InputOTPSlot key={i} index={i} className="size-9 text-base min-[360px]:size-10 sm:size-12 sm:text-lg" aria-invalid={!!error} />
               ))}
             </InputOTPGroup>
           </InputOTP>
