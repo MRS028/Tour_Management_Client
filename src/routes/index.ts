@@ -82,5 +82,13 @@ export const router = createBrowserRouter([
   {
     lazy: () => import("@/pages/VerifyEmail").then((m) => ({ Component: m.default })),
     path: "/verify-email",
+  },
+  {
+    lazy: () => import("@/pages/ForgotPassword").then((m) => ({ Component: m.default })),
+    path: "/forgot-password",
+  },
+  {
+    lazy: () => import("@/pages/ResetPassword").then((m) => ({ Component: m.default })),
+    path: "/reset-password",
   }
 ]);
