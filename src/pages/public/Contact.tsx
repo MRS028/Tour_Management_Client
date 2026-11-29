@@ -68,7 +68,6 @@ export default function Contact() {
   return (
     <>
       <PageHero
-        eyebrow="Contact"
         title="We'd love to help plan your trip"
         description="Questions about a tour, a booking or a custom group trip? Our team usually replies within a few hours."
         image={photo(PHOTOS.coconutBeach, 1800)}
@@ -149,7 +148,7 @@ export default function Contact() {
           </div>
 
           <section ref={faqRef} id="faq" className="scroll-mt-24">
-            <SectionHeading className="mb-4" eyebrow="FAQ" title="Common questions" />
+            <SectionHeading className="mb-4" title="Common questions" />
             <Accordion type="single" collapsible defaultValue="item-0" className="rounded-2xl border bg-card px-5">
               {faqs.map((f, i) => (
                 <AccordionItem key={f.q} value={`item-${i}`}>

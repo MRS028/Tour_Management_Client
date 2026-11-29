@@ -24,7 +24,6 @@ export default function PublicDestinations() {
   return (
     <>
       <PageHero
-        eyebrow="Destinations"
         title="Explore Bangladesh, one division at a time"
         description="Golden beaches in the south, tea gardens in the north-east, mangroves in the west — here is where we travel."
         image={photo(PHOTOS.greenHills, 1800)}

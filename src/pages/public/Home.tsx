@@ -1,116 +1,108 @@
 import { Link } from "react-router";
-import {
-  ArrowRight,
-  BadgeCheck,
-  CalendarCheck,
-  CreditCard,
-  Headset,
-  MapPinned,
-  Quote,
-  Search,
-  ShieldCheck,
-  Star,
-  Users,
-  Wallet,
-} from "lucide-react";
+import { ArrowRight, BadgeCheck, CreditCard, ShieldCheck, Star, Wallet } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Container, SectionHeading } from "@/components/public/section-heading";
 import { HeroSearch } from "@/components/public/hero-search";
 import { PublicTourCard, PublicTourCardSkeleton } from "@/components/public/public-tour-card";
 import { QueryError } from "@/components/public/query-state";
-import { Skeleton } from "@/components/ui/skeleton";
-import { NewsletterCta } from "@/components/public/newsletter-cta";
-import { testimonials } from "@/data/testimonials";
+import { PlanCta } from "@/components/public/plan-cta";
 import { useTours } from "@/api/tours";
 import { useDivisions } from "@/api/divisions";
+import { useLatestReviews } from "@/api/reviews";
 import { photo, PHOTOS } from "@/data/images";
-import { initials } from "@/lib/format";
+import { formatDate, initials } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { usePageMeta } from "@/hooks/usePageMeta";
 
-const stats = (tourCount?: number) => [
-  { value: "25k+", label: "Happy travelers", icon: Users },
-  { value: tourCount ? `${tourCount}+` : "—", label: "Curated tours", icon: MapPinned },
-  { value: "4.8/5", label: "Average rating", icon: Star },
-  { value: "24/7", label: "Traveler support", icon: Headset },
-];
-
 const reasons = [
-  { icon: BadgeCheck, title: "Handpicked experiences", text: "Every itinerary is tested by our team and run with licensed local guides." },
-  { icon: Wallet, title: "Honest, all-in pricing", text: "Transport, stays and guides included — no surprise fees at the destination." },
-  { icon: ShieldCheck, title: "Safe & insured trips", text: "Vetted vehicles, verified hotels and emergency support on every departure." },
-  { icon: CreditCard, title: "Easy, secure payment", text: "Pay with bKash, Nagad or card through SSLCommerz, with instant confirmation." },
+  { icon: BadgeCheck, title: "Local guides on every trip", text: "Licensed guides from the region you're visiting, who know the boatmen, the tea estates and the best time to arrive." },
+  { icon: Wallet, title: "One price, everything in it", text: "Transport, stays, entry tickets and the guide are in the price you see. Nothing to pay at the destination." },
+  { icon: ShieldCheck, title: "Small groups, checked stays", text: "Vehicles and hotels we've used ourselves, and a phone number that answers if anything goes wrong." },
+  { icon: CreditCard, title: "Pay the way you already do", text: "bKash, Nagad, Rocket or card through SSLCommerz. Your seat is confirmed the moment it's paid." },
 ];
 
 const steps = [
-  { icon: Search, title: "Choose your tour", text: "Browse by division or trip style and compare day-by-day plans." },
-  { icon: CalendarCheck, title: "Book in minutes", text: "Pick your departure, add travelers and pay securely online." },
-  { icon: MapPinned, title: "Just show up", text: "We handle tickets, stays and transfers — you enjoy the journey." },
+  { title: "Pick a trip", text: "Filter by region or style and read the day-by-day plan, what's included and how many seats are left." },
+  { title: "Pay to confirm", text: "Choose how many are travelling and pay online. The invoice lands in your inbox straight away." },
+  { title: "Meet your guide", text: "We send the meeting point before departure. From there, transport, stays and tickets are handled." },
 ];
 
 export default function Home() {
   usePageMeta({});
-  // live data: next departures first, and the busiest divisions
   const featured = useTours({ limit: 6, sort: "startDate" });
   const divisions = useDivisions();
+  const reviews = useLatestReviews(3);
   const topDivisions = [...(divisions.data?.data ?? [])].sort((a, b) => (b.tourCount ?? 0) - (a.tourCount ?? 0)).slice(0, 6);
+  const nextDepartures = featured.data?.data.slice(0, 4) ?? [];
+
+  const facts = [
+    { value: featured.data?.meta.total ?? "—", label: "tours on sale" },
+    { value: divisions.data?.data.length ?? "—", label: "divisions covered" },
+    { value: "1–10", label: "travelers per booking" },
+  ];
 
   return (
     <>
-      {/* Hero */}
-      <section className="relative isolate flex min-h-[92vh] items-center overflow-hidden pt-16">
-        <img src={photo(PHOTOS.tropicalBeach, 2000)} alt="" className="absolute inset-0 -z-10 size-full object-cover" fetchPriority="high" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-slate-950/70 via-slate-950/45 to-slate-950/80" />
-        <Container className="py-20 text-white">
-          <div className="max-w-3xl space-y-6">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-sm backdrop-blur">
-              <Star className="size-3.5 fill-amber-400 text-amber-400" /> Rated 4.8 by 25,000+ travelers
-            </span>
-            <h1 className="text-4xl leading-[1.1] font-semibold tracking-tight text-balance sm:text-5xl lg:text-6xl">
-              Discover the hidden beauty of <span className="text-indigo-300">Bangladesh</span>
-            </h1>
-            <p className="max-w-xl text-lg text-pretty text-white/80">
-              From the world's longest beach to cloud-wrapped hills and the mangroves of the Sundarbans — curated tours with local guides and everything taken care of.
-            </p>
-            <HeroSearch />
-            <div className="flex flex-wrap items-center gap-2 text-sm text-white/75">
-              <span>Popular:</span>
-              {featured.data?.data.slice(0, 4).map((t) => (
-                <Link key={t.slug} to={`/tours/${t.slug}`} className="rounded-full border border-white/20 px-3 py-1 transition-colors hover:bg-white/15 hover:text-white">
-                  {(t.location ?? t.title).split(",")[0]}
-                </Link>
-              ))}
+      {/* Hero: a flag-like split — green field, photo, and the red sun on the seam */}
+      <section className="relative isolate overflow-hidden bg-primary text-white dark:bg-[#0d3a2c]">
+        <div className="grid min-h-[min(860px,100svh)] lg:grid-cols-[minmax(0,1.22fr)_minmax(0,1fr)]">
+          <div className="relative order-2 flex items-center lg:order-1">
+            <div className="mx-auto w-full max-w-7xl px-4 pt-20 pb-16 md:px-6 lg:mr-0 lg:max-w-[48rem] lg:py-28 lg:pr-24 lg:pl-10 xl:pr-32">
+              <h1 className="font-display text-[2.9rem] leading-[1.02] text-balance sm:text-[3.6rem] lg:text-[3.6rem] xl:text-[4.4rem]">
+                See Bangladesh with the people who call it home.
+              </h1>
+              <p className="mt-6 max-w-lg text-lg leading-relaxed text-pretty text-white/80">
+                Small-group tours to Cox's Bazar, Sajek, Sylhet's tea gardens and the Sundarbans — transport, stays and a local guide included.
+              </p>
+              <HeroSearch className="mt-9" />
+              {nextDepartures.length > 0 && (
+                <p className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-white/70">
+                  <span>Leaving soon:</span>
+                  {nextDepartures.map((t) => (
+                    <Link key={t.slug} to={`/tours/${t.slug}`} className="text-white underline decoration-white/30 underline-offset-4 transition-colors hover:decoration-white">
+                      {(t.location ?? t.title).split(",")[0]}
+                    </Link>
+                  ))}
+                </p>
+              )}
             </div>
           </div>
-        </Container>
+
+          <div className="relative order-1 h-72 sm:h-96 lg:order-2 lg:h-auto">
+            <img src={photo(PHOTOS.tropicalBeach, 1800)} alt="Sunrise over the sea" className="absolute inset-0 size-full object-cover" fetchPriority="high" />
+            {/* the sun: straddles the seam like the disc on the flag */}
+            <span
+              aria-hidden
+              className="sun-rise absolute top-full left-[22%] size-36 -translate-x-1/2 -translate-y-1/2 rounded-full bg-sun shadow-[0_0_0_10px_rgb(244_42_65/0.12)] sm:size-44 lg:top-[38%] lg:left-0 lg:size-[clamp(11rem,15vw,15rem)]"
+            />
+          </div>
+        </div>
       </section>
 
-      {/* Stats */}
-      <Container className="relative z-10 -mt-12">
-        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border bg-border shadow-xl shadow-slate-900/5 md:grid-cols-4">
-          {stats(featured.data?.meta.total).map((s) => (
-            <div key={s.label} className="flex items-center gap-4 bg-card p-5 md:p-6">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                <s.icon className="size-5" />
-              </span>
-              <div>
-                <div className="tabular text-2xl font-semibold tracking-tight">{s.value}</div>
-                <div className="text-sm text-muted-foreground">{s.label}</div>
-              </div>
+      {/* Facts from the live catalogue */}
+      <Container>
+        <dl className="grid grid-cols-2 border-b py-8 md:grid-cols-3 md:divide-x">
+          {facts.map((f) => (
+            <div key={f.label} className="px-1 py-3 md:px-8 md:first:pl-0">
+              <dt className="sr-only">{f.label}</dt>
+              <dd>
+                <span className="tabular block font-display text-4xl">{f.value}</span>
+                <span className="text-sm text-muted-foreground">{f.label}</span>
+              </dd>
             </div>
           ))}
-        </div>
+        </dl>
       </Container>
 
       {/* Divisions */}
-      <Container className="py-20 md:py-24">
+      <Container className="py-20 md:py-28">
         <SectionHeading
-          eyebrow="Explore by region"
           title="From the coast to the hills"
           description="Pick a region to see every tour we run there."
           action={
-            <Button asChild variant="outline">
+            <Button asChild variant="outline" className="rounded-full">
               <Link to="/destinations">
                 All destinations <ArrowRight />
               </Link>
@@ -120,24 +112,26 @@ export default function Home() {
         {divisions.isError ? (
           <QueryError error={divisions.error} onRetry={() => divisions.refetch()} />
         ) : (
-          /* first tile is large: 3-col → [0 0 1][0 0 2][3 4 5] */
-          <div className="grid auto-rows-[220px] gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid auto-rows-[230px] gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {divisions.isLoading
-              ? Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className={cn("rounded-2xl", i === 0 && "sm:col-span-2 lg:row-span-2")} />)
+              ? Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className={cn("rounded-xl", i === 0 && "sm:col-span-2 lg:row-span-2")} />)
               : topDivisions.map((d, i) => (
                   <Link
                     key={d._id}
                     to={`/tours?division=${d._id}`}
-                    className={cn("group relative overflow-hidden rounded-2xl bg-muted", i === 0 && "sm:col-span-2 lg:row-span-2")}
+                    className={cn(
+                      "group relative overflow-hidden rounded-xl bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
+                      i === 0 && "sm:col-span-2 lg:row-span-2",
+                    )}
                   >
-                    <img src={d.thumbnail} alt={d.name} loading="lazy" className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+                    <img src={d.thumbnail} alt="" loading="lazy" className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/10 to-transparent" />
                     <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5 text-white">
                       <div className="min-w-0">
-                        <h3 className={cn("font-semibold tracking-tight", i === 0 ? "text-3xl" : "text-xl")}>{d.name}</h3>
-                        {d.description && <p className={cn("text-sm text-white/80", i === 0 ? "line-clamp-2 max-w-md" : "line-clamp-1")}>{d.description}</p>}
+                        <h3 className={cn("font-display leading-none", i === 0 ? "text-[2.6rem]" : "text-[1.75rem]")}>{d.name}</h3>
+                        {d.description && <p className={cn("mt-2 text-sm text-white/80", i === 0 ? "line-clamp-2 max-w-md" : "line-clamp-1")}>{d.description}</p>}
                       </div>
-                      <span className="shrink-0 rounded-full bg-white/90 px-2.5 py-1 text-xs font-medium text-slate-900">
+                      <span className="shrink-0 text-sm text-white/85">
                         {d.tourCount ?? 0} {d.tourCount === 1 ? "tour" : "tours"}
                       </span>
                     </div>
@@ -148,14 +142,13 @@ export default function Home() {
       </Container>
 
       {/* Featured tours */}
-      <section className="bg-muted/40 py-20 md:py-24">
+      <section className="border-y bg-card py-20 md:py-28">
         <Container>
           <SectionHeading
-            eyebrow="Most loved"
-            title="Featured tours this season"
-            description="Small groups, flexible departures and everything included."
+            title="Leaving in the next few months"
+            description="The soonest departures across every region, with seats still open."
             action={
-              <Button asChild>
+              <Button asChild className="rounded-full">
                 <Link to="/tours">
                   Browse all tours <ArrowRight />
                 </Link>
@@ -165,7 +158,7 @@ export default function Home() {
           {featured.isError ? (
             <QueryError error={featured.error} onRetry={() => featured.refetch()} />
           ) : (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
               {featured.isLoading
                 ? Array.from({ length: 6 }).map((_, i) => <PublicTourCardSkeleton key={i} />)
                 : featured.data?.data.map((t) => <PublicTourCard key={t._id} tour={t} />)}
@@ -174,98 +167,81 @@ export default function Home() {
         </Container>
       </section>
 
-      {/* Why us */}
-      <Container className="grid items-center gap-12 py-20 md:py-24 lg:grid-cols-2">
-        <div className="relative">
-          <img src={photo(PHOTOS.valleyRoad, 1200)} alt="Tea garden road" loading="lazy" className="aspect-[4/5] w-full rounded-3xl object-cover sm:aspect-[4/3] lg:aspect-[4/5]" />
-          <div className="absolute -right-2 -bottom-6 max-w-60 rounded-2xl border bg-card p-4 shadow-xl sm:right-6">
-            <div className="flex -space-x-2">
-              {testimonials.map((t) => (
-                <Avatar key={t.name} className="size-9 border-2 border-card">
-                  <AvatarImage src={t.avatar} alt="" />
-                  <AvatarFallback>{initials(t.name)}</AvatarFallback>
-                </Avatar>
-              ))}
-            </div>
-            <p className="mt-2 text-sm font-medium">3,200+ trips completed this year</p>
-            <p className="text-xs text-muted-foreground">98% of travelers would book again</p>
-          </div>
-        </div>
+      {/* Why us — a list, not a grid of boxes */}
+      <Container className="grid items-center gap-12 py-20 md:py-28 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
+        <img src={photo(PHOTOS.valleyRoad, 1200)} alt="A road winding through green hills" loading="lazy" className="aspect-[4/5] w-full rounded-xl object-cover sm:aspect-[4/3] lg:aspect-[4/5]" />
         <div>
-          <SectionHeading
-            className="mb-8"
-            eyebrow="Why TourPro"
-            title="Travel made simple, from booking to boarding"
-            description="We're a Dhaka-based team of travelers and guides who obsess over the details so your trip just works."
-          />
-          <div className="grid gap-5 sm:grid-cols-2">
+          <SectionHeading className="mb-6" title="What's taken care of" description="We're a Dhaka-based team of guides and planners. These are the things travelers tell us they came back for." />
+          <ul className="divide-y border-y">
             {reasons.map((r) => (
-              <div key={r.title} className="rounded-2xl border bg-card p-5 transition-colors hover:border-primary/30">
-                <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                  <r.icon className="size-5" />
-                </span>
-                <h3 className="mt-4 font-semibold">{r.title}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{r.text}</p>
-              </div>
+              <li key={r.title} className="flex gap-4 py-5">
+                <r.icon className="mt-0.5 size-5 shrink-0 text-primary" />
+                <div>
+                  <h3 className="font-semibold">{r.title}</h3>
+                  <p className="mt-1 text-pretty text-muted-foreground">{r.text}</p>
+                </div>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </Container>
 
-      {/* How it works */}
-      <section className="border-y bg-card py-20 md:py-24">
+      {/* How it works — a real sequence, so it's numbered */}
+      <section className="bg-primary py-20 text-primary-foreground md:py-28 dark:bg-[#0d3a2c] dark:text-white">
         <Container>
-          <SectionHeading align="center" eyebrow="How it works" title="Your trip in three easy steps" />
-          <div className="relative grid gap-10 md:grid-cols-3">
-            <div className="absolute top-7 right-[16%] left-[16%] hidden border-t-2 border-dashed md:block" />
+          <h2 className="max-w-xl font-display text-[2.1rem] leading-[1.1] md:text-[2.75rem]">Booking takes about three minutes</h2>
+          <ol className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
             {steps.map((s, i) => (
-              <div key={s.title} className="relative text-center">
-                <span className="relative mx-auto flex size-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/25">
-                  <s.icon className="size-6" />
-                  <span className="absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full border-2 border-card bg-brand-accent text-xs font-semibold text-white">
-                    {i + 1}
-                  </span>
-                </span>
-                <h3 className="mt-5 text-lg font-semibold">{s.title}</h3>
-                <p className="mx-auto mt-1 max-w-xs text-sm text-muted-foreground">{s.text}</p>
-              </div>
+              <li key={s.title} className="border-t border-white/25 pt-6">
+                <span className="font-display text-5xl text-white/50">{i + 1}</span>
+                <h3 className="mt-4 text-lg font-semibold">{s.title}</h3>
+                <p className="mt-2 max-w-sm leading-relaxed text-pretty text-white/75">{s.text}</p>
+              </li>
             ))}
-          </div>
+          </ol>
         </Container>
       </section>
 
-      {/* Testimonials */}
-      <Container className="py-20 md:py-24">
-        <SectionHeading align="center" eyebrow="Traveler stories" title="Loved by explorers across Bangladesh" />
-        <div className="grid gap-6 md:grid-cols-3">
-          {testimonials.map((t) => (
-            <figure key={t.name} className="flex flex-col rounded-2xl border bg-card p-6">
-              <Quote className="size-8 text-primary/25" />
-              <div className="mt-3 flex gap-0.5">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Star key={i} className={cn("size-4", i < t.rating ? "fill-amber-400 text-amber-400" : "text-muted-foreground/30")} />
-                ))}
-              </div>
-              <blockquote className="mt-3 flex-1 text-pretty">“{t.quote}”</blockquote>
-              <figcaption className="mt-6 flex items-center gap-3 border-t pt-4">
-                <Avatar className="size-10">
-                  <AvatarImage src={t.avatar} alt="" />
-                  <AvatarFallback>{initials(t.name)}</AvatarFallback>
-                </Avatar>
-                <div>
-                  <div className="text-sm font-medium">{t.name}</div>
-                  <div className="text-xs text-muted-foreground">
-                    {t.city} · {t.tour}
+      {/* Real reviews from travelers (hidden until there are some) */}
+      {!!reviews.data?.length && (
+        <Container className="py-20 md:py-28">
+          <SectionHeading title="From people who've been" />
+          <div className="grid gap-x-10 gap-y-12 md:grid-cols-3">
+            {reviews.data.map((r) => {
+              const tour = typeof r.tour === "object" ? r.tour : null;
+              return (
+                <figure key={r._id} className="flex flex-col">
+                  <div className="flex gap-0.5" aria-label={`${r.rating} out of 5`}>
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <Star key={i} className={cn("size-4", i < r.rating ? "fill-warning text-warning" : "text-muted-foreground/30")} />
+                    ))}
                   </div>
-                </div>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-      </Container>
+                  <blockquote className="mt-4 flex-1 font-display text-[1.35rem] leading-snug text-pretty">“{r.comment}”</blockquote>
+                  <figcaption className="mt-6 flex items-center gap-3">
+                    <Avatar className="size-10">
+                      <AvatarImage src={r.user?.picture} alt="" />
+                      <AvatarFallback>{initials(r.user?.name ?? "Traveler")}</AvatarFallback>
+                    </Avatar>
+                    <div className="text-sm">
+                      <div className="font-medium">{r.user?.name ?? "Traveler"}</div>
+                      <div className="text-muted-foreground">
+                        {tour ? (
+                          <Link to={`/tours/${tour.slug}`} className="hover:text-primary">{tour.title}</Link>
+                        ) : (
+                          formatDate(r.createdAt)
+                        )}
+                      </div>
+                    </div>
+                  </figcaption>
+                </figure>
+              );
+            })}
+          </div>
+        </Container>
+      )}
 
-      <Container className="pb-20 md:pb-24">
-        <NewsletterCta />
+      <Container className={cn("pb-20 md:pb-28", !reviews.data?.length && "pt-20 md:pt-28")}>
+        <PlanCta />
       </Container>
     </>
   );

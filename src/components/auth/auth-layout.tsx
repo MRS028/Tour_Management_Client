@@ -20,7 +20,7 @@ export function AuthLayout({ title, description, children, footer }: AuthLayoutP
         <div className="flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2.5">
             <BrandMark />
-            <span className="text-lg font-semibold tracking-tight">TourPro</span>
+            <span className="font-display text-[1.35rem] leading-none">TourPro</span>
           </Link>
           <ModeToggle variant="ghost" />
         </div>
@@ -37,7 +37,7 @@ export function AuthLayout({ title, description, children, footer }: AuthLayoutP
 
       <div className="relative hidden overflow-hidden lg:block">
         <img src={photo(PHOTOS.cloudHills, 1600)} alt="" className="absolute inset-0 size-full object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/20 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/20 to-transparent" />
         <figure className="absolute inset-x-0 bottom-0 p-12 text-white">
           <div className="flex gap-0.5">
             {Array.from({ length: 5 }).map((_, i) => (

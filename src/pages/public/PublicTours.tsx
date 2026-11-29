@@ -96,7 +96,6 @@ export default function PublicTours() {
   return (
     <>
       <PageHero
-        eyebrow="Tours & packages"
         title="Find your next Bangladesh adventure"
         description="Beaches, hills, forests and heritage — every tour includes transport, stays and a local guide."
         image={photo(PHOTOS.cloudHills, 1800)}

@@ -38,7 +38,7 @@ export function AppSidebar() {
               <Link to={DASHBOARD_BASE}>
                 <BrandMark />
                 <div className="grid flex-1 text-left leading-tight">
-                  <span className="truncate font-semibold tracking-tight">TourPro</span>
+                  <span className="truncate font-display text-lg leading-none">TourPro</span>
                   <span className="truncate text-xs text-muted-foreground">Travel Operations</span>
                 </div>
               </Link>

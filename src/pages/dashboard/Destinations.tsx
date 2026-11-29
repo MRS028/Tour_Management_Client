@@ -67,7 +67,7 @@ export default function Destinations() {
                 <div className="absolute top-3 right-3 flex gap-1.5">
                   <Tooltip>
                     <TooltipTrigger asChild>
-                      <Button size="icon-sm" variant="secondary" className="bg-white/90 text-slate-900 hover:bg-white" onClick={() => openForm(d)} aria-label={`Edit ${d.name}`}>
+                      <Button size="icon-sm" variant="secondary" className="bg-white/90 text-ink hover:bg-white" onClick={() => openForm(d)} aria-label={`Edit ${d.name}`}>
                         <Pencil />
                       </Button>
                     </TooltipTrigger>

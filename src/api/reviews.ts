@@ -89,3 +89,12 @@ export function useModerateReview() {
     onSuccess: invalidate,
   });
 }
+
+/** GET /review/latest — recent 4–5★ reviews with real text (home page). */
+export function useLatestReviews(limit = 3) {
+  return useQuery({
+    queryKey: [...reviewKeys.all, "latest", limit],
+    queryFn: async () => (await api<Review[]>("/review/latest", { params: { limit } })).data,
+    staleTime: 5 * 60 * 1000,
+  });
+}
