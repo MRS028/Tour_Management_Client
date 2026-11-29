@@ -22,6 +22,7 @@ const OffersAdmin = page(() => import("@/pages/dashboard/Offers"));
 const Reports = page(() => import("@/pages/dashboard/Reports"));
 const Settings = page(() => import("@/pages/dashboard/Settings"));
 const Verifications = page(() => import("@/pages/dashboard/Verifications"));
+const ActivityLog = page(() => import("@/pages/dashboard/ActivityLog"));
 
 export const router = createBrowserRouter([
   {
@@ -74,6 +75,7 @@ export const router = createBrowserRouter([
       { path: "offers", Component: OffersAdmin },
       { path: "reports", Component: Reports },
       { path: "verifications", Component: Verifications },
+      { path: "activity", Component: ActivityLog },
       { path: "settings", Component: Settings },
       // old link kept working
       { path: "analytics", loader: () => redirect("/admin/reports") },

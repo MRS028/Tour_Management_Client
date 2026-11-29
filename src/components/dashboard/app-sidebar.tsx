@@ -18,6 +18,8 @@ import { BrandMark } from "./brand";
 import { NavUser } from "./nav-user";
 import { findNavItem, navGroups, DASHBOARD_BASE } from "@/config/navigation";
 import { useStats } from "@/api/users";
+import { useAttention } from "@/api/admin";
+import { useAuth } from "@/hooks/useAuth";
 
 export function AppSidebar() {
   const { pathname } = useLocation();
@@ -25,7 +27,14 @@ export function AppSidebar() {
   const activeUrl = findNavItem(pathname)?.url;
   // live badge: bookings waiting for payment
   const { data: stats } = useStats();
-  const liveBadges: Record<string, number | undefined> = { [`${DASHBOARD_BASE}/bookings`]: stats?.bookings.byStatus.pending };
+  const { data: attention } = useAttention();
+  const { user } = useAuth();
+  const count = (key: string) => attention?.find((a) => a.key === key)?.count;
+  const liveBadges: Record<string, number | undefined> = {
+    [`${DASHBOARD_BASE}/bookings`]: stats?.bookings.byStatus.pending,
+    [`${DASHBOARD_BASE}/verifications`]: count("identity"),
+    [`${DASHBOARD_BASE}/inbox`]: count("inquiries"),
+  };
 
   return (
     <Sidebar collapsible="icon" variant="sidebar">
@@ -51,7 +60,7 @@ export function AppSidebar() {
             <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
-                {group.items.map((item) => {
+                {group.items.filter((item) => !item.superAdminOnly || user?.role === "SUPER_ADMIN").map((item) => {
                   const isActive = item.url === activeUrl;
                   return (
                     <SidebarMenuItem key={item.url}>
