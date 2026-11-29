@@ -3,7 +3,7 @@ import { useLocation } from "react-router";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Clock, Mail, MapPin, Phone, Send } from "lucide-react";
+import { Clock, Loader2, Mail, MapPin, Phone, Send } from "lucide-react";
 import { toast } from "sonner";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
@@ -14,8 +14,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { Container, SectionHeading } from "@/components/public/section-heading";
 import { PageHero } from "@/components/public/page-hero";
 import { photo, PHOTOS } from "@/data/images";
+import { useAuth } from "@/hooks/useAuth";
+import { api, errorMessage } from "@/lib/api";
+import { INQUIRY_TOPICS } from "@/types/api";
 
-const TOPICS = ["Plan a new trip", "Existing booking", "Group or corporate tour", "Partnership", "Something else"] as const;
+const TOPICS = INQUIRY_TOPICS;
 
 const contactSchema = z.object({
   name: z.string().trim().min(2, "Enter your name"),
@@ -44,7 +47,13 @@ const faqs = [
 export default function Contact() {
   const { hash } = useLocation();
   const faqRef = useRef<HTMLElement>(null);
+  const { user } = useAuth();
   const form = useForm<ContactValues>({ resolver: zodResolver(contactSchema), defaultValues: { name: "", email: "", message: "" } });
+
+  // signed-in travelers don't need to type their details again
+  useEffect(() => {
+    if (user && !form.getValues("email")) form.reset({ ...form.getValues(), name: user.name, email: user.email });
+  }, [user, form]);
 
   // support /contact#faq links from the footer
   useEffect(() => {
@@ -85,9 +94,14 @@ export default function Contact() {
             <Form {...form}>
               <form
                 className="mt-6 grid items-start gap-4 sm:grid-cols-2"
-                onSubmit={form.handleSubmit((v) => {
-                  toast.success("Message sent!", { description: `Thanks ${v.name.split(" ")[0]}, we'll reply to ${v.email} soon.` });
-                  form.reset({ name: "", email: "", message: "" });
+                onSubmit={form.handleSubmit(async (v) => {
+                  try {
+                    await api("/inquiry", { method: "POST", body: v });
+                    toast.success("Message sent!", { description: `Thanks ${v.name.split(" ")[0]}, we'll reply to ${v.email} within one business day.` });
+                    form.reset({ name: user?.name ?? "", email: user?.email ?? "", message: "" });
+                  } catch (e) {
+                    toast.error("Couldn't send your message", { description: errorMessage(e) });
+                  }
                 })}
               >
                 <FormField control={form.control} name="name" render={({ field }) => (
@@ -125,8 +139,8 @@ export default function Contact() {
                     <FormMessage />
                   </FormItem>
                 )} />
-                <Button type="submit" size="lg" className="sm:col-span-2 sm:justify-self-start">
-                  <Send /> Send message
+                <Button type="submit" size="lg" className="sm:col-span-2 sm:justify-self-start" disabled={form.formState.isSubmitting}>
+                  {form.formState.isSubmitting ? <Loader2 className="animate-spin" /> : <Send />} Send message
                 </Button>
               </form>
             </Form>

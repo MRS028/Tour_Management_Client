@@ -128,7 +128,8 @@ export type NotificationType =
   | "booking_confirmed"
   | "booking_completed"
   | "user_registered"
-  | "review_created";
+  | "review_created"
+  | "inquiry_created";
 
 export interface AppNotification {
   _id: string;
@@ -168,4 +169,19 @@ export interface ReviewAdminStats {
   total: number;
   hidden: number;
   unreplied: number;
+}
+
+export const INQUIRY_TOPICS = ["Plan a new trip", "Existing booking", "Group or corporate tour", "Partnership", "Something else"] as const;
+export type InquiryStatus = "new" | "read" | "replied" | "archived";
+
+export interface Inquiry {
+  _id: string;
+  name: string;
+  email: string;
+  topic: (typeof INQUIRY_TOPICS)[number];
+  message: string;
+  status: InquiryStatus;
+  user?: string;
+  reply?: { message: string; repliedAt: string; by?: { _id: string; name: string } };
+  createdAt: string;
 }

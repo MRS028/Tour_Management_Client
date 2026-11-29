@@ -5,6 +5,7 @@ import {
   CalendarCheck,
   Compass,
   CreditCard,
+  Inbox,
   LayoutDashboard,
   MapPinned,
   Settings,
@@ -54,6 +55,7 @@ export const navGroups: NavGroup[] = [
       { title: "Hotels & Accommodation", url: `${DASHBOARD_BASE}/hotels`, icon: BedDouble, demo: true },
       { title: "Payments", url: `${DASHBOARD_BASE}/payments`, icon: CreditCard },
       { title: "Reviews", url: `${DASHBOARD_BASE}/reviews`, icon: Star },
+      { title: "Inbox", url: `${DASHBOARD_BASE}/inbox`, icon: Inbox },
     ],
   },
   {

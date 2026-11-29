@@ -17,6 +17,7 @@ const Transportation = page(() => import("@/pages/dashboard/Transportation"));
 const Hotels = page(() => import("@/pages/dashboard/Hotels"));
 const Payments = page(() => import("@/pages/dashboard/Payments"));
 const Reviews = page(() => import("@/pages/dashboard/Reviews"));
+const Inbox = page(() => import("@/pages/dashboard/Inbox"));
 const Reports = page(() => import("@/pages/dashboard/Reports"));
 const Settings = page(() => import("@/pages/dashboard/Settings"));
 
@@ -64,6 +65,7 @@ export const router = createBrowserRouter([
       { path: "hotels", Component: Hotels },
       { path: "payments", Component: Payments },
       { path: "reviews", Component: Reviews },
+      { path: "inbox", Component: Inbox },
       { path: "reports", Component: Reports },
       { path: "settings", Component: Settings },
       // old link kept working
