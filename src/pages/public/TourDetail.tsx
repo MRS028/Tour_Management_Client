@@ -15,11 +15,43 @@ import { TourReviews } from "@/components/reviews/tour-reviews";
 import { useTour, useTours } from "@/api/tours";
 import { tourDays, tourImage } from "@/lib/tour";
 import { initials } from "@/lib/format";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 export default function TourDetail() {
   const { slug } = useParams();
   const { data: tour, isLoading, isError, error, refetch } = useTour(slug);
   const related = useTours({ division: tour?.division?._id, limit: 4, sort: "startDate" }, { enabled: !!tour?.division?._id });
+
+  // title, link preview and schema.org data for search engines (called before any early return)
+  usePageMeta({
+    title: tour?.title ?? (isLoading ? "Tour" : "Tour not found"),
+    description: tour?.description ? `${tour.description.slice(0, 155).trim()}${tour.description.length > 155 ? "…" : ""}` : undefined,
+    image: tour ? tourImage(tour) : undefined,
+    noindex: !isLoading && !tour,
+    jsonLd: tour
+      ? {
+          "@context": "https://schema.org",
+          "@type": "TouristTrip",
+          name: tour.title,
+          description: tour.description,
+          image: tour.images?.length ? tour.images : [tourImage(tour)],
+          url: window.location.origin + `/tours/${tour.slug}`,
+          touristType: tour.tourType?.name,
+          ...(tour.startDate && { startDate: tour.startDate }),
+          ...(tour.endDate && { endDate: tour.endDate }),
+          ...(tour.ratingCount && { aggregateRating: { "@type": "AggregateRating", ratingValue: tour.ratingAvg, reviewCount: tour.ratingCount } }),
+          ...(tour.costFrom && {
+            offers: {
+              "@type": "Offer",
+              price: tour.costFrom,
+              priceCurrency: "BDT",
+              availability: tour.seatsLeft === 0 ? "https://schema.org/SoldOut" : "https://schema.org/InStock",
+              url: window.location.origin + `/tours/${tour.slug}`,
+            },
+          }),
+        }
+      : undefined,
+  });
 
   if (isLoading) {
     return (

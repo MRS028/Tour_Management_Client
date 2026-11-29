@@ -7,6 +7,7 @@ import { Container } from "@/components/public/section-heading";
 import { formatBDT } from "@/lib/format";
 import { InvoiceButton } from "@/components/invoice-button";
 import { cn } from "@/lib/utils";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 type Outcome = "success" | "fail" | "cancel";
 
@@ -33,6 +34,7 @@ const CONTENT: Record<Outcome, { icon: typeof CheckCircle2; tone: string; title:
 
 /** Landing page for SSLCommerz redirects: /payment/success | /payment/fail | /payment/cancel */
 export default function PaymentResult({ outcome }: { outcome: Outcome }) {
+  usePageMeta({ title: "Payment", noindex: true });
   const [params] = useSearchParams();
   const qc = useQueryClient();
   const c = CONTENT[outcome];

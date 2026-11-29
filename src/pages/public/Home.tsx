@@ -27,6 +27,7 @@ import { useDivisions } from "@/api/divisions";
 import { photo, PHOTOS } from "@/data/images";
 import { initials } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 const stats = (tourCount?: number) => [
   { value: "25k+", label: "Happy travelers", icon: Users },
@@ -49,6 +50,7 @@ const steps = [
 ];
 
 export default function Home() {
+  usePageMeta({});
   // live data: next departures first, and the busiest divisions
   const featured = useTours({ limit: 6, sort: "startDate" });
   const divisions = useDivisions();

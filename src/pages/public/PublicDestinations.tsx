@@ -10,8 +10,10 @@ import { useTours } from "@/api/tours";
 import { photo, PHOTOS } from "@/data/images";
 import { formatBDT } from "@/lib/format";
 import { tourDays, tourImage } from "@/lib/tour";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 export default function PublicDestinations() {
+  usePageMeta({ title: "Destinations", description: "Explore Bangladesh by division — from Cox's Bazar and Sajek in Chattogram to Sylhet's tea gardens and the Sundarbans in Khulna." });
   const divisions = useDivisions();
   // one request for all tours, grouped by division below
   const tours = useTours({ limit: 200, sort: "startDate", fields: "title,slug,thumbnail,images,location,startDate,endDate,tourPlan,division,costFrom" });

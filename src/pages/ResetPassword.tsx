@@ -11,6 +11,7 @@ import { AuthLayout } from "@/components/auth/auth-layout";
 import { PasswordInput } from "@/components/auth/password-input";
 import { api, ApiError, errorMessage } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 const RULES = [
   { label: "8+ characters", test: (v: string) => v.length >= 8 },
@@ -28,6 +29,7 @@ const schema = z
 
 /** Opened from the emailed link: /reset-password?uid=…&token=… */
 export default function ResetPassword() {
+  usePageMeta({ title: "Reset password", noindex: true });
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const userId = params.get("uid") ?? "";

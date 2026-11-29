@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from "@/components/ui/input-otp";
 import { AuthLayout } from "@/components/auth/auth-layout";
 import { api } from "@/lib/api";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 const RESEND_SECONDS = 60;
 
@@ -14,6 +15,7 @@ const RESEND_SECONDS = 60;
 export const VERIFY_EMAIL_KEY = "tourpro-verify-email";
 
 export default function VerifyEmail() {
+  usePageMeta({ title: "Verify your email", noindex: true });
   const navigate = useNavigate();
   const location = useLocation();
   const state = location.state as { email?: string; autoSend?: boolean } | null;

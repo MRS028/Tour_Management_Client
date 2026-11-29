@@ -17,6 +17,7 @@ import { useTours, useTourTypes } from "@/api/tours";
 import { useDivisions } from "@/api/divisions";
 import { useDebounced } from "@/hooks/useDebounced";
 import { photo, PHOTOS } from "@/data/images";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 const PAGE_SIZE = 9;
 
@@ -50,6 +51,7 @@ function useTourFilters() {
 }
 
 export default function PublicTours() {
+  usePageMeta({ title: "All tours", description: "Browse guided tours across Bangladesh by destination, style and budget — beaches, hills, tea gardens, mangroves and heritage trips." });
   const { state, update, reset } = useTourFilters();
   const { data: tourTypes } = useTourTypes();
   const { data: divisions } = useDivisions();

@@ -17,6 +17,7 @@ import { photo, PHOTOS } from "@/data/images";
 import { useAuth } from "@/hooks/useAuth";
 import { api, errorMessage } from "@/lib/api";
 import { INQUIRY_TOPICS } from "@/types/api";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 const TOPICS = INQUIRY_TOPICS;
 
@@ -45,6 +46,7 @@ const faqs = [
 ];
 
 export default function Contact() {
+  usePageMeta({ title: "Contact us", description: "Questions about a trip, a booking or a group tour? Message TourPro — we reply within one business day." });
   const { hash } = useLocation();
   const faqRef = useRef<HTMLElement>(null);
   const { user } = useAuth();

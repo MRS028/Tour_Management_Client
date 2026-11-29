@@ -6,6 +6,7 @@ import { Container, SectionHeading } from "@/components/public/section-heading";
 import { PageHero } from "@/components/public/page-hero";
 import { photo, PHOTOS } from "@/data/images";
 import { initials } from "@/lib/format";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 const stats = [
   { value: "2016", label: "Founded in Dhaka" },
@@ -29,6 +30,7 @@ const team = [
 ];
 
 const About = () => {
+  usePageMeta({ title: "About us", description: "Meet TourPro — a Bangladeshi team of local guides and travel planners running small-group tours across the country." });
   return (
     <>
       <PageHero

@@ -8,6 +8,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { isAdminRole } from "@/context/auth.context";
 import { initials } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 const NAV = [
   { to: "/account/bookings", label: "My bookings", icon: CalendarCheck },
@@ -25,6 +26,7 @@ export default function AccountLayout() {
 }
 
 function AccountShell() {
+  usePageMeta({ title: "My account", noindex: true });
   const { user } = useAuth();
   if (!user) return null;
   const nav = user.role === "GUIDE" ? [{ to: "/account/guide-tours", label: "My tours (guide)", icon: Compass }, ...NAV] : NAV;

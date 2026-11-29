@@ -10,10 +10,12 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { AuthLayout } from "@/components/auth/auth-layout";
 import { api, errorMessage } from "@/lib/api";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 const schema = z.object({ email: z.email("Please enter a valid email address.") });
 
 export default function ForgotPassword() {
+  usePageMeta({ title: "Forgot password", noindex: true });
   const [sentTo, setSentTo] = useState<string | null>(null);
   const form = useForm<z.infer<typeof schema>>({ resolver: zodResolver(schema), defaultValues: { email: "" } });
 

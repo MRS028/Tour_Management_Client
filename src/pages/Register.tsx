@@ -14,6 +14,7 @@ import { GoogleButton } from "@/components/auth/google-button";
 import { OrDivider } from "@/components/auth/or-divider";
 import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 // rules mirror Backend/src/app/modules/user/user.validation.ts
 const PASSWORD_RULES = [
@@ -44,6 +45,7 @@ const registerFormSchema = z
 type RegisterFormValues = z.infer<typeof registerFormSchema>;
 
 export function RegisterForm() {
+  usePageMeta({ title: "Create account", noindex: true });
   const navigate = useNavigate();
   const { register } = useAuth();
 

@@ -14,6 +14,7 @@ import { OrDivider } from "@/components/auth/or-divider";
 import { useAuth } from "@/hooks/useAuth";
 import { isAdminRole } from "@/context/auth.context";
 import { ApiError } from "@/lib/api";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 const loginFormSchema = z.object({
   email: z.email({ message: "Please enter a valid email address." }),
@@ -23,6 +24,7 @@ const loginFormSchema = z.object({
 type LoginFormValues = z.infer<typeof loginFormSchema>;
 
 export function LoginForm() {
+  usePageMeta({ title: "Sign in", noindex: true });
   const navigate = useNavigate();
   const location = useLocation();
   const { login } = useAuth();
