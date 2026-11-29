@@ -219,3 +219,25 @@
   .dark .assistant-glow { animation-name: assistant-glow-dark; }
   .assistant-hello { animation: assistant-hello 0.5s ease-out 1.2s both; }
 }
+
+/* long-form text on the Terms and Privacy pages */
+@layer components {
+  .legal-prose {
+    @apply space-y-4 text-[1.02rem] leading-relaxed text-pretty text-muted-foreground;
+  }
+  .legal-prose h3 {
+    @apply pt-2 text-base font-semibold text-foreground;
+  }
+  .legal-prose ul {
+    @apply list-disc space-y-2 pl-5 marker:text-primary/70;
+  }
+  .legal-prose strong {
+    @apply font-medium text-foreground;
+  }
+  .legal-prose a {
+    @apply font-medium text-primary underline-offset-4 hover:underline;
+  }
+  .legal-prose code {
+    @apply rounded bg-muted px-1.5 py-0.5 font-mono text-[0.85em] text-foreground;
+  }
+}

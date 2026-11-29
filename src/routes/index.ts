@@ -36,6 +36,8 @@ export const router = createBrowserRouter([
       { path: "contact", lazy: () => import("@/pages/public/Contact").then((m) => ({ Component: m.default })) },
       { path: "about", lazy: () => import("@/pages/About").then((m) => ({ Component: m.default })) },
       { path: "offers", lazy: () => import("@/pages/public/Offers").then((m) => ({ Component: m.default })) },
+      { path: "terms", lazy: () => import("@/pages/public/Terms").then((m) => ({ Component: m.default })) },
+      { path: "privacy", lazy: () => import("@/pages/public/Privacy").then((m) => ({ Component: m.default })) },
       // SSLCommerz redirects here after payment (see SSL_COMMERZ_*_FRONTEND_URL in Backend/.env)
       { path: "payment/success", lazy: () => import("@/pages/public/PaymentResult").then((m) => ({ Component: m.PaymentSuccess })) },
       { path: "payment/fail", lazy: () => import("@/pages/public/PaymentResult").then((m) => ({ Component: m.PaymentFail })) },
