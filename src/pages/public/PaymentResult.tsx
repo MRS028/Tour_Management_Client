@@ -50,7 +50,7 @@ export default function PaymentResult({ outcome }: { outcome: Outcome }) {
 
   return (
     <Container className="flex min-h-[75vh] items-center justify-center py-16">
-      <div className="w-full max-w-md rounded-3xl border bg-card p-8 text-center shadow-xl shadow-ink/5">
+      <div className="w-full max-w-md rounded-xl border bg-card p-8 text-center shadow-xl shadow-ink/5">
         <span className={cn("mx-auto flex size-16 items-center justify-center rounded-full", c.tone)}>
           <c.icon className="size-8" />
         </span>

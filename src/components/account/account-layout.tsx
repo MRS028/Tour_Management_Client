@@ -33,13 +33,13 @@ function AccountShell() {
 
   return (
     <Container className="py-10 md:py-14">
-      <div className="mb-8 flex flex-col gap-4 rounded-3xl border bg-gradient-to-r from-primary/10 via-brand-accent/5 to-transparent p-6 sm:flex-row sm:items-center">
+      <div className="mb-8 flex flex-col gap-4 rounded-xl border bg-card p-6 sm:flex-row sm:items-center">
         <Avatar className="size-16 border-4 border-card">
           <AvatarImage src={user.picture} alt="" />
           <AvatarFallback className="bg-primary text-lg text-primary-foreground">{initials(user.name)}</AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-2xl font-semibold tracking-tight">Hi, {user.name.split(" ")[0]}!</h1>
+          <h1 className="truncate font-display text-[2rem] leading-tight">Hi, {user.name.split(" ")[0]}</h1>
           <p className="truncate text-sm text-muted-foreground">{user.email}</p>
         </div>
         {isAdminRole(user.role) && (

@@ -65,9 +65,9 @@ export function BookingPanel({ tour }: { tour: Tour }) {
 
   return (
     <>
-      <div className="sticky top-24 rounded-3xl border bg-card p-6 shadow-xl shadow-ink/5">
+      <div className="sticky top-24 rounded-xl border bg-card p-6 shadow-[0_24px_60px_-30px_rgb(6_42_31/0.35)]">
         <div className="text-sm text-muted-foreground">From</div>
-        <div className="tabular text-3xl font-semibold tracking-tight">
+        <div className="tabular font-display text-[2.4rem] leading-tight">
           {price ? formatBDT(price) : "—"}
           <span className="text-sm font-normal text-muted-foreground"> /person</span>
         </div>

@@ -32,18 +32,18 @@ export default function PublicDestinations() {
       <Container className="space-y-8 py-14 md:py-20">
         {divisions.isError && <QueryError error={divisions.error} onRetry={() => divisions.refetch()} />}
         {divisions.isLoading &&
-          Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-80 rounded-3xl" />)}
+          Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-80 rounded-xl" />)}
 
         {list.map((division, i) => {
           const items = toursOf(division._id);
           return (
-            <article key={division._id} className="grid overflow-hidden rounded-3xl border bg-card md:grid-cols-2">
+            <article key={division._id} className="grid overflow-hidden rounded-xl border bg-card md:grid-cols-2">
               <div className={`relative min-h-64 overflow-hidden bg-muted ${i % 2 === 1 ? "md:order-2" : ""}`}>
                 <img src={division.thumbnail} alt={division.name} loading="lazy" className="absolute inset-0 size-full object-cover transition-transform duration-700 hover:scale-105" />
               </div>
               <div className="flex flex-col p-6 md:p-10">
-                <p className="text-sm font-semibold tracking-wide text-primary uppercase">{division.name} division</p>
-                {division.description && <h2 className="mt-2 text-xl font-semibold tracking-tight text-pretty md:text-2xl">{division.description}</h2>}
+                <h2 className="font-display text-[2.4rem] leading-none">{division.name}</h2>
+                {division.description && <p className="mt-3 text-lg leading-relaxed text-pretty text-muted-foreground">{division.description}</p>}
                 <p className="mt-2 text-sm text-muted-foreground">
                   {division.tourCount ?? 0} {division.tourCount === 1 ? "tour" : "tours"}
                   {division.minPrice ? (

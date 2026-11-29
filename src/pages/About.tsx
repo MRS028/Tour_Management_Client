@@ -41,8 +41,8 @@ const About = () => {
 
       <Container className="grid items-center gap-12 py-16 md:py-24 lg:grid-cols-2">
         <div className="grid grid-cols-2 gap-4">
-          <img src={photo(PHOTOS.forestBridge, 700)} alt="Forest walkway" loading="lazy" className="aspect-[3/4] w-full rounded-3xl object-cover" />
-          <img src={photo(PHOTOS.coconutBeach, 700)} alt="Island beach" loading="lazy" className="mt-10 aspect-[3/4] w-full rounded-3xl object-cover" />
+          <img src={photo(PHOTOS.forestBridge, 700)} alt="Forest walkway" loading="lazy" className="aspect-[3/4] w-full rounded-xl object-cover" />
+          <img src={photo(PHOTOS.coconutBeach, 700)} alt="Island beach" loading="lazy" className="mt-10 aspect-[3/4] w-full rounded-xl object-cover" />
         </div>
         <div>
           <SectionHeading

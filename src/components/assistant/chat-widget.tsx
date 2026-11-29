@@ -136,7 +136,7 @@ export function ChatWidget() {
       {open && (
         <section
           aria-label="TourPro travel assistant"
-          className="flex h-[min(600px,calc(100dvh-7rem))] w-[min(400px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border bg-card shadow-2xl shadow-ink/20"
+          className="flex h-[min(600px,calc(100dvh-7rem))] w-[min(400px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border bg-card shadow-2xl shadow-ink/20"
         >
           <header className="flex items-center gap-3 border-b bg-gradient-to-r from-primary to-brand-accent px-4 py-3 text-primary-foreground">
             <span className="flex size-9 items-center justify-center rounded-full bg-white/20">

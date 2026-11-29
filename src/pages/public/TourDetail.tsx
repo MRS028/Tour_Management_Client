@@ -57,7 +57,7 @@ export default function TourDetail() {
     return (
       <Container className="space-y-6 pt-6 pb-16">
         <Skeleton className="h-4 w-60" />
-        <Skeleton className="h-[460px] rounded-3xl" />
+        <Skeleton className="h-[460px] rounded-xl" />
         <Skeleton className="h-10 w-2/3" />
         <Skeleton className="h-24" />
       </Container>
@@ -108,7 +108,7 @@ export default function TourDetail() {
         </nav>
 
         {/* Gallery */}
-        <div className={`grid gap-3 overflow-hidden rounded-3xl md:h-[460px] ${gallery.length > 1 ? "md:grid-cols-3 md:grid-rows-2" : ""}`}>
+        <div className={`grid gap-3 overflow-hidden rounded-xl md:h-[460px] ${gallery.length > 1 ? "md:grid-cols-3 md:grid-rows-2" : ""}`}>
           <img src={gallery[0]} alt={tour.title} className="aspect-[16/10] size-full object-cover md:col-span-2 md:row-span-2 md:aspect-auto" />
           {gallery.slice(1, 3).map((src) => (
             <img key={src} src={src} alt="" loading="lazy" className="hidden size-full object-cover md:block" />
@@ -125,7 +125,7 @@ export default function TourDetail() {
                 </Badge>
               )}
             </div>
-            <h1 className="mt-3 text-3xl font-semibold tracking-tight text-balance md:text-4xl">{tour.title}</h1>
+            <h1 className="mt-4 font-display text-[2.4rem] leading-[1.08] text-balance md:text-[3.2rem]">{tour.title}</h1>
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
               {!!tour.ratingCount && (
                 <a href="#reviews" className="flex items-center gap-1.5 hover:text-foreground">
@@ -142,18 +142,20 @@ export default function TourDetail() {
               )}
             </div>
 
-            <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
+            <dl className="mt-7 grid grid-cols-2 border-y md:grid-cols-4 md:divide-x">
               {facts.map((f) => (
-                <div key={f.label} className="rounded-2xl border bg-card p-4">
-                  <f.icon className="size-5 text-primary" />
-                  <div className="mt-2 text-xs text-muted-foreground">{f.label}</div>
-                  <div className="text-sm font-medium">{f.value}</div>
+                <div key={f.label} className="flex gap-3 py-4 md:px-5 md:first:pl-0">
+                  <f.icon className="mt-0.5 size-4.5 shrink-0 text-primary" />
+                  <div>
+                    <dt className="text-xs text-muted-foreground">{f.label}</dt>
+                    <dd className="text-sm font-medium">{f.value}</dd>
+                  </div>
                 </div>
               ))}
-            </div>
+            </dl>
 
             {!!tour.guides?.length && (
-              <div className="mt-6 flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-4">
+              <div className="mt-6 flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4">
                 <span className="text-sm text-muted-foreground">Your guide{tour.guides.length > 1 ? "s" : ""}</span>
                 {tour.guides.map((g) => (
                   <span key={g._id} className="flex items-center gap-2 text-sm font-medium">

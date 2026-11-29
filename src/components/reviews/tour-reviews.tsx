@@ -37,7 +37,7 @@ export function TourReviews({ tourId, tourTitle }: { tourId: string; tourTitle: 
 
   return (
     <section id="reviews" className="mt-12 scroll-mt-24">
-      <h2 className="text-2xl font-semibold tracking-tight">Traveler reviews</h2>
+      <h2 className="font-display text-[2rem] leading-tight">Traveler reviews</h2>
 
       {isLoading ? (
         <div className="mt-6 grid gap-6 md:grid-cols-[240px_1fr]">

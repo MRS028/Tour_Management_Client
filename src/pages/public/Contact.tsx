@@ -89,7 +89,7 @@ export default function Contact() {
         </div>
 
         <div className="mt-12 grid gap-10 lg:grid-cols-[1.2fr_1fr]">
-          <div className="rounded-3xl border bg-card p-6 md:p-8">
+          <div className="rounded-xl border bg-card p-6 md:p-8">
             <h2 className="text-2xl font-semibold tracking-tight">Send us a message</h2>
             <p className="mt-1 text-sm text-muted-foreground">Fill in the form and we'll get back to you within one business day.</p>
             <Form {...form}>
