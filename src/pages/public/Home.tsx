@@ -75,7 +75,7 @@ export default function Home() {
             {/* the sun: straddles the seam like the disc on the flag */}
             <span
               aria-hidden
-              className="sun-rise absolute top-full left-[22%] size-36 -translate-x-1/2 -translate-y-1/2 rounded-full bg-sun shadow-[0_0_0_10px_rgb(244_42_65/0.12)] sm:size-44 lg:top-[38%] lg:left-0 lg:size-[clamp(11rem,15vw,15rem)]"
+              className="sun-rise absolute z-10 top-full left-[80%] size-28 -translate-x-1/2 -translate-y-1/2 rounded-full bg-sun shadow-[0_0_0_10px_rgb(244_42_65/0.12)] sm:size-36 lg:top-[38%] lg:left-0 lg:size-[clamp(11rem,15vw,15rem)]"
             />
           </div>
         </div>
