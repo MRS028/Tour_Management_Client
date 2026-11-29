@@ -8,6 +8,7 @@ import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageHeader } from "@/components/dashboard/page-header";
+import { DemoBanner } from "@/components/dashboard/demo-banner";
 import { SearchInput } from "@/components/dashboard/search-input";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { EmptyState } from "@/components/dashboard/empty-state";
@@ -39,6 +40,7 @@ export default function Reviews() {
 
   return (
     <>
+      <DemoBanner feature="Reviews & moderation" />
       <PageHeader title="Reviews & Feedback" description="Moderate guest reviews and respond publicly." />
 
       <div className="grid gap-6 lg:grid-cols-[300px_1fr]">

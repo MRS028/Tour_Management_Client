@@ -19,6 +19,8 @@ export interface NavItem {
   url: string;
   icon: LucideIcon;
   badge?: string;
+  /** page uses sample data (no backend API yet) */
+  demo?: boolean;
 }
 
 export interface NavGroup {
@@ -35,29 +37,29 @@ export const navGroups: NavGroup[] = [
       { title: "Overview", url: DASHBOARD_BASE, icon: LayoutDashboard },
       { title: "Tours & Packages", url: `${DASHBOARD_BASE}/tours`, icon: Compass },
       { title: "Destinations", url: `${DASHBOARD_BASE}/destinations`, icon: MapPinned },
-      { title: "Bookings", url: `${DASHBOARD_BASE}/bookings`, icon: CalendarCheck, badge: "12" },
+      { title: "Bookings", url: `${DASHBOARD_BASE}/bookings`, icon: CalendarCheck },
     ],
   },
   {
     label: "People",
     items: [
-      { title: "Customers", url: `${DASHBOARD_BASE}/customers`, icon: Users },
+      { title: "Users", url: `${DASHBOARD_BASE}/customers`, icon: Users },
       { title: "Tour Guides", url: `${DASHBOARD_BASE}/guides`, icon: UserRound },
     ],
   },
   {
     label: "Operations",
     items: [
-      { title: "Transportation", url: `${DASHBOARD_BASE}/transportation`, icon: Bus },
-      { title: "Hotels & Accommodation", url: `${DASHBOARD_BASE}/hotels`, icon: BedDouble },
+      { title: "Transportation", url: `${DASHBOARD_BASE}/transportation`, icon: Bus, demo: true },
+      { title: "Hotels & Accommodation", url: `${DASHBOARD_BASE}/hotels`, icon: BedDouble, demo: true },
       { title: "Payments", url: `${DASHBOARD_BASE}/payments`, icon: CreditCard },
-      { title: "Reviews", url: `${DASHBOARD_BASE}/reviews`, icon: Star },
+      { title: "Reviews", url: `${DASHBOARD_BASE}/reviews`, icon: Star, demo: true },
     ],
   },
   {
     label: "Insights",
     items: [
-      { title: "Reports & Analytics", url: `${DASHBOARD_BASE}/reports`, icon: BarChart3 },
+      { title: "Reports & Analytics", url: `${DASHBOARD_BASE}/reports`, icon: BarChart3, demo: true },
       { title: "Settings", url: `${DASHBOARD_BASE}/settings`, icon: Settings },
     ],
   },

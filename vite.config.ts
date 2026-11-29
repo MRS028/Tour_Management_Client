@@ -14,4 +14,15 @@ export default defineConfig({
   server: {
     port: 3000,
   },
+  build: {
+    rollupOptions: {
+      output: {
+        // long-lived vendor chunks: cached by browsers across app deploys
+        manualChunks: {
+          react: ["react", "react-dom", "react-router"],
+          query: ["@tanstack/react-query"],
+        },
+      },
+    },
+  },
 })

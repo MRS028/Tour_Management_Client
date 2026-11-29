@@ -13,6 +13,7 @@ import {
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageHeader } from "@/components/dashboard/page-header";
+import { DemoBanner } from "@/components/dashboard/demo-banner";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { StatusBadge, type Tone } from "@/components/dashboard/status-badge";
 import { DataTable } from "@/components/data-table/data-table";
@@ -123,6 +124,7 @@ export default function Transportation() {
 
   return (
     <>
+      <DemoBanner feature="Fleet and transfer management" />
       <PageHeader
         title="Transportation"
         description="Fleet, drivers and today's transfers across all destinations."

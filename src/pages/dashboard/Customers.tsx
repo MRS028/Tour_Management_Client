@@ -1,183 +1,170 @@
-import { useMemo, useState } from "react";
-import { useNavigate } from "react-router";
-import type { ColumnDef } from "@tanstack/react-table";
-import { Ban, Crown, Eye, Mail, MoreHorizontal, UserCheck, UserPlus, Users, Wallet } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router";
+import { Ban, BadgeCheck, Eye, MoreHorizontal, ShieldCheck, UserCheck, UserCog } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { PageHeader } from "@/components/dashboard/page-header";
-import { StatCard } from "@/components/dashboard/stat-card";
-import { StatusBadge } from "@/components/dashboard/status-badge";
+import { SearchInput } from "@/components/dashboard/search-input";
+import { EmptyState } from "@/components/dashboard/empty-state";
 import { PersonCell } from "@/components/dashboard/person-cell";
-import { Rating } from "@/components/dashboard/rating";
-import { DataTable } from "@/components/data-table/data-table";
-import { inArrayFilter } from "@/components/data-table/filters";
-import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
-import { selectColumn } from "@/components/data-table/select-column";
-import { customers as initialCustomers, type AccountStatus, type Customer } from "@/data/people";
-import { formatCurrency, formatDate } from "@/lib/format";
-import { cn } from "@/lib/utils";
-
-const tierStyle: Record<Customer["tier"], string> = {
-  Platinum: "text-brand-accent",
-  Gold: "text-warning",
-  Standard: "text-muted-foreground",
-};
+import { AccountStatusBadge, RoleBadge, VerifiedBadge } from "@/components/dashboard/users/user-badges";
+import { ROLE_LABEL, titleCase } from "@/components/dashboard/users/user-meta";
+import { QueryError } from "@/components/public/query-state";
+import { Pager } from "@/components/pager";
+import { useUpdateUser, useUsers } from "@/api/users";
+import { useAuth } from "@/hooks/useAuth";
+import { useDebounced } from "@/hooks/useDebounced";
+import { errorMessage } from "@/lib/api";
+import { formatDate } from "@/lib/format";
+import type { AccountStatus, Role, User } from "@/types/api";
 
 export default function Customers() {
   const navigate = useNavigate();
-  const [rows, setRows] = useState(initialCustomers);
+  const { user: me } = useAuth();
+  const [q, setQ] = useState("");
+  const searchTerm = useDebounced(q);
+  const [role, setRole] = useState("all");
+  const [status, setStatus] = useState("all");
+  const [page, setPage] = useState(1);
+  useEffect(() => setPage(1), [searchTerm, role, status]);
 
-  const setStatus = (id: string, status: AccountStatus) => {
-    setRows((prev) => prev.map((c) => (c.id === id ? { ...c, status } : c)));
-    toast.success(status === "Blocked" ? "Customer blocked" : "Customer reactivated");
+  const users = useUsers({ searchTerm, role, isActive: status, sort: "-createdAt", page, limit: 10 });
+  const update = useUpdateUser();
+
+  const change = async (u: User, data: Partial<User>, message: string) => {
+    try {
+      await update.mutateAsync({ id: u._id, data });
+      toast.success(message, { description: u.name });
+    } catch (e) {
+      toast.error("Couldn't update the user", { description: errorMessage(e) });
+    }
   };
 
-  const columns = useMemo<ColumnDef<Customer>[]>(
-    () => [
-      selectColumn<Customer>(),
-      {
-        accessorKey: "name",
-        meta: { label: "Customer" },
-        header: ({ column }) => <DataTableColumnHeader column={column} title="Customer" />,
-        cell: ({ row }) => <PersonCell name={row.original.name} subtitle={row.original.email} avatar={row.original.avatar} className="min-w-48" />,
-      },
-      {
-        accessorKey: "phone",
-        meta: { label: "Phone" },
-        header: "Phone",
-        cell: ({ row }) => <span className="whitespace-nowrap text-muted-foreground">{row.original.phone}</span>,
-      },
-      {
-        accessorKey: "country",
-        meta: { label: "Country" },
-        header: ({ column }) => <DataTableColumnHeader column={column} title="Country" />,
-        cell: ({ row }) => <span className="whitespace-nowrap text-muted-foreground">{row.original.country}</span>,
-      },
-      {
-        accessorKey: "bookings",
-        meta: { label: "Bookings" },
-        header: ({ column }) => <DataTableColumnHeader column={column} title="Bookings" />,
-        cell: ({ row }) => <span className="tabular">{row.original.bookings}</span>,
-      },
-      {
-        accessorKey: "totalSpent",
-        meta: { label: "Total spent" },
-        header: ({ column }) => <DataTableColumnHeader column={column} title="Total spent" />,
-        cell: ({ row }) => <span className="tabular font-medium">{formatCurrency(row.original.totalSpent)}</span>,
-      },
-      {
-        accessorKey: "rating",
-        meta: { label: "Rating" },
-        header: ({ column }) => <DataTableColumnHeader column={column} title="Rating" />,
-        cell: ({ row }) => <Rating value={row.original.rating} />,
-      },
-      {
-        accessorKey: "tier",
-        meta: { label: "Tier" },
-        header: "Tier",
-        cell: ({ row }) => (
-          <span className={cn("flex items-center gap-1 text-sm font-medium", tierStyle[row.original.tier])}>
-            {row.original.tier !== "Standard" && <Crown className="size-3.5" />}
-            {row.original.tier}
-          </span>
-        ),
-        filterFn: inArrayFilter as never,
-      },
-      {
-        accessorKey: "status",
-        meta: { label: "Status" },
-        header: "Status",
-        cell: ({ row }) => <StatusBadge status={row.original.status} />,
-        filterFn: inArrayFilter as never,
-      },
-      {
-        accessorKey: "joined",
-        meta: { label: "Joined" },
-        header: ({ column }) => <DataTableColumnHeader column={column} title="Joined" />,
-        cell: ({ row }) => <span className="whitespace-nowrap text-muted-foreground">{formatDate(row.original.joined)}</span>,
-      },
-      {
-        id: "actions",
-        enableHiding: false,
-        cell: ({ row }) => {
-          const c = row.original;
-          return (
-            <div onClick={(e) => e.stopPropagation()} className="flex justify-end">
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon-sm" aria-label="Customer actions">
-                    <MoreHorizontal />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-44 rounded-xl">
-                  <DropdownMenuItem onClick={() => navigate(c.id)}>
-                    <Eye /> View profile
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => toast.success("Email drafted", { description: c.email })}>
-                    <Mail /> Send email
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  {c.status === "Blocked" ? (
-                    <DropdownMenuItem onClick={() => setStatus(c.id, "Active")}>
-                      <UserCheck /> Reactivate
-                    </DropdownMenuItem>
-                  ) : (
-                    <DropdownMenuItem variant="destructive" onClick={() => setStatus(c.id, "Blocked")}>
-                      <Ban /> Block customer
-                    </DropdownMenuItem>
-                  )}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
-          );
-        },
-      },
-    ],
-    [navigate],
-  );
-
-  const active = rows.filter((c) => c.status === "Active").length;
-  const lifetime = rows.reduce((s, c) => s + c.totalSpent, 0);
+  const canManage = (u: User) => u._id !== me?._id && (u.role !== "SUPER_ADMIN" || me?.role === "SUPER_ADMIN");
+  const assignableRoles: Role[] = me?.role === "SUPER_ADMIN" ? ["USER", "GUIDE", "ADMIN", "SUPER_ADMIN"] : ["USER", "GUIDE", "ADMIN"];
 
   return (
     <>
-      <PageHeader
-        title="Customers"
-        description="Everyone who has booked or signed up with your agency."
-        actions={
-          <Button onClick={() => toast.info("Invite sent", { description: "New customers can sign up from the link in their email." })}>
-            <UserPlus /> Invite customer
-          </Button>
-        }
-      />
+      <PageHeader title="Users" description="Travelers, guides and admins registered on your platform." />
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Total customers" value={String(rows.length)} icon={Users} change={10.3} />
-        <StatCard label="Active accounts" value={String(active)} icon={UserCheck} change={6.1} />
-        <StatCard label="Lifetime value" value={formatCurrency(lifetime)} icon={Wallet} change={12.8} />
-        <StatCard label="Avg. per customer" value={formatCurrency(lifetime / rows.length)} icon={Crown} change={2.2} />
+      <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center">
+        <SearchInput value={q} onChange={setQ} placeholder="Search name, email or phone" className="lg:w-80" />
+        <div className="flex flex-wrap gap-2 lg:ml-auto">
+          <Select value={role} onValueChange={setRole}>
+            <SelectTrigger className="w-36 bg-card"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All roles</SelectItem>
+              {(Object.keys(ROLE_LABEL) as Role[]).map((r) => <SelectItem key={r} value={r}>{ROLE_LABEL[r]}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          <Select value={status} onValueChange={setStatus}>
+            <SelectTrigger className="w-36 bg-card"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All statuses</SelectItem>
+              {(["ACTIVE", "INACTIVE", "BLOCKED"] as AccountStatus[]).map((s) => <SelectItem key={s} value={s}>{titleCase(s)}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
-      <DataTable
-        columns={columns}
-        data={rows}
-        searchPlaceholder="Search name, email or country"
-        searchKeys={["name", "email", "country", "phone", "id"]}
-        filters={[
-          { columnId: "status", title: "Status", options: ["Active", "Inactive", "Blocked"] },
-          { columnId: "tier", title: "Tier", options: ["Platinum", "Gold", "Standard"] },
-        ]}
-        initialSorting={[{ id: "totalSpent", desc: true }]}
-        initialVisibility={{ phone: false, joined: false }}
-        onRowClick={(c) => navigate(c.id)}
-      />
+      {users.isError ? (
+        <QueryError error={users.error} onRetry={() => users.refetch()} />
+      ) : !users.isLoading && users.data?.meta.total === 0 ? (
+        <EmptyState title="No users found" description="Try a different search or filter." />
+      ) : (
+        <Card className={`overflow-hidden rounded-2xl py-0 shadow-none ${users.isFetching && !users.isLoading ? "opacity-70" : ""}`}>
+          <Table>
+            <TableHeader>
+              <TableRow className="bg-muted/40 hover:bg-muted/40">
+                <TableHead className="pl-4">User</TableHead>
+                <TableHead>Phone</TableHead>
+                <TableHead>Role</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Email</TableHead>
+                <TableHead>Joined</TableHead>
+                <TableHead className="w-12" />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {users.isLoading
+                ? Array.from({ length: 6 }).map((_, i) => (
+                    <TableRow key={i}><TableCell colSpan={7} className="pl-4"><Skeleton className="h-9" /></TableCell></TableRow>
+                  ))
+                : users.data?.data.map((u) => (
+                    <TableRow key={u._id} className="cursor-pointer" onClick={() => navigate(u._id)}>
+                      <TableCell className="pl-4">
+                        <PersonCell name={u.name} subtitle={u.email} avatar={u.picture} className="min-w-52" />
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap text-muted-foreground">{u.phone ?? "—"}</TableCell>
+                      <TableCell><RoleBadge role={u.role} /></TableCell>
+                      <TableCell><AccountStatusBadge status={u.isActive} /></TableCell>
+                      <TableCell>
+                        <VerifiedBadge verified={u.isVerified} />
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap text-muted-foreground">{u.createdAt ? formatDate(u.createdAt) : "—"}</TableCell>
+                      <TableCell className="pr-4" onClick={(e) => e.stopPropagation()}>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon-sm" aria-label="User actions"><MoreHorizontal /></Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="w-52 rounded-xl">
+                            <DropdownMenuLabel className="truncate text-xs text-muted-foreground">{u.email}</DropdownMenuLabel>
+                            <DropdownMenuItem asChild>
+                              <Link to={u._id}><Eye /> View profile & bookings</Link>
+                            </DropdownMenuItem>
+                            {canManage(u) && (
+                              <>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuSub>
+                                  <DropdownMenuSubTrigger><UserCog className="mr-2 size-4 text-muted-foreground" /> Change role</DropdownMenuSubTrigger>
+                                  <DropdownMenuSubContent>
+                                    <DropdownMenuRadioGroup value={u.role} onValueChange={(r) => change(u, { role: r as Role }, `Role changed to ${ROLE_LABEL[r as Role]}`)}>
+                                      {assignableRoles.map((r) => <DropdownMenuRadioItem key={r} value={r}>{ROLE_LABEL[r]}</DropdownMenuRadioItem>)}
+                                    </DropdownMenuRadioGroup>
+                                  </DropdownMenuSubContent>
+                                </DropdownMenuSub>
+                                {!u.isVerified && (
+                                  <DropdownMenuItem onClick={() => change(u, { isVerified: true }, "Email marked as verified")}>
+                                    <BadgeCheck /> Mark email verified
+                                  </DropdownMenuItem>
+                                )}
+                                {u.isActive === "BLOCKED" ? (
+                                  <DropdownMenuItem onClick={() => change(u, { isActive: "ACTIVE" }, "User unblocked")}><UserCheck /> Unblock</DropdownMenuItem>
+                                ) : (
+                                  <DropdownMenuItem variant="destructive" onClick={() => change(u, { isActive: "BLOCKED" }, "User blocked")}><Ban /> Block user</DropdownMenuItem>
+                                )}
+                              </>
+                            )}
+                            {!canManage(u) && (
+                              <DropdownMenuItem disabled><ShieldCheck /> {u._id === me?._id ? "This is you" : "Protected account"}</DropdownMenuItem>
+                            )}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+            </TableBody>
+          </Table>
+        </Card>
+      )}
+      <Pager className="mt-4" meta={users.data?.meta} onPage={setPage} />
     </>
   );
 }

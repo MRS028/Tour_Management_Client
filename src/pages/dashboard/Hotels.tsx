@@ -14,6 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { PageHeader } from "@/components/dashboard/page-header";
+import { DemoBanner } from "@/components/dashboard/demo-banner";
 import { SearchInput } from "@/components/dashboard/search-input";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { EmptyState } from "@/components/dashboard/empty-state";
@@ -125,6 +126,7 @@ export default function Hotels() {
 
   return (
     <>
+      <DemoBanner feature="Hotel partner management" />
       <PageHeader
         title="Hotels & Accommodation"
         description={`${items.length} partner properties · ${items.reduce((s, h) => s + h.roomsTotal, 0)} contracted rooms`}

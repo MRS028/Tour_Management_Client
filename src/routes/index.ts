@@ -13,7 +13,6 @@ const Bookings = page(() => import("@/pages/dashboard/Bookings"));
 const Customers = page(() => import("@/pages/dashboard/Customers"));
 const CustomerDetail = page(() => import("@/pages/dashboard/CustomerDetail"));
 const Guides = page(() => import("@/pages/dashboard/Guides"));
-const GuideDetail = page(() => import("@/pages/dashboard/GuideDetail"));
 const Transportation = page(() => import("@/pages/dashboard/Transportation"));
 const Hotels = page(() => import("@/pages/dashboard/Hotels"));
 const Payments = page(() => import("@/pages/dashboard/Payments"));
@@ -61,7 +60,6 @@ export const router = createBrowserRouter([
       { path: "customers", Component: Customers },
       { path: "customers/:id", Component: CustomerDetail },
       { path: "guides", Component: Guides },
-      { path: "guides/:id", Component: GuideDetail },
       { path: "transportation", Component: Transportation },
       { path: "hotels", Component: Hotels },
       { path: "payments", Component: Payments },

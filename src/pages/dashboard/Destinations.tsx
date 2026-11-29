@@ -1,103 +1,122 @@
-import { useMemo, useState } from "react";
-import { Plus } from "lucide-react";
+import { useState } from "react";
+import { Link } from "react-router";
+import { Compass, ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { SearchInput } from "@/components/dashboard/search-input";
 import { EmptyState } from "@/components/dashboard/empty-state";
 import { ConfirmDialog } from "@/components/dashboard/confirm-dialog";
-import { DestinationCard } from "@/components/dashboard/destinations/destination-card";
-import { DestinationFormDialog, type DestinationFormValues } from "@/components/dashboard/destinations/destination-form-dialog";
-import { destinations as initialDestinations, type Destination } from "@/data/destinations";
-import { PHOTOS, photo } from "@/data/images";
-
-const REGION_TABS = ["All", "Europe", "Asia", "Middle East", "Indian Ocean"] as const;
+import { DestinationFormDialog } from "@/components/dashboard/destinations/destination-form-dialog";
+import { QueryError } from "@/components/public/query-state";
+import { useDeleteDivision, useDivisions } from "@/api/divisions";
+import { errorMessage } from "@/lib/api";
+import { formatBDT } from "@/lib/format";
+import type { Division } from "@/types/api";
 
 export default function Destinations() {
-  const [items, setItems] = useState(initialDestinations);
   const [query, setQuery] = useState("");
-  const [region, setRegion] = useState<string>("All");
+  const { data, isLoading, isError, error, refetch } = useDivisions({ limit: 100, sort: "name" });
+  const remove = useDeleteDivision();
   const [formOpen, setFormOpen] = useState(false);
-  const [editing, setEditing] = useState<Destination | undefined>();
-  const [deleting, setDeleting] = useState<Destination | null>(null);
+  const [editing, setEditing] = useState<Division | undefined>();
+  const [deleting, setDeleting] = useState<Division | null>(null);
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return items
-      .filter((d) => region === "All" || d.region === region)
-      .filter((d) => !q || `${d.name} ${d.country}`.toLowerCase().includes(q));
-  }, [items, query, region]);
+  const items = (data?.data ?? []).filter((d) => !query.trim() || d.name.toLowerCase().includes(query.trim().toLowerCase()));
+  const totalTours = (data?.data ?? []).reduce((s, d) => s + (d.tourCount ?? 0), 0);
 
-  const totalTours = items.reduce((s, d) => s + d.tours, 0);
-
-  const openForm = (d?: Destination) => {
+  const openForm = (d?: Division) => {
     setEditing(d);
     setFormOpen(true);
-  };
-
-  const handleSubmit = (values: DestinationFormValues) => {
-    const image = values.image || photo(PHOTOS.travelFlatlay, 1000);
-    if (editing) {
-      setItems((prev) => prev.map((d) => (d.id === editing.id ? { ...d, ...values, image } : d)));
-      toast.success("Destination updated", { description: values.name });
-    } else {
-      setItems((prev) => [
-        { ...values, image, id: `dst-${Date.now()}`, tours: 0, rating: 0 },
-        ...prev,
-      ]);
-      toast.success("Destination added", { description: `${values.name}, ${values.country}` });
-    }
-    setFormOpen(false);
   };
 
   return (
     <>
       <PageHeader
         title="Destinations"
-        description={`${items.length} destinations · ${totalTours} tours across ${new Set(items.map((d) => d.country)).size} countries`}
+        description={data ? `${data.meta.total} divisions · ${totalTours} tours` : "Divisions that group your tours"}
         actions={
           <Button onClick={() => openForm()}>
-            <Plus /> Add destination
+            <Plus /> Add division
           </Button>
         }
       />
 
-      <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <Tabs value={region} onValueChange={setRegion}>
-          <div className="overflow-x-auto pb-1">
-            <TabsList>
-              {REGION_TABS.map((r) => (
-                <TabsTrigger key={r} value={r} className="px-3">
-                  {r}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </div>
-        </Tabs>
-        <SearchInput value={query} onChange={setQuery} placeholder="Search destinations" />
+      <div className="mb-6">
+        <SearchInput value={query} onChange={setQuery} placeholder="Search divisions" />
       </div>
 
-      {filtered.length === 0 ? (
-        <EmptyState title="No destinations found" />
+      {isError ? (
+        <QueryError error={error} onRetry={() => refetch()} />
+      ) : isLoading ? (
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-80 rounded-2xl" />)}
+        </div>
+      ) : items.length === 0 ? (
+        <EmptyState title="No divisions found" action={<Button onClick={() => openForm()}><Plus /> Add division</Button>} />
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-          {filtered.map((d) => (
-            <DestinationCard key={d.id} destination={d} onEdit={() => openForm(d)} onDelete={() => setDeleting(d)} />
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          {items.map((d) => (
+            <Card key={d._id} className="group gap-0 overflow-hidden rounded-2xl py-0 shadow-none transition-all hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5">
+              <div className="relative aspect-[16/10] overflow-hidden bg-muted">
+                <img src={d.thumbnail} alt={d.name} loading="lazy" className="size-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+                <div className="absolute top-3 right-3 flex gap-1.5">
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button size="icon-sm" variant="secondary" className="bg-white/90 text-slate-900 hover:bg-white" onClick={() => openForm(d)} aria-label={`Edit ${d.name}`}>
+                        <Pencil />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>Edit</TooltipContent>
+                  </Tooltip>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button size="icon-sm" variant="secondary" className="bg-white/90 text-rose-600 hover:bg-white" onClick={() => setDeleting(d)} aria-label={`Delete ${d.name}`}>
+                        <Trash2 />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>Delete</TooltipContent>
+                  </Tooltip>
+                </div>
+                <h3 className="absolute bottom-3 left-4 text-xl font-semibold text-white">{d.name}</h3>
+              </div>
+              <div className="flex flex-1 flex-col p-4">
+                <p className="line-clamp-2 min-h-10 text-sm text-muted-foreground">{d.description || "No description yet."}</p>
+                <div className="mt-4 flex items-center justify-between border-t pt-3 text-sm">
+                  <span className="flex items-center gap-1.5 font-medium">
+                    <Compass className="size-4 text-primary" /> {d.tourCount ?? 0} {d.tourCount === 1 ? "tour" : "tours"}
+                    {d.minPrice ? <span className="font-normal text-muted-foreground">· from {formatBDT(d.minPrice)}</span> : null}
+                  </span>
+                  <Button asChild variant="ghost" size="sm">
+                    <Link to={`/tours?division=${d._id}`} target="_blank">
+                      Site <ExternalLink />
+                    </Link>
+                  </Button>
+                </div>
+              </div>
+            </Card>
           ))}
         </div>
       )}
 
-      <DestinationFormDialog open={formOpen} onOpenChange={setFormOpen} destination={editing} onSubmit={handleSubmit} />
+      <DestinationFormDialog open={formOpen} onOpenChange={setFormOpen} division={editing} />
       <ConfirmDialog
         open={!!deleting}
-        onOpenChange={(open) => !open && setDeleting(null)}
+        onOpenChange={(o) => !o && setDeleting(null)}
         title={`Delete ${deleting?.name}?`}
-        description={`This removes the destination and unlinks its ${deleting?.tours ?? 0} tours. This can't be undone.`}
-        onConfirm={() => {
+        description={deleting?.tourCount ? `${deleting.tourCount} tour(s) belong to this division — the server will refuse until they're moved or deleted.` : "This division has no tours and will be removed with its image."}
+        onConfirm={async () => {
           if (!deleting) return;
-          setItems((prev) => prev.filter((d) => d.id !== deleting.id));
-          toast.success("Destination deleted", { description: deleting.name });
+          try {
+            await remove.mutateAsync(deleting._id);
+            toast.success("Division deleted", { description: deleting.name });
+          } catch (e) {
+            toast.error("Couldn't delete", { description: errorMessage(e) });
+          }
           setDeleting(null);
         }}
       />

@@ -19,11 +19,15 @@ import { Button } from "@/components/ui/button";
 import { BrandMark } from "./brand";
 import { NavUser } from "./nav-user";
 import { findNavItem, navGroups, DASHBOARD_BASE } from "@/config/navigation";
+import { useStats } from "@/api/users";
 
 export function AppSidebar() {
   const { pathname } = useLocation();
   const { setOpenMobile } = useSidebar();
   const activeUrl = findNavItem(pathname)?.url;
+  // live badge: bookings waiting for payment
+  const { data: stats } = useStats();
+  const liveBadges: Record<string, number | undefined> = { [`${DASHBOARD_BASE}/bookings`]: stats?.bookings.byStatus.pending };
 
   return (
     <Sidebar collapsible="icon" variant="sidebar">
@@ -64,11 +68,11 @@ export function AppSidebar() {
                           <span>{item.title}</span>
                         </Link>
                       </SidebarMenuButton>
-                      {item.badge && (
-                        <SidebarMenuBadge className="rounded-full bg-primary/10 text-primary">
-                          {item.badge}
-                        </SidebarMenuBadge>
-                      )}
+                      {liveBadges[item.url] ? (
+                        <SidebarMenuBadge className="rounded-full bg-primary/10 text-primary">{liveBadges[item.url]}</SidebarMenuBadge>
+                      ) : item.demo ? (
+                        <SidebarMenuBadge className="rounded-full bg-muted text-[10px] font-normal text-muted-foreground">Demo</SidebarMenuBadge>
+                      ) : null}
                     </SidebarMenuItem>
                   );
                 })}

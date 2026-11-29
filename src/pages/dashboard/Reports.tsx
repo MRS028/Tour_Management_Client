@@ -23,6 +23,7 @@ import { Progress } from "@/components/ui/progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageHeader } from "@/components/dashboard/page-header";
+import { DemoBanner } from "@/components/dashboard/demo-banner";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { DateRangePicker } from "@/components/dashboard/date-range-picker";
 import { ChartTooltipRow } from "@/components/dashboard/chart-tooltip-row";
@@ -61,6 +62,7 @@ export default function Reports() {
 
   return (
     <>
+      <DemoBanner feature="Detailed reporting" />
       <PageHeader
         title="Reports & Analytics"
         description="Understand revenue, demand and where your customers come from."

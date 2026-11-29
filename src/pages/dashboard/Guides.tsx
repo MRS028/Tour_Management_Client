@@ -1,103 +1,82 @@
-import { useMemo, useState } from "react";
-import { Plus } from "lucide-react";
-import { toast } from "sonner";
+import { useState } from "react";
+import { Link } from "react-router";
+import { Mail, MapPin, Phone, UserRound } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { SearchInput } from "@/components/dashboard/search-input";
 import { EmptyState } from "@/components/dashboard/empty-state";
-import { GuideCard } from "@/components/dashboard/guides/guide-card";
-import { GuideFormDialog, type GuideFormValues } from "@/components/dashboard/guides/guide-form-dialog";
-import { guides as initialGuides, type Guide } from "@/data/people";
+import { AccountStatusBadge } from "@/components/dashboard/users/user-badges";
+import { QueryError } from "@/components/public/query-state";
+import { Pager } from "@/components/pager";
+import { useUsers } from "@/api/users";
+import { useDebounced } from "@/hooks/useDebounced";
+import { initials } from "@/lib/format";
 
-const STATUS_TABS = ["All", "Available", "On Tour", "On Leave"] as const;
-
+/** Guides are users with the GUIDE role (set from the Users page). */
 export default function Guides() {
-  const [items, setItems] = useState(initialGuides);
-  const [query, setQuery] = useState("");
-  const [status, setStatus] = useState<string>("All");
-  const [language, setLanguage] = useState("all");
-  const [formOpen, setFormOpen] = useState(false);
-
-  const languages = useMemo(() => Array.from(new Set(items.flatMap((g) => g.languages))).sort(), [items]);
-
-  const filtered = items
-    .filter((g) => status === "All" || g.status === status)
-    .filter((g) => language === "all" || g.languages.includes(language))
-    .filter((g) => {
-      const q = query.trim().toLowerCase();
-      return !q || `${g.name} ${g.specialty} ${g.region}`.toLowerCase().includes(q);
-    });
-
-  const handleSubmit = (v: GuideFormValues) => {
-    const guide: Guide = {
-      ...v,
-      id: `GD-${500 + items.length + 1}`,
-      avatar: "",
-      languages: v.languages.split(",").map((l) => l.trim()).filter(Boolean),
-      toursLed: 0,
-      rating: 0,
-      status: "Available",
-    };
-    setItems((prev) => [guide, ...prev]);
-    setFormOpen(false);
-    toast.success("Guide added", { description: `${v.name} has been invited.` });
-  };
+  const [q, setQ] = useState("");
+  const searchTerm = useDebounced(q);
+  const [page, setPage] = useState(1);
+  const { data, isLoading, isError, error, refetch } = useUsers({ role: "GUIDE", searchTerm, page, limit: 12, sort: "name" });
 
   return (
     <>
       <PageHeader
         title="Tour Guides"
-        description={`${items.filter((g) => g.status === "Available").length} of ${items.length} guides available for new departures.`}
+        description="Team members with the Guide role."
         actions={
-          <Button onClick={() => setFormOpen(true)}>
-            <Plus /> Add guide
+          <Button asChild variant="outline">
+            <Link to="/admin/customers">Assign the Guide role in Users</Link>
           </Button>
         }
       />
 
-      <div className="mb-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <Tabs value={status} onValueChange={setStatus}>
-          <TabsList>
-            {STATUS_TABS.map((s) => (
-              <TabsTrigger key={s} value={s} className="px-3">
-                {s}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <SearchInput value={query} onChange={setQuery} placeholder="Search name, specialty or region" />
-          <Select value={language} onValueChange={setLanguage}>
-            <SelectTrigger className="w-full bg-card sm:w-40">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All languages</SelectItem>
-              {languages.map((l) => (
-                <SelectItem key={l} value={l}>
-                  {l}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+      <div className="mb-6">
+        <SearchInput value={q} onChange={(v) => (setQ(v), setPage(1))} placeholder="Search guides" />
       </div>
 
-      {filtered.length === 0 ? (
-        <EmptyState title="No guides found" />
+      {isError ? (
+        <QueryError error={error} onRetry={() => refetch()} />
+      ) : isLoading ? (
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          {Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-52 rounded-2xl" />)}
+        </div>
+      ) : data?.meta.total === 0 ? (
+        <EmptyState
+          icon={UserRound}
+          title={searchTerm ? "No guides match your search" : "No guides yet"}
+          description="Open Users and change someone's role to Guide — they'll appear here."
+          action={
+            <Button asChild>
+              <Link to="/admin/customers">Go to Users</Link>
+            </Button>
+          }
+        />
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-          {filtered.map((g) => (
-            <div key={g.id} className="relative">
-              <GuideCard guide={g} />
-            </div>
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          {data?.data.map((g) => (
+            <Card key={g._id} className="gap-0 rounded-2xl p-5 shadow-none transition-colors hover:border-primary/30">
+              <div className="flex items-start justify-between">
+                <Avatar className="size-14">
+                  <AvatarImage src={g.picture} alt="" />
+                  <AvatarFallback>{initials(g.name)}</AvatarFallback>
+                </Avatar>
+                <AccountStatusBadge status={g.isActive} />
+              </div>
+              <Link to={`/admin/customers/${g._id}`} className="mt-4 font-semibold hover:text-primary">{g.name}</Link>
+              <div className="mt-3 space-y-2 text-sm text-muted-foreground">
+                <div className="flex items-center gap-2 truncate"><Mail className="size-3.5 shrink-0" /> {g.email}</div>
+                <div className="flex items-center gap-2"><Phone className="size-3.5 shrink-0" /> {g.phone ?? "No phone"}</div>
+                <div className="flex items-center gap-2 truncate"><MapPin className="size-3.5 shrink-0" /> {g.address ?? "No address"}</div>
+              </div>
+            </Card>
           ))}
         </div>
       )}
-
-      <GuideFormDialog open={formOpen} onOpenChange={setFormOpen} onSubmit={handleSubmit} />
+      <Pager className="mt-6" meta={data?.meta} onPage={setPage} />
     </>
   );
 }

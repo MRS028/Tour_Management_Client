@@ -1,166 +1,99 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { Loader2 } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
-import type { Destination } from "@/data/destinations";
+import { ImagePicker } from "@/components/dashboard/image-picker";
+import { useSaveDivision } from "@/api/divisions";
+import { errorMessage } from "@/lib/api";
+import type { Division } from "@/types/api";
 
-const REGIONS = ["Asia", "Europe", "Middle East", "Indian Ocean"] as const;
-
-const destinationSchema = z.object({
-  name: z.string().trim().min(2, "Name must be at least 2 characters").max(50),
-  country: z.string().trim().min(2, "Enter a country"),
-  region: z.enum(REGIONS, { message: "Choose a region" }),
-  image: z.url("Enter a valid image URL").or(z.literal("")),
-  description: z.string().trim().min(10, "Write at least 10 characters").max(240, "Keep it under 240 characters"),
-  featured: z.boolean(),
+// mirrors Backend createDivisionSchema
+const schema = z.object({
+  name: z.string().trim().min(2, "Name must be at least 2 characters").max(255),
+  description: z.string().trim().max(500, "Keep it under 500 characters").optional(),
 });
 
-export type DestinationFormValues = z.infer<typeof destinationSchema>;
-
-interface DestinationFormDialogProps {
+interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  destination?: Destination;
-  onSubmit: (values: DestinationFormValues) => void;
+  division?: Division;
 }
 
-const blank: Partial<DestinationFormValues> = { name: "", country: "", image: "", description: "", featured: false };
-
-export function DestinationFormDialog({ open, onOpenChange, destination, onSubmit }: DestinationFormDialogProps) {
-  const form = useForm<DestinationFormValues>({ resolver: zodResolver(destinationSchema), defaultValues: blank });
+/** Create / edit a division (POST /division/create, PATCH /division/:id) with a thumbnail upload. */
+export function DestinationFormDialog({ open, onOpenChange, division }: Props) {
+  const save = useSaveDivision();
+  const [file, setFile] = useState<File | null>(null);
+  const [fileError, setFileError] = useState("");
+  const form = useForm<z.infer<typeof schema>>({ resolver: zodResolver(schema), defaultValues: { name: "", description: "" } });
 
   useEffect(() => {
     if (!open) return;
-    form.reset(
-      destination
-        ? {
-            name: destination.name,
-            country: destination.country,
-            region: destination.region,
-            image: destination.image,
-            description: destination.description,
-            featured: !!destination.featured,
-          }
-        : blank,
-    );
-  }, [open, destination, form]);
+    setFile(null);
+    setFileError("");
+    form.reset({ name: division?.name ?? "", description: division?.description ?? "" });
+  }, [open, division, form]);
+
+  const submit = form.handleSubmit(async (values) => {
+    if (!division && !file) {
+      setFileError("Upload a cover image");
+      return;
+    }
+    try {
+      await save.mutateAsync({ id: division?._id, data: { name: values.name, description: values.description || undefined }, file });
+      toast.success(division ? "Division updated" : "Division added", { description: values.name });
+      onOpenChange(false);
+    } catch (e) {
+      toast.error("Couldn't save the division", { description: errorMessage(e) });
+    }
+  });
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[92vh] overflow-y-auto rounded-2xl sm:max-w-lg">
+    <Dialog open={open} onOpenChange={(o) => !save.isPending && onOpenChange(o)}>
+      <DialogContent className="rounded-2xl sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{destination ? "Edit destination" : "Add destination"}</DialogTitle>
-          <DialogDescription>Destinations group your tours and appear on the public site.</DialogDescription>
+          <DialogTitle>{division ? "Edit division" : "Add division"}</DialogTitle>
+          <DialogDescription>Divisions group your tours on the website and in filters.</DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form id="destination-form" onSubmit={form.handleSubmit(onSubmit)} className="grid items-start gap-4 sm:grid-cols-2">
-            <FormField
-              control={form.control}
-              name="name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Name</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Santorini" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="country"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Country</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Greece" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="region"
-              render={({ field }) => (
-                <FormItem className="sm:col-span-2">
-                  <FormLabel>Region</FormLabel>
-                  <Select value={field.value ?? ""} onValueChange={field.onChange}>
-                    <FormControl>
-                      <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Select region" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {REGIONS.map((r) => (
-                        <SelectItem key={r} value={r}>
-                          {r}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="image"
-              render={({ field }) => (
-                <FormItem className="sm:col-span-2">
-                  <FormLabel>Cover image URL</FormLabel>
-                  <FormControl>
-                    <Input placeholder="https://…" {...field} />
-                  </FormControl>
-                  <FormDescription>Leave empty to use a default travel photo.</FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="description"
-              render={({ field }) => (
-                <FormItem className="sm:col-span-2">
-                  <FormLabel>Short description</FormLabel>
-                  <FormControl>
-                    <Textarea rows={3} className="resize-none" placeholder="What travelers love about it" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="featured"
-              render={({ field }) => (
-                <FormItem className="flex items-center justify-between rounded-xl border p-3 sm:col-span-2">
-                  <div className="space-y-0.5">
-                    <FormLabel>Featured destination</FormLabel>
-                    <FormDescription>Highlight it on the home page.</FormDescription>
-                  </div>
-                  <FormControl>
-                    <Switch checked={field.value} onCheckedChange={field.onChange} />
-                  </FormControl>
-                </FormItem>
-              )}
-            />
+          <form id="division-form" onSubmit={submit} className="space-y-4" noValidate>
+            <FormField control={form.control} name="name" render={({ field }) => (
+              <FormItem>
+                <FormLabel>Name</FormLabel>
+                <FormControl><Input placeholder="Sylhet" {...field} /></FormControl>
+                <FormMessage />
+              </FormItem>
+            )} />
+            <FormField control={form.control} name="description" render={({ field }) => (
+              <FormItem>
+                <FormLabel>Short description</FormLabel>
+                <FormControl><Textarea rows={3} className="resize-none" placeholder="Rolling tea gardens, swamp forests and crystal-clear rivers…" {...field} /></FormControl>
+                <FormMessage />
+              </FormItem>
+            )} />
+            <div className="space-y-2">
+              <span className="text-sm font-medium">Cover image</span>
+              <ImagePicker
+                existing={division && !file ? [division.thumbnail] : []}
+                files={file ? [file] : []}
+                onFilesChange={(f) => (setFile(f[0] ?? null), setFileError(""))}
+                multiple={false}
+                invalid={!!fileError}
+              />
+              {fileError ? <p className="text-sm text-destructive">{fileError}</p> : <p className="text-xs text-muted-foreground">{division ? "Upload a new image to replace the current one." : "Landscape photos look best."}</p>}
+            </div>
           </form>
         </Form>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
-          </Button>
-          <Button type="submit" form="destination-form">
-            {destination ? "Save changes" : "Add destination"}
+          <Button variant="outline" disabled={save.isPending} onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button type="submit" form="division-form" disabled={save.isPending}>
+            {save.isPending && <Loader2 className="animate-spin" />} {division ? "Save changes" : "Add division"}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -3,11 +3,12 @@ import { Bell, Building2, CreditCard, Palette, ShieldCheck, UserRound } from "lu
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageHeader } from "@/components/dashboard/page-header";
-import { ProfileSettings } from "@/components/dashboard/settings/profile-settings";
+import ProfileSettings from "@/pages/account/Profile";
 import { CompanySettings } from "@/components/dashboard/settings/company-settings";
 import { NotificationSettings } from "@/components/dashboard/settings/notification-settings";
 import { BillingSettings } from "@/components/dashboard/settings/billing-settings";
-import { SecuritySettings } from "@/components/dashboard/settings/security-settings";
+import SecuritySettings from "@/pages/account/Security";
+import { DemoBanner } from "@/components/dashboard/demo-banner";
 import { useTheme } from "@/hooks/useTheme";
 import type { Theme } from "@/providers/theme.provider";
 import { cn } from "@/lib/utils";
@@ -84,10 +85,10 @@ export default function Settings() {
         </TabsList>
         <div className="min-w-0 flex-1 lg:max-w-3xl">
           <TabsContent value="profile"><ProfileSettings /></TabsContent>
-          <TabsContent value="company"><CompanySettings /></TabsContent>
+          <TabsContent value="company"><DemoBanner feature="Company settings" /><CompanySettings /></TabsContent>
           <TabsContent value="appearance"><AppearanceSettings /></TabsContent>
-          <TabsContent value="notifications"><NotificationSettings /></TabsContent>
-          <TabsContent value="billing"><BillingSettings /></TabsContent>
+          <TabsContent value="notifications"><DemoBanner feature="Notification preferences" /><NotificationSettings /></TabsContent>
+          <TabsContent value="billing"><DemoBanner feature="Billing" /><BillingSettings /></TabsContent>
           <TabsContent value="security"><SecuritySettings /></TabsContent>
         </div>
       </Tabs>
