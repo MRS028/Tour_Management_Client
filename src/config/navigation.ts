@@ -63,7 +63,7 @@ export const navGroups: NavGroup[] = [
   {
     label: "Insights",
     items: [
-      { title: "Reports & Analytics", url: `${DASHBOARD_BASE}/reports`, icon: BarChart3, demo: true },
+      { title: "Reports", url: `${DASHBOARD_BASE}/reports`, icon: BarChart3 },
       { title: "Settings", url: `${DASHBOARD_BASE}/settings`, icon: Settings },
     ],
   },

@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { BrandMark } from "@/components/dashboard/brand";
+import { usePublicCompany } from "@/api/settings";
 
 const columns = [
   {
@@ -24,6 +25,8 @@ const columns = [
 ];
 
 export default function Footer() {
+  // contact details come from Settings → Company
+  const { data: company } = usePublicCompany();
   return (
     <footer className="bg-[#062a1f] text-white">
       <div className="mx-auto max-w-7xl px-4 pt-16 pb-10 md:px-6">
@@ -59,20 +62,20 @@ export default function Footer() {
             <h3 className="mb-4 text-sm font-semibold">Talk to us</h3>
             <ul className="space-y-3 text-sm text-white/65">
               <li className="flex items-start gap-2.5">
-                <MapPin className="mt-0.5 size-4 shrink-0 text-leaf" /> House 12, Road 5, Gulshan, Dhaka
+                <MapPin className="mt-0.5 size-4 shrink-0 text-leaf" /> {company?.address ?? "Dhaka, Bangladesh"}
               </li>
               <li className="flex items-center gap-2.5">
-                <Phone className="size-4 shrink-0 text-leaf" /> +880 1700 000 000
+                <Phone className="size-4 shrink-0 text-leaf" /> {company?.phone && <a href={`tel:${company.phone.replace(/[^\d+]/g, "")}`} className="hover:text-white">{company.phone}</a>}
               </li>
               <li className="flex items-center gap-2.5">
-                <Mail className="size-4 shrink-0 text-leaf" /> hello@tourpro.app
+                <Mail className="size-4 shrink-0 text-leaf" /> {company?.email && <a href={`mailto:${company.email}`} className="hover:text-white">{company.email}</a>}
               </li>
             </ul>
           </div>
         </div>
 
         <div className="mt-12 flex flex-col justify-between gap-2 text-xs text-white/50 sm:flex-row">
-          <span>© {new Date().getFullYear()} TourPro</span>
+          <span>© {new Date().getFullYear()} {company?.name ?? "TourPro"}</span>
           <Link to="/admin" className="hover:text-white">Staff sign in</Link>
         </div>
       </div>

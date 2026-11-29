@@ -15,6 +15,7 @@ import { Container, SectionHeading } from "@/components/public/section-heading";
 import { PageHero } from "@/components/public/page-hero";
 import { photo, PHOTOS } from "@/data/images";
 import { useAuth } from "@/hooks/useAuth";
+import { usePublicCompany } from "@/api/settings";
 import { api, errorMessage } from "@/lib/api";
 import { INQUIRY_TOPICS } from "@/types/api";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -30,12 +31,6 @@ const contactSchema = z.object({
 
 type ContactValues = z.infer<typeof contactSchema>;
 
-const channels = [
-  { icon: Phone, title: "Call us", lines: ["+880 1700 000 000", "+880 2 0000 0000"] },
-  { icon: Mail, title: "Email", lines: ["hello@tourpro.app", "bookings@tourpro.app"] },
-  { icon: MapPin, title: "Visit", lines: ["House 12, Road 5, Gulshan", "Dhaka 1212, Bangladesh"] },
-  { icon: Clock, title: "Office hours", lines: ["Sat – Thu, 10am – 7pm", "24/7 on-trip support"] },
-];
 
 const faqs = [
   { q: "How do I pay for a tour?", a: "After you book, we send a secure SSLCommerz payment link. You can pay with bKash, Nagad, Rocket, or any Visa/Mastercard. Your booking is confirmed instantly after payment." },
@@ -48,6 +43,14 @@ const faqs = [
 export default function Contact() {
   usePageMeta({ title: "Contact us", description: "Questions about a trip, a booking or a group tour? Message TourPro — we reply within one business day." });
   const { hash } = useLocation();
+  // contact details come from Settings → Company
+  const { data: company } = usePublicCompany();
+  const channels = [
+    { icon: Phone, title: "Call us", lines: [company?.phone ?? "…"] },
+    { icon: Mail, title: "Email", lines: [company?.email ?? "…"] },
+    { icon: MapPin, title: "Visit", lines: [company?.address ?? "…"] },
+    { icon: Clock, title: "Office hours", lines: [company?.supportHours ?? "…", "On-trip support from your guide"] },
+  ];
   const faqRef = useRef<HTMLElement>(null);
   const { user } = useAuth();
   const form = useForm<ContactValues>({ resolver: zodResolver(contactSchema), defaultValues: { name: "", email: "", message: "" } });

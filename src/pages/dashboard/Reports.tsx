@@ -1,244 +1,269 @@
 import { useState } from "react";
-import type { DateRange } from "react-day-picker";
-import { Bar, BarChart, CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
-import { Download, FileSpreadsheet, Percent, Repeat, ShoppingBag, XCircle } from "lucide-react";
-import { toast } from "sonner";
+import { Link } from "react-router";
+import { useQuery } from "@tanstack/react-query";
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import { Banknote, Download, Percent, Repeat, TicketPercent, Users, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  ChartContainer,
-  ChartLegend,
-  ChartLegendContent,
-  ChartTooltip,
-  ChartTooltipContent,
-  type ChartConfig,
-} from "@/components/ui/chart";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Progress } from "@/components/ui/progress";
+import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { PageHeader } from "@/components/dashboard/page-header";
-import { DemoBanner } from "@/components/dashboard/demo-banner";
 import { StatCard } from "@/components/dashboard/stat-card";
-import { DateRangePicker } from "@/components/dashboard/date-range-picker";
 import { ChartTooltipRow } from "@/components/dashboard/chart-tooltip-row";
-import { RevenueChart } from "@/components/dashboard/overview/revenue-chart";
-import { monthlyPerformance, revenueByCategory, trafficSources } from "@/data/analytics";
-import { tours } from "@/data/tours";
-import { formatCompactCurrency, formatCurrency, formatNumber } from "@/lib/format";
+import { QueryError } from "@/components/public/query-state";
+import { api } from "@/lib/api";
+import { formatBDT, formatCompactCurrency } from "@/lib/format";
 
-const categoryConfig = {
-  value: { label: "Revenue" },
-  luxury: { label: "Luxury", color: "var(--chart-1)" },
-  cultural: { label: "Cultural", color: "var(--chart-2)" },
-  beach: { label: "Beach", color: "var(--chart-3)" },
-  adventure: { label: "Adventure", color: "var(--chart-4)" },
-  other: { label: "Other", color: "var(--chart-5)" },
-} satisfies ChartConfig;
+interface Report {
+  range: { months: number; from: string };
+  summary: { revenue: number; bookings: number; paidBookings: number; averageBooking: number; cancellationRate: number; travelers: number; customers: number; repeatRate: number; discounts: number };
+  monthly: { month: string; year: number; bookings: number; revenue: number; cancelled: number }[];
+  byDivision: { name: string; revenue: number; bookings: number }[];
+  byType: { name: string; revenue: number; bookings: number }[];
+  topTours: { _id: string; title?: string; slug?: string; bookings: number; travelers: number; revenue: number }[];
+  paymentMethods: { method: string; payments: number; amount: number }[];
+  coupons: { code: string; uses: number; discount: number; revenue: number }[];
+}
 
-const bookingsConfig = {
-  bookings: { label: "Bookings", color: "var(--chart-1)" },
-  cancellations: { label: "Cancellations", color: "var(--chart-5)" },
-} satisfies ChartConfig;
+const RANGES = ["3", "6", "12"] as const;
+const chartConfig = { revenue: { label: "Revenue", color: "var(--chart-1)" } } satisfies ChartConfig;
+const METHOD_LABEL: Record<string, string> = { BKASH: "bKash", NAGAD: "Nagad", ROCKET: "Rocket", VISA: "Visa", MASTER: "Mastercard", AMEX: "Amex", Other: "Other" };
 
-const conversionConfig = {
-  rate: { label: "Conversion", color: "var(--chart-2)" },
-} satisfies ChartConfig;
+/** Ranked single-hue bars with the value written beside each one (no legend needed). */
+function RankedBars({ rows, total }: { rows: { label: string; value: number; sub: string }[]; total: number }) {
+  if (!rows.length) return <p className="py-6 text-center text-sm text-muted-foreground">No paid bookings in this period.</p>;
+  const max = Math.max(...rows.map((r) => r.value), 1);
+  return (
+    <ul className="space-y-3">
+      {rows.map((r) => (
+        <li key={r.label}>
+          <div className="mb-1 flex items-baseline justify-between gap-3 text-sm">
+            <span className="font-medium">{r.label}</span>
+            <span className="tabular text-muted-foreground">
+              <span className="font-medium text-foreground">{formatBDT(r.value)}</span> · {total ? Math.round((r.value / total) * 100) : 0}% · {r.sub}
+            </span>
+          </div>
+          <div className="h-2 rounded-full bg-muted">
+            <div className="h-2 rounded-full bg-primary" style={{ width: `${Math.max(2, (r.value / max) * 100)}%` }} />
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
-const conversionTrend = monthlyPerformance.map((m, i) => ({ month: m.month, rate: +(2.6 + Math.sin(i / 2) * 0.4 + i * 0.09).toFixed(2) }));
+/** Downloads the current report as CSV (opens in Excel / Google Sheets). */
+const exportCsv = (r: Report) => {
+  const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const rows: unknown[][] = [
+    ["TourPro report", `last ${r.range.months} months`, `from ${r.range.from.slice(0, 10)}`],
+    [],
+    ["Summary"],
+    ["Revenue (BDT)", r.summary.revenue],
+    ["Bookings", r.summary.bookings],
+    ["Paid bookings", r.summary.paidBookings],
+    ["Average paid booking (BDT)", r.summary.averageBooking],
+    ["Cancellation rate (%)", r.summary.cancellationRate],
+    ["Travelers", r.summary.travelers],
+    ["Customers", r.summary.customers],
+    ["Repeat customers (%)", r.summary.repeatRate],
+    ["Promo discounts (BDT)", r.summary.discounts],
+    [],
+    ["Month", "Year", "Bookings", "Cancelled", "Revenue (BDT)"],
+    ...r.monthly.map((m) => [m.month, m.year, m.bookings, m.cancelled, m.revenue]),
+    [],
+    ["Division", "Paid bookings", "Revenue (BDT)"],
+    ...r.byDivision.map((d) => [d.name, d.bookings, d.revenue]),
+    [],
+    ["Trip type", "Paid bookings", "Revenue (BDT)"],
+    ...r.byType.map((d) => [d.name, d.bookings, d.revenue]),
+    [],
+    ["Tour", "Bookings", "Travelers", "Revenue (BDT)"],
+    ...r.topTours.map((t) => [t.title, t.bookings, t.travelers, t.revenue]),
+    [],
+    ["Payment method", "Payments", "Amount (BDT)"],
+    ...r.paymentMethods.map((p) => [METHOD_LABEL[p.method] ?? p.method, p.payments, p.amount]),
+    [],
+    ["Promo code", "Uses", "Discount (BDT)", "Revenue (BDT)"],
+    ...r.coupons.map((c) => [c.code, c.uses, c.discount, c.revenue]),
+  ];
+  const csv = "﻿" + rows.map((row) => row.map(esc).join(",")).join("\r\n");
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `tourpro-report-${r.range.months}m-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+};
 
 export default function Reports() {
-  const [range, setRange] = useState<DateRange | undefined>({ from: new Date("2026-09-01"), to: new Date("2026-11-29") });
-  const topTours = [...tours].filter((t) => t.reviews > 0).sort((a, b) => b.seatsBooked * b.price - a.seatsBooked * a.price).slice(0, 6);
-  const maxTourRevenue = topTours[0].seatsBooked * topTours[0].price;
-  const maxVisitors = Math.max(...trafficSources.map((s) => s.visitors));
-
-  const exportAs = (format: string) => toast.success(`Report exported as ${format}`, { description: "Check your downloads folder." });
+  const [months, setMonths] = useState<(typeof RANGES)[number]>("12");
+  const { data: r, isLoading, isError, error, refetch } = useQuery({
+    queryKey: ["reports", months],
+    queryFn: async () => (await api<Report>("/stats/reports", { params: { months } })).data,
+  });
+  const s = r?.summary;
 
   return (
     <>
-      <DemoBanner feature="Detailed reporting" />
       <PageHeader
-        title="Reports & Analytics"
-        description="Understand revenue, demand and where your customers come from."
+        title="Reports"
+        description="Bookings, revenue and promo codes from your own data. Revenue counts paid bookings only."
         actions={
-          <>
-            <DateRangePicker value={range} onChange={setRange} />
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button>
-                  <Download /> Export
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => exportAs("PDF")}>
-                  <Download /> PDF report
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => exportAs("CSV")}>
-                  <FileSpreadsheet /> CSV data
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </>
+          <div className="flex items-center gap-2">
+            <ToggleGroup type="single" variant="outline" size="sm" value={months} onValueChange={(v) => v && setMonths(v as typeof months)}>
+              {RANGES.map((m) => (
+                <ToggleGroupItem key={m} value={m} className="px-3">{m} months</ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+            <Button variant="outline" size="sm" disabled={!r} onClick={() => r && exportCsv(r)}>
+              <Download /> CSV
+            </Button>
+          </div>
         }
       />
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Avg. booking value" value={formatCurrency(4_082)} icon={ShoppingBag} change={6.4} comparison="vs previous period" />
-        <StatCard label="Conversion rate" value="3.42%" icon={Percent} change={0.8} comparison="vs previous period" />
-        <StatCard label="Repeat customers" value="38.6%" icon={Repeat} change={4.2} comparison="vs previous period" />
-        <StatCard label="Cancellation rate" value="3.9%" icon={XCircle} change={-1.3} lowerIsBetter comparison="vs previous period" />
-      </div>
-
-      <Tabs defaultValue="revenue">
-        <TabsList className="mb-4">
-          <TabsTrigger value="revenue" className="px-4">Revenue</TabsTrigger>
-          <TabsTrigger value="bookings" className="px-4">Bookings</TabsTrigger>
-          <TabsTrigger value="marketing" className="px-4">Marketing</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="revenue" className="space-y-4">
-          <div className="grid gap-4 xl:grid-cols-3">
-            <div className="xl:col-span-2">
-              <RevenueChart />
-            </div>
-            <Card className="rounded-xl shadow-none">
-              <CardHeader>
-                <CardTitle>Revenue by category</CardTitle>
-                <CardDescription>Current period</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <ChartContainer config={categoryConfig} className="aspect-auto h-[290px] w-full">
-                  <BarChart data={revenueByCategory} layout="vertical" margin={{ left: 0, right: 16 }}>
-                    <YAxis dataKey="category" type="category" tickLine={false} axisLine={false} width={72} />
-                    <XAxis type="number" hide />
-                    <ChartTooltip
-                      cursor={{ fill: "var(--muted)", opacity: 0.6 }}
-                      content={<ChartTooltipContent hideLabel formatter={(v, _n, item) => <ChartTooltipRow color={item.payload.fill} label={item.payload.category} value={formatCurrency(Number(v))} />} />}
-                    />
-                    <Bar dataKey="value" radius={6} barSize={26} />
-                  </BarChart>
-                </ChartContainer>
-              </CardContent>
-            </Card>
+      {isError ? (
+        <QueryError error={error} onRetry={() => refetch()} />
+      ) : isLoading || !r || !s ? (
+        <div className="space-y-6">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-28 rounded-xl" />)}</div>
+          <Skeleton className="h-80 rounded-xl" />
+        </div>
+      ) : (
+        <div className="space-y-6">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <StatCard label="Revenue" value={formatBDT(s.revenue)} icon={Banknote} />
+            <StatCard label="Average paid booking" value={formatBDT(s.averageBooking)} icon={Percent} />
+            <StatCard label="Travelers booked" value={String(s.travelers)} icon={Users} />
+            <StatCard label="Cancelled or failed" value={`${s.cancellationRate}%`} icon={XCircle} />
+            <StatCard label="Customers who booked again" value={`${s.repeatRate}%`} icon={Repeat} />
+            <StatCard label="Promo discounts given" value={formatBDT(s.discounts)} icon={TicketPercent} />
           </div>
 
-          <Card className="gap-4 rounded-xl shadow-none">
-            <CardHeader>
-              <CardTitle>Top performing tours</CardTitle>
-              <CardDescription>By booked revenue this season</CardDescription>
-            </CardHeader>
-            <CardContent className="px-0">
-              <Table>
-                <TableHeader>
-                  <TableRow className="hover:bg-transparent">
-                    <TableHead className="pl-6">Tour</TableHead>
-                    <TableHead>Seats sold</TableHead>
-                    <TableHead>Rating</TableHead>
-                    <TableHead className="w-1/3">Revenue</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {topTours.map((t) => {
-                    const revenue = t.seatsBooked * t.price;
-                    return (
-                      <TableRow key={t.id}>
-                        <TableCell className="pl-6">
-                          <div className="flex items-center gap-3">
-                            <img src={t.image} alt="" className="size-9 rounded-lg object-cover" loading="lazy" />
-                            <div>
-                              <div className="font-medium">{t.name}</div>
-                              <div className="text-xs text-muted-foreground">{t.destination}</div>
-                            </div>
-                          </div>
-                        </TableCell>
-                        <TableCell className="tabular">{t.seatsBooked}</TableCell>
-                        <TableCell className="tabular">{t.rating.toFixed(1)}</TableCell>
-                        <TableCell className="pr-6">
-                          <div className="flex items-center gap-3">
-                            <Progress value={(revenue / maxTourRevenue) * 100} className="h-1.5" />
-                            <span className="tabular w-16 text-right font-medium">{formatCompactCurrency(revenue)}</span>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="bookings">
           <Card className="rounded-xl shadow-none">
             <CardHeader>
-              <CardTitle>Bookings vs cancellations</CardTitle>
-              <CardDescription>Monthly totals this year</CardDescription>
+              <CardTitle>Revenue by month</CardTitle>
+              <CardDescription>
+                {s.paidBookings} paid of {s.bookings} bookings made in the last {r.range.months} months. Hover a month for bookings and cancellations.
+              </CardDescription>
             </CardHeader>
             <CardContent className="px-2 sm:px-6">
-              <ChartContainer config={bookingsConfig} className="aspect-auto h-[340px] w-full">
-                <BarChart data={monthlyPerformance}>
+              <ChartContainer config={chartConfig} className="aspect-auto h-[280px] w-full">
+                <BarChart data={r.monthly} margin={{ left: 4, right: 8, top: 8 }}>
                   <CartesianGrid vertical={false} strokeDasharray="3 3" />
                   <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={10} />
-                  <YAxis tickLine={false} axisLine={false} width={44} />
-                  <ChartTooltip cursor={{ fill: "var(--muted)", opacity: 0.6 }} content={<ChartTooltipContent />} />
-                  <ChartLegend content={<ChartLegendContent />} />
-                  <Bar dataKey="bookings" fill="var(--color-bookings)" radius={[6, 6, 0, 0]} />
-                  <Bar dataKey="cancellations" fill="var(--color-cancellations)" radius={[6, 6, 0, 0]} />
+                  <YAxis tickLine={false} axisLine={false} width={56} tickFormatter={(v) => formatCompactCurrency(v)} />
+                  <ChartTooltip
+                    cursor={{ fill: "var(--muted)", opacity: 0.6 }}
+                    content={
+                      <ChartTooltipContent
+                        labelFormatter={(_, p) => (p?.[0] ? `${p[0].payload.month} ${p[0].payload.year}` : "")}
+                        formatter={(value, _name, item) => (
+                          <div className="w-full space-y-1">
+                            <ChartTooltipRow color={item.color} label="Revenue" value={formatBDT(Number(value))} />
+                            <ChartTooltipRow label="Bookings" value={item.payload.bookings} />
+                            <ChartTooltipRow label="Cancelled / failed" value={item.payload.cancelled} />
+                          </div>
+                        )}
+                      />
+                    }
+                  />
+                  <Bar dataKey="revenue" fill="var(--color-revenue)" radius={[4, 4, 0, 0]} maxBarSize={36} />
                 </BarChart>
               </ChartContainer>
             </CardContent>
           </Card>
-        </TabsContent>
 
-        <TabsContent value="marketing">
-          <div className="grid gap-4 xl:grid-cols-2">
+          <div className="grid gap-6 lg:grid-cols-2">
             <Card className="rounded-xl shadow-none">
               <CardHeader>
-                <CardTitle>Conversion rate</CardTitle>
-                <CardDescription>Visitors who completed a booking</CardDescription>
+                <CardTitle>By division</CardTitle>
+                <CardDescription>Share of revenue, and paid bookings.</CardDescription>
               </CardHeader>
-              <CardContent className="px-2 sm:px-6">
-                <ChartContainer config={conversionConfig} className="aspect-auto h-[280px] w-full">
-                  <LineChart data={conversionTrend} margin={{ left: 4, right: 12, top: 8 }}>
-                    <CartesianGrid vertical={false} strokeDasharray="3 3" />
-                    <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={10} />
-                    <YAxis tickLine={false} axisLine={false} width={40} tickFormatter={(v) => `${v}%`} domain={[2, 4]} />
-                    <ChartTooltip content={<ChartTooltipContent formatter={(v, _n, item) => <ChartTooltipRow color={item.color} label="Conversion" value={`${v}%`} />} />} />
-                    <Line dataKey="rate" type="monotone" stroke="var(--color-rate)" strokeWidth={2.25} dot={{ r: 3, fill: "var(--color-rate)" }} />
-                  </LineChart>
-                </ChartContainer>
+              <CardContent>
+                <RankedBars total={s.revenue} rows={r.byDivision.map((d) => ({ label: d.name, value: d.revenue, sub: `${d.bookings} paid` }))} />
               </CardContent>
             </Card>
-
             <Card className="rounded-xl shadow-none">
               <CardHeader>
-                <CardTitle>Traffic sources</CardTitle>
-                <CardDescription>Visitors and conversion by channel</CardDescription>
+                <CardTitle>By kind of trip</CardTitle>
+                <CardDescription>Share of revenue, and paid bookings.</CardDescription>
               </CardHeader>
-              <CardContent className="space-y-5">
-                {trafficSources.map((s) => (
-                  <div key={s.source} className="space-y-1.5">
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="font-medium">{s.source}</span>
-                      <span className="text-muted-foreground">
-                        <span className="tabular">{formatNumber(s.visitors)}</span> visitors ·{" "}
-                        <span className="tabular font-medium text-foreground">{s.conversion}%</span>
-                      </span>
-                    </div>
-                    <Progress value={(s.visitors / maxVisitors) * 100} className="h-2" />
-                  </div>
-                ))}
+              <CardContent>
+                <RankedBars total={s.revenue} rows={r.byType.map((d) => ({ label: d.name, value: d.revenue, sub: `${d.bookings} paid` }))} />
               </CardContent>
             </Card>
           </div>
-        </TabsContent>
-      </Tabs>
+
+          <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+            <Card className="gap-0 overflow-hidden rounded-xl shadow-none">
+              <CardHeader className="pb-4">
+                <CardTitle>Best-selling tours</CardTitle>
+              </CardHeader>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="pl-6">Tour</TableHead>
+                    <TableHead className="text-right">Bookings</TableHead>
+                    <TableHead className="text-right">Travelers</TableHead>
+                    <TableHead className="pr-6 text-right">Revenue</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {r.topTours.length ? (
+                    r.topTours.map((t) => (
+                      <TableRow key={t._id}>
+                        <TableCell className="pl-6 font-medium">{t.slug ? <Link to={`/tours/${t.slug}`} target="_blank" className="hover:text-primary">{t.title}</Link> : t.title ?? "Deleted tour"}</TableCell>
+                        <TableCell className="tabular text-right">{t.bookings}</TableCell>
+                        <TableCell className="tabular text-right">{t.travelers}</TableCell>
+                        <TableCell className="tabular pr-6 text-right">{formatBDT(t.revenue)}</TableCell>
+                      </TableRow>
+                    ))
+                  ) : (
+                    <TableRow><TableCell colSpan={4} className="py-8 text-center text-muted-foreground">No bookings in this period.</TableCell></TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </Card>
+
+            <div className="space-y-6">
+              <Card className="rounded-xl shadow-none">
+                <CardHeader>
+                  <CardTitle>Payment methods</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <RankedBars total={s.revenue} rows={r.paymentMethods.map((p) => ({ label: METHOD_LABEL[p.method] ?? p.method, value: p.amount, sub: `${p.payments} payments` }))} />
+                </CardContent>
+              </Card>
+              <Card className="rounded-xl shadow-none">
+                <CardHeader>
+                  <CardTitle>Promo codes</CardTitle>
+                  <CardDescription>Paid bookings that used a code.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {r.coupons.length ? (
+                    <ul className="divide-y text-sm">
+                      {r.coupons.map((c) => (
+                        <li key={c.code} className="flex items-center justify-between gap-3 py-2.5">
+                          <span className="font-mono font-semibold">{c.code}</span>
+                          <span className="tabular text-right text-muted-foreground">
+                            {c.uses} uses · <span className="text-foreground">{formatBDT(c.discount)}</span> off · {formatBDT(c.revenue)} paid
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">No promo codes used in this period. <Link to="/admin/offers" className="text-primary hover:underline">Create an offer</Link></p>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }
