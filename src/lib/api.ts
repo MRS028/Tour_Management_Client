@@ -1,3 +1,5 @@
+import type { Meta } from "@/types/api";
+
 /** Base URL of the Express API. Override with VITE_API_URL in Frontend/.env */
 export const API_URL = (import.meta.env.VITE_API_URL as string | undefined) ?? "http://localhost:5000/api/v1";
 
@@ -12,10 +14,20 @@ export class ApiError extends Error {
   }
 }
 
-interface ApiResponse<T> {
+export interface ApiResponse<T> {
   success: boolean;
   message: string;
   data: T;
+  meta?: Meta;
+}
+
+interface ApiOptions {
+  method?: "GET" | "POST" | "PATCH" | "DELETE";
+  /** plain object → JSON; FormData → multipart (file uploads) */
+  body?: unknown;
+  /** appended as ?key=value; empty values are skipped */
+  params?: Record<string, string | number | undefined | null>;
+  retry?: boolean;
 }
 
 let refreshing: Promise<boolean> | null = null;
@@ -31,20 +43,32 @@ const refreshSession = () => {
   return refreshing;
 };
 
+const buildUrl = (path: string, params?: ApiOptions["params"]) => {
+  const url = `${API_URL}${path}`;
+  if (!params) return url;
+  const qs = new URLSearchParams();
+  Object.entries(params).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && v !== "" && v !== "all") qs.set(k, String(v));
+  });
+  const s = qs.toString();
+  return s ? `${url}?${s}` : url;
+};
+
 /**
  * fetch wrapper: sends cookies, parses JSON, throws ApiError with the backend message,
  * and retries once after refreshing an expired session.
  */
-export async function api<T>(path: string, options: { method?: string; body?: unknown; retry?: boolean } = {}): Promise<ApiResponse<T>> {
-  const { method = "GET", body, retry = true } = options;
+export async function api<T>(path: string, options: ApiOptions = {}): Promise<ApiResponse<T>> {
+  const { method = "GET", body, params, retry = true } = options;
+  const isForm = body instanceof FormData;
 
   let response: Response;
   try {
-    response = await fetch(`${API_URL}${path}`, {
+    response = await fetch(buildUrl(path, params), {
       method,
       credentials: "include", // auth lives in httpOnly cookies
-      headers: body ? { "Content-Type": "application/json" } : undefined,
-      body: body ? JSON.stringify(body) : undefined,
+      headers: body && !isForm ? { "Content-Type": "application/json" } : undefined,
+      body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
     });
   } catch {
     throw new ApiError("Can't reach the server. Is the backend running?", 0, "NETWORK_ERROR");
@@ -64,3 +88,15 @@ export async function api<T>(path: string, options: { method?: string; body?: un
   }
   return json as ApiResponse<T>;
 }
+
+/** Builds the multipart body the backend expects: JSON in "data" + files. */
+export function toFormData(data: Record<string, unknown>, files?: { field: string; files: File[] }) {
+  const form = new FormData();
+  form.append("data", JSON.stringify(data));
+  files?.files.forEach((f) => form.append(files.field, f));
+  return form;
+}
+
+/** Readable message from any thrown value. */
+export const errorMessage = (error: unknown, fallback = "Something went wrong") =>
+  error instanceof Error ? error.message : fallback;

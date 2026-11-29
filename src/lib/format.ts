@@ -1,27 +1,20 @@
 /** "Today" for the mock data set, so dates in the demo always look current. */
 export const MOCK_TODAY = "2026-11-29";
 
-/** Shared formatters — change CURRENCY here to switch the whole app (e.g. "BDT"). */
-export const CURRENCY = "USD";
-
-const currencyFormatter = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: CURRENCY,
-  maximumFractionDigits: 0,
-});
+/** All money in the app is Bangladeshi Taka, matching the backend (SSLCommerz, BDT). */
+export const CURRENCY_SYMBOL = "৳";
 
 const compactFormatter = new Intl.NumberFormat("en-US", {
   notation: "compact",
   maximumFractionDigits: 1,
 });
 
-export const formatCurrency = (value: number) => currencyFormatter.format(value);
+/** ৳12,500 (Indian/Bangladeshi digit grouping: ৳1,25,000) */
+export const formatBDT = (value: number) => `${CURRENCY_SYMBOL}${Math.round(value).toLocaleString("en-IN")}`;
 
-/** Public site prices are in Bangladeshi Taka, matching the backend. */
-export const formatBDT = (value: number) => `৳${value.toLocaleString("en-IN")}`;
+export const formatCurrency = formatBDT;
 
-export const formatCompactCurrency = (value: number) =>
-  `$${compactFormatter.format(value)}`;
+export const formatCompactCurrency = (value: number) => `${CURRENCY_SYMBOL}${compactFormatter.format(value)}`;
 
 export const formatNumber = (value: number) => value.toLocaleString("en-US");
 

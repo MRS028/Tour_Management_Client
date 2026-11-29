@@ -1,16 +1,8 @@
 import { createContext } from "react"
+import type { Role, User } from "@/types/api"
 
-export type Role = "SUPER_ADMIN" | "ADMIN" | "GUIDE" | "USER"
-
-export interface AuthUser {
-  _id: string
-  name: string
-  email: string
-  role: Role
-  phone?: string
-  picture?: string
-  isVerified?: boolean
-}
+export type { Role }
+export type AuthUser = User
 
 export interface RegisterInput {
   name: string
