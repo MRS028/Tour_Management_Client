@@ -9,6 +9,7 @@ import { publicNav } from "@/config/public-nav";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
 import { UserMenu } from "./auth/user-menu";
+import { NotificationBell } from "./notification-bell";
 
 /** Pages whose hero is a full-bleed photo, so the navbar starts transparent. */
 const OVERLAY_PAGES = ["/"];
@@ -70,7 +71,10 @@ export default function Navbar() {
             <ModeToggle variant="ghost" />
           </div>
           {user ? (
-            <UserMenu user={user} />
+            <>
+              <NotificationBell className={cn(overlay && "text-white hover:bg-white/10 hover:text-white")} />
+              <UserMenu user={user} />
+            </>
           ) : (
             <>
               <Button asChild variant="ghost" className={cn("hidden sm:inline-flex", overlay && "text-white hover:bg-white/10 hover:text-white")}>

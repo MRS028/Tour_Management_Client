@@ -9,6 +9,7 @@ import { ThemeProvider } from "./providers/theme.provider.tsx";
 import { TooltipProvider } from "./components/ui/tooltip.tsx";
 import { Toaster } from "./components/ui/sonner.tsx";
 import { AuthProvider } from "./providers/auth.provider.tsx";
+import { RealtimeBridge } from "./components/realtime-bridge.tsx";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -29,6 +30,7 @@ createRoot(document.getElementById("root")!).render(
     <QueryClientProvider client={queryClient}>
       <ThemeProvider defaultTheme="system" storageKey="vite-ui-theme">
         <AuthProvider>
+          <RealtimeBridge />
           <TooltipProvider delayDuration={150}>
             <RouterProvider router={router} />
             <Toaster position="bottom-right" richColors closeButton />

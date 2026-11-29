@@ -114,3 +114,24 @@ export interface Stats {
 
 /** Query params accepted by the backend QueryBuilder. */
 export type ListParams = Record<string, string | number | undefined>;
+
+export type NotificationType =
+  | "booking_created"
+  | "booking_paid"
+  | "booking_payment_failed"
+  | "booking_cancelled"
+  | "booking_confirmed"
+  | "booking_completed"
+  | "user_registered"
+  | "review_created";
+
+export interface AppNotification {
+  _id: string;
+  recipient: string;
+  type: NotificationType;
+  title: string;
+  message: string;
+  link?: string;
+  read: boolean;
+  createdAt: string;
+}
