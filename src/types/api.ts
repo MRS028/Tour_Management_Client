@@ -1,0 +1,116 @@
+/** Types that mirror the backend Mongoose models (Backend/src/app/modules/*). */
+
+export type Role = "SUPER_ADMIN" | "ADMIN" | "GUIDE" | "USER";
+export type AccountStatus = "ACTIVE" | "INACTIVE" | "BLOCKED";
+
+export interface Meta {
+  page: number;
+  limit: number;
+  total: number;
+  totalPage: number;
+}
+
+export interface Paginated<T> {
+  data: T[];
+  meta: Meta;
+}
+
+export interface User {
+  _id: string;
+  name: string;
+  email: string;
+  role: Role;
+  phone?: string;
+  address?: string;
+  picture?: string;
+  isVerified?: boolean;
+  isActive?: AccountStatus;
+  isDeleted?: boolean;
+  auths?: { provider: string; providerId: string }[];
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface Division {
+  _id: string;
+  name: string;
+  slug: string;
+  thumbnail: string;
+  description?: string;
+  tourCount?: number;
+  minPrice?: number | null;
+  createdAt?: string;
+}
+
+export interface TourType {
+  _id: string;
+  name: string;
+  tourCount?: number;
+  createdAt?: string;
+}
+
+export interface Tour {
+  _id: string;
+  title: string;
+  slug: string;
+  thumbnail?: string;
+  description?: string;
+  images: string[];
+  location?: string;
+  costFrom?: number;
+  startDate?: string;
+  endDate?: string;
+  departureLocation?: string;
+  arrivalLocation?: string;
+  included?: string[];
+  excluded?: string[];
+  amenities?: string[];
+  tourPlan?: string[];
+  maxGuest?: number;
+  minAge?: number;
+  /** populated by the API */
+  division: Pick<Division, "_id" | "name" | "slug" | "thumbnail">;
+  tourType: Pick<TourType, "_id" | "name">;
+  createdAt?: string;
+}
+
+export const BOOKING_STATUSES = ["pending", "confirmed", "completed", "cancelled", "failed"] as const;
+export type BookingStatus = (typeof BOOKING_STATUSES)[number];
+
+export const PAYMENT_STATUSES = ["pending", "unpaid", "paid", "cancelled", "success", "failed", "refunded"] as const;
+export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
+
+export interface Payment {
+  _id: string;
+  booking: string;
+  transactionId: string;
+  status: PaymentStatus;
+  amount: number;
+  invoiceUrl?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface Booking {
+  _id: string;
+  user: Pick<User, "_id" | "name" | "email" | "phone" | "address" | "picture"> | string;
+  tour: Pick<Tour, "_id" | "title" | "slug" | "costFrom" | "thumbnail" | "startDate" | "endDate" | "location">;
+  payment?: Payment;
+  guestCount: number;
+  status: BookingStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Stats {
+  users: { total: number; verified: number; newThisMonth: number; growth: number; byRole: Partial<Record<Role, number>> };
+  tours: { total: number; upcoming: number; divisions: number; tourTypes: number };
+  bookings: { total: number; thisMonth: number; growth: number; byStatus: Record<BookingStatus, number> };
+  revenue: { total: number; thisMonth: number; growth: number };
+  monthly: { month: string; year: number; bookings: number; revenue: number }[];
+  topTours: { _id: string; title: string; slug: string; thumbnail?: string; bookings: number; guests: number; revenue: number }[];
+  recentBookings: Booking[];
+}
+
+/** Query params accepted by the backend QueryBuilder. */
+export type ListParams = Record<string, string | number | undefined>;
