@@ -8,8 +8,8 @@ const columns = [
     links: [
       { to: "/tours", label: "All tours" },
       { to: "/destinations", label: "Destinations" },
-      { to: "/tours?category=Luxury", label: "Luxury escapes" },
-      { to: "/tours?category=Adventure", label: "Adventure trips" },
+      { to: "/tours?category=Beach+%26+Island", label: "Beach getaways" },
+      { to: "/tours?category=Hill+Tracks", label: "Hill tracks" },
     ],
   },
   {

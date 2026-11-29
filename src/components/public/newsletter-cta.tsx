@@ -26,7 +26,7 @@ export function NewsletterCta() {
 
   return (
     <section className="relative overflow-hidden rounded-3xl">
-      <img src={photo(PHOTOS.mountainLake, 1800)} alt="" className="absolute inset-0 size-full object-cover" loading="lazy" />
+      <img src={photo(PHOTOS.mistyHills, 1800)} alt="" className="absolute inset-0 size-full object-cover" loading="lazy" />
       <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/70 to-indigo-950/50" />
       <div className="relative grid gap-8 px-6 py-14 text-white md:grid-cols-2 md:items-center md:px-12 md:py-16">
         <div className="space-y-3">
