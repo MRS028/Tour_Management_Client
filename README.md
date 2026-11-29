@@ -1,129 +1,127 @@
-# TourPro Frontend — Tour Management Client
+# TourPro — PH Tour Management System (Website)
 
-This is the React frontend for the TourPro tour management system, built with React 19, TypeScript, and Vite. It consumes the TourPro backend API (`../Backend`) and provides the public booking site, a traveler account area, and a full admin dashboard.
+The website for **TourPro**, a tour booking platform for small-group trips across Bangladesh: a public site for
+travelers, a personal account area, and an admin dashboard for the team that runs the tours.
 
-## Features
+It talks to the API in **[PH-Tour-Management-System-Backend](https://github.com/MRS028/PH-Tour-Management-System-Backend)**.
 
-- **Public site** — home with featured tours, tour listing with filters, tour detail (day-by-day plan, booking), destinations by division, offers, contact, about
-- **Booking & payments** — seat selection, booking flow, SSLCommerz checkout, success/fail/cancel result pages, PDF invoice download
-- **Auth** — email/password sign-in with httpOnly cookie sessions, Google OAuth, email verification (OTP), forgot/reset password
-- **Traveler account** (`/account`) — my bookings, profile, security (password change), identity verification, guide tour assignments
-- **Admin dashboard** (`/admin`) — overview stats, tours, destinations, bookings, customers, guides, transportation (vehicles), hotels, payments, reviews, inquiry inbox, offers/coupons, reports, identity verifications, activity log, settings
-- **Realtime** — Socket.IO notifications (per-user bell + admin room) via the shared backend connection
-- **AI travel assistant** — chat widget backed by the optional backend assistant API (hidden when the backend has no key)
-- **UI** — Tailwind CSS 4, shadcn/ui + Radix primitives, Lucide icons, Recharts dashboard charts, Sonner toasts, dark mode toggle, code-split dashboard routes, long-lived vendor chunks
+**Stack:** React 19 · TypeScript · Vite 7 · Tailwind CSS 4 · shadcn/ui (Radix) · React Router 7 · TanStack Query &
+Table · React Hook Form + Zod · Recharts · Socket.IO client · Vitest
 
-## Tech Stack
+---
 
-| Layer | Choice |
+## What's inside
+
+### Public site
+- **Home, Tours, Destinations** — search and filter by division, kind of trip, price and date; live seats left.
+- **Tour page** — itinerary, stays and transport, guide, reviews, and a booking panel with travelers, promo code and
+  price breakdown.
+- **Booking** — details for every co-traveler (name, age, gender, optional phone and ID), the tour's minimum age
+  checked before sending, then payment on SSLCommerz and a success / fail / cancel page with the invoice.
+- **Offers** — current promo codes; picking one fills it in on the next tour.
+- **About, Contact** (with FAQ), **Terms of Service**, **Privacy Policy**.
+- **AI assistant** — a chat button on every page. It finds tours, checks seats and prepares bookings, payments,
+  cancellations and messages; nothing happens until the traveler presses the button it shows. Chat history is kept
+  per account in the current tab and cleared on sign-out.
+
+### Account (`/account`)
+- **My bookings** — status, payment, co-travelers, pay later, cancel unpaid bookings, download invoices, write reviews.
+- **Profile** and **Security** (password).
+- **ID verification** — NID number, NID front and back, and a selfie from the phone camera or webcam (photos are
+  resized before upload).
+- **My tours** for guides — every tour they lead with the full traveler list.
+
+### Admin dashboard (`/admin`)
+- **Overview** with live numbers and a **Needs attention** list (IDs to check, departures missing a guide, transport
+  or stay, new messages, unanswered reviews, unpaid bookings, refunds, hotel contracts ending).
+- **Tours & Packages, Destinations, Bookings** (with refunds), **Users, Tour Guides, ID verification**.
+- **Transportation, Hotels & stays, Payments, Reviews, Inbox, Offers**.
+- **Reports** with charts and CSV export, **Settings** (profile, company, appearance, notifications, payments &
+  invoices, ID verification mode), and an **Activity log** for the super admin.
+- Live notifications and counts over Socket.IO, a command menu (Ctrl/⌘ + K), light and dark themes.
+
+---
+
+## Getting started
+
+Requirements: **Node.js 22+** and the TourPro API running (locally on port 5000 by default).
+
+```bash
+git clone https://github.com/MRS028/Tour_Management_Client.git
+cd Tour_Management_Client
+npm install
+cp .env.example .env      # VITE_API_URL=http://localhost:5000/api/v1
+npm run dev               # http://localhost:3000
+```
+
+With the API's demo data loaded (`npm run seed:demo` in the backend), sign in as any demo traveler or guide — the
+seed prints a couple of their `@demo.tourpro.app` emails — with the password `Demo@1234`.
+
+### Scripts
+
+| Command | What it does |
 |---|---|
-| Framework | React 19 + TypeScript |
-| Build | Vite 7 (`tsc -b && vite build`) |
-| Routing | React Router 7 (`createBrowserRouter`, lazy routes) |
-| Data | TanStack Query 5 + typed API modules in `src/api/` |
-| Forms | React Hook Form + Zod resolvers |
-| Styling | Tailwind CSS 4 + shadcn/ui (Radix) + tw-animate-css |
-| Realtime | socket.io-client |
-| Tables / charts | TanStack Table 8 / Recharts 3 |
-| Tests | Vitest + Testing Library (jsdom) |
+| `npm run dev` | Development server with hot reload |
+| `npm run build` | Type-check and build for production into `dist/` |
+| `npm run preview` | Serve the production build locally |
+| `npm test` | Run the tests once (Vitest + Testing Library) |
+| `npm run lint` | ESLint |
 
-## Project Structure
+### Environment variables
+
+| Variable | Example | Purpose |
+|---|---|---|
+| `VITE_API_URL` | `https://tourpro-api.onrender.com/api/v1` | API base URL. Live updates connect to the same host. |
+
+---
+
+## Project structure
 
 ```
-Frontend/
-├── src/
-│   ├── api/                # Typed API + React Query hooks (tours, bookings, users, …)
-│   ├── components/
-│   │   ├── account/        # Account layout & traveler widgets
-│   │   ├── assistant/      # AI chat widget
-│   │   ├── auth/           # Login/register forms, guards, Google button
-│   │   ├── dashboard/      # Admin pages building blocks
-│   │   ├── data-table/     # Reusable TanStack table
-│   │   ├── layout/         # Public navbar/footer, AdminLayout, theme toggle
-│   │   ├── public/         # Hero search, tour cards, section headings
-│   │   ├── reviews/        # Review forms & lists
-│   │   ├── ui/             # shadcn/ui primitives
-│   │   ├── notification-bell.tsx
-│   │   └── realtime-bridge.tsx   # Socket.IO wiring
-│   ├── context/            # Client-side contexts
-│   ├── hooks/              # Custom hooks (page meta, …)
-│   ├── lib/                # Formatting, utilities (cn), API client
-│   ├── pages/
-│   │   ├── public/         # Home, tours, destinations, offers, contact, payment results
-│   │   ├── account/        # MyBookings, Profile, Security, Verification, GuideTours
-│   │   ├── dashboard/      # All /admin pages (code-split)
-│   │   └── Login/Register/VerifyEmail/ForgotPassword/ResetPassword
-│   ├── providers/          # Auth + theme providers
-│   ├── routes/             # Router definition (public, /account, /admin)
-│   ├── types/              # Shared TypeScript types
-│   └── __tests__/          # Vitest suites
-├── vercel.json             # SPA rewrites + /sitemap.xml proxy to the API
-├── .env.example            # VITE_API_URL
-└── vite.config.ts          # Port 3000, @/ alias, vendor chunks
+src/
+├── main.tsx, App.tsx       # providers (TanStack Query, auth, theme) and the app shell
+├── routes/                 # every route, lazy-loaded
+├── api/                    # one file per backend area: TanStack Query hooks + types
+├── pages/
+│   ├── public/             # Home, Tours, TourDetail, Destinations, Offers, Contact, Terms, Privacy, PaymentResult
+│   ├── account/            # MyBookings, Profile, Security, Verification, GuideTours
+│   └── dashboard/          # Overview, Tours, Bookings, Verifications, Reports, Settings, ActivityLog, …
+├── components/
+│   ├── ui/                 # shadcn/ui building blocks
+│   ├── public/  account/  dashboard/  auth/  reviews/  data-table/
+│   ├── assistant/          # the AI chat widget and action cards
+│   └── layout/             # navbar, footer, admin layout
+├── providers/  hooks/  context/
+├── lib/                    # API client, formatting, image resizing, co-traveler checks
+├── config/                 # dashboard and public navigation
+└── __tests__/              # Vitest tests
 ```
 
-## Getting Started
+Design: Gloock for headings, Onest for text and Noto Sans Bengali for Bangla, with a palette taken from the
+Bangladesh flag (green `#006A4E`, red `#F42A41`).
 
-### Prerequisites
-
-- Node.js 20+
-- The TourPro backend running (see `../Backend/README.md`) with `VITE_API_URL` pointing at it
-
-### Installation
-
-1. Install dependencies:
-   ```sh
-   npm install
-   ```
-2. Set up environment variables:
-   - Copy `.env.example` to `.env` and set the backend API URL:
-     ```
-     VITE_API_URL=http://localhost:5000/api/v1
-     ```
-
-### Running the Dev Server
-
-```sh
-npm run dev
-```
-
-The app runs at `http://localhost:3000` (port fixed in `vite.config.ts`, matching the backend's dev CORS rule).
-
-## Scripts
-
-| Script | Purpose |
-|---|---|
-| `npm run dev` | Start Vite dev server with HMR on port 3000 |
-| `npm run build` | Type-check (`tsc -b`) and build to `dist/` |
-| `npm run preview` | Preview the production build locally |
-| `npm run lint` | ESLint over the project |
-| `npm test` | Run the Vitest suite once |
-| `npm run test:watch` | Run tests in watch mode |
-
-## Routing Overview
-
-Defined in `src/routes/index.ts`:
-
-- `/`, `/tours`, `/tours/:slug`, `/destinations`, `/offers`, `/contact`, `/about` — public pages
-- `/payment/success`, `/payment/fail`, `/payment/cancel` — SSLCommerz redirects
-- `/login`, `/register`, `/verify-email`, `/forgot-password`, `/reset-password` — auth pages
-- `/account/*` — signed-in traveler area (bookings, profile, security, verification, guide tours)
-- `/admin/*` — admin dashboard (role-guarded; overview, tours, destinations, bookings, customers, guides, transportation, hotels, payments, reviews, inbox, offers, reports, verifications, activity, settings)
+---
 
 ## Testing
 
-Tests use Vitest with jsdom and Testing Library (`vitest.config.ts`):
-
-```sh
+```bash
 npm test
 ```
 
-## Deployment
+GitHub Actions installs from `package-lock.json` (`npm ci`), then runs lint, the tests and a production build on
+every push (`.github/workflows/ci.yml`).
 
-Deploys to Vercel (see `vercel.json`):
+## Deployment — Vercel
 
-- Framework preset Vite, build `npm run build`, output `dist`
-- `rewrites` send every non-asset route to `index.html` (client-side routing) and proxy `/sitemap.xml` to the API host — update that host to your backend
-- Set `VITE_API_URL` to `https://<your-api>/api/v1` in the Vercel project environment variables
+1. Import this repo in Vercel (it detects Vite: build `npm run build`, output `dist`).
+2. Add the environment variable `VITE_API_URL=https://<your-api>/api/v1`.
+3. In `vercel.json`, point the `/sitemap.xml` rewrite at your API host.
+4. Put the site's URL into the API's `FRONTEND_URL` (and the SSLCommerz frontend URLs) and redeploy the API.
 
-Full API + website deployment walkthrough: `../Backend/DEPLOYMENT.md`.
+`vercel.json` sends every route to `index.html` for client-side routing, caches built assets for a year and adds
+security headers. The full guide for the API, database and website is in the backend repo's
+[DEPLOYMENT.md](https://github.com/MRS028/PH-Tour-Management-System-Backend/blob/part-7/DEPLOYMENT.md).
+
+## Author
+
+**Md. Rifat Sheikh** — [@MRS028](https://github.com/MRS028)
