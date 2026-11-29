@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from "@/components/ui/input-otp";
 import { AuthLayout } from "@/components/auth/auth-layout";
-import { api, ApiError } from "@/lib/api";
+import { api } from "@/lib/api";
 
 const RESEND_SECONDS = 60;
 
@@ -39,14 +39,9 @@ export default function VerifyEmail() {
     setError("");
     try {
       await api("/otp/send", { method: "POST", body: { email } });
-      toast.success("New code sent", { description: `Check ${email}` });
+      toast.success("New code sent", { description: `Check ${email}. Already verified? You'll get an email saying so — just sign in.` });
       setCooldown(RESEND_SECONDS);
     } catch (e) {
-      if (e instanceof ApiError && e.code === "ALREADY_VERIFIED") {
-        toast.info("Your email is already verified");
-        navigate("/login", { replace: true, state: { email } });
-        return;
-      }
       const message = e instanceof Error ? e.message : "Could not send the code";
       // "Please wait 42s…" → sync the countdown with the server
       const wait = message.match(/wait (\d+)s/);
@@ -55,7 +50,7 @@ export default function VerifyEmail() {
     } finally {
       setSending(false);
     }
-  }, [email, navigate]);
+  }, [email]);
 
   // coming from login with an unverified account → send a fresh code once
   const sentOnce = useRef(false);
