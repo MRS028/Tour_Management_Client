@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 import { SlidersHorizontal, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -7,42 +7,42 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Container } from "@/components/public/section-heading";
 import { PageHero } from "@/components/public/page-hero";
-import { PublicTourCard } from "@/components/public/public-tour-card";
+import { PublicTourCard, PublicTourCardSkeleton } from "@/components/public/public-tour-card";
+import { QueryError } from "@/components/public/query-state";
 import { TourFilters } from "@/components/public/tour-filters";
-import { DURATIONS, PRICE_RANGES, type TourFilterState } from "@/components/public/tour-filters.constants";
+import { PRICE_RANGES, SORTS, type PriceRange, type SortKey, type TourFilterState } from "@/components/public/tour-filters.constants";
 import { EmptyState } from "@/components/dashboard/empty-state";
-import { publicTours, type PublicTour } from "@/data/public-tours";
+import { Pager } from "@/components/pager";
+import { useTours, useTourTypes } from "@/api/tours";
+import { useDivisions } from "@/api/divisions";
+import { useDebounced } from "@/hooks/useDebounced";
 import { photo, PHOTOS } from "@/data/images";
 
-const SORTS: Record<string, { label: string; compare: (a: PublicTour, b: PublicTour) => number }> = {
-  popular: { label: "Most popular", compare: (a, b) => b.reviews - a.reviews },
-  rating: { label: "Top rated", compare: (a, b) => b.rating - a.rating },
-  "price-asc": { label: "Price: low to high", compare: (a, b) => a.price - b.price },
-  "price-desc": { label: "Price: high to low", compare: (a, b) => b.price - a.price },
-  date: { label: "Next departure", compare: (a, b) => a.startDate.localeCompare(b.startDate) },
-};
+const PAGE_SIZE = 9;
 
 /** Filters live in the URL so searches from the home page and shared links work. */
 function useTourFilters() {
   const [params, setParams] = useSearchParams();
-  const state: TourFilterState = {
+  const price = (params.get("price") ?? "any") as PriceRange;
+  const sort = (params.get("sort") ?? "startDate") as SortKey;
+  const state: TourFilterState & { sort: SortKey; page: number } = {
     q: params.get("q") ?? "",
-    categories: params.getAll("category"),
+    tourType: params.get("tourType") ?? "all",
     division: params.get("division") ?? "all",
-    price: (params.get("price") as TourFilterState["price"]) ?? "any",
-    duration: (params.get("duration") as TourFilterState["duration"]) ?? "any",
+    price: price in PRICE_RANGES ? price : "any",
+    sort: sort in SORTS ? sort : "startDate",
+    page: Math.max(1, Number(params.get("page")) || 1),
   };
-  if (!(state.price in PRICE_RANGES)) state.price = "any";
-  if (!(state.duration in DURATIONS)) state.duration = "any";
 
-  const update = (patch: Partial<TourFilterState>) => {
-    const next = { ...state, ...patch };
+  const update = (patch: Partial<typeof state>) => {
+    const next = { ...state, page: 1, ...patch }; // any filter change → back to page 1
     const p = new URLSearchParams();
     if (next.q) p.set("q", next.q);
-    next.categories.forEach((c) => p.append("category", c));
+    if (next.tourType !== "all") p.set("tourType", next.tourType);
     if (next.division !== "all") p.set("division", next.division);
     if (next.price !== "any") p.set("price", next.price);
-    if (next.duration !== "any") p.set("duration", next.duration);
+    if (next.sort !== "startDate") p.set("sort", next.sort);
+    if (next.page > 1) p.set("page", String(next.page));
     setParams(p, { replace: true });
   };
 
@@ -51,30 +51,45 @@ function useTourFilters() {
 
 export default function PublicTours() {
   const { state, update, reset } = useTourFilters();
-  const [sort, setSort] = useState("popular");
+  const { data: tourTypes } = useTourTypes();
+  const { data: divisions } = useDivisions();
 
-  const results = useMemo(() => {
-    const q = state.q.trim().toLowerCase();
-    const price = PRICE_RANGES[state.price];
-    const duration = DURATIONS[state.duration];
-    return publicTours
-      .filter((t) => !q || `${t.title} ${t.location} ${t.description}`.toLowerCase().includes(q))
-      .filter((t) => state.categories.length === 0 || state.categories.includes(t.category))
-      .filter((t) => state.division === "all" || t.division === state.division)
-      .filter((t) => t.price >= price.min && t.price <= price.max)
-      .filter((t) => t.days >= duration.min && t.days <= duration.max)
-      .sort(SORTS[sort].compare);
-  }, [state.q, state.categories, state.division, state.price, state.duration, sort]);
+  // type into the box freely; the API is only called once typing pauses
+  const [q, setQ] = useState(state.q);
+  const debouncedQ = useDebounced(q);
+  useEffect(() => {
+    if (debouncedQ !== state.q) update({ q: debouncedQ });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debouncedQ]);
+
+  const range = PRICE_RANGES[state.price] as { minPrice?: number; maxPrice?: number };
+  const tours = useTours({
+    searchTerm: state.q,
+    tourType: state.tourType,
+    division: state.division,
+    minPrice: range.minPrice,
+    maxPrice: range.maxPrice,
+    sort: state.sort,
+    page: state.page,
+    limit: PAGE_SIZE,
+  });
 
   const chips = [
-    ...state.categories.map((c) => ({ label: c, clear: () => update({ categories: state.categories.filter((x) => x !== c) }) })),
-    ...(state.division !== "all" ? [{ label: `${state.division} division`, clear: () => update({ division: "all" }) }] : []),
+    ...(state.tourType !== "all" ? [{ label: tourTypes?.find((t) => t._id === state.tourType)?.name ?? "Trip style", clear: () => update({ tourType: "all" }) }] : []),
+    ...(state.division !== "all"
+      ? [{ label: `${divisions?.data.find((d) => d._id === state.division)?.name ?? ""} division`, clear: () => update({ division: "all" }) }]
+      : []),
     ...(state.price !== "any" ? [{ label: PRICE_RANGES[state.price].label, clear: () => update({ price: "any" }) }] : []),
-    ...(state.duration !== "any" ? [{ label: DURATIONS[state.duration].label, clear: () => update({ duration: "any" }) }] : []),
-    ...(state.q ? [{ label: `“${state.q}”`, clear: () => update({ q: "" }) }] : []),
+    ...(state.q ? [{ label: `“${state.q}”`, clear: () => (setQ(""), update({ q: "" })) }] : []),
   ];
 
-  const filters = <TourFilters value={state} onChange={update} onReset={reset} />;
+  const resetAll = () => {
+    setQ("");
+    reset();
+  };
+
+  const filters = <TourFilters value={{ ...state, q }} onChange={(patch) => ("q" in patch ? setQ(patch.q ?? "") : update(patch))} onReset={resetAll} />;
+  const total = tours.data?.meta.total ?? 0;
 
   return (
     <>
@@ -92,8 +107,12 @@ export default function PublicTours() {
 
         <div className="min-w-0">
           <div className="mb-5 flex flex-wrap items-center gap-3">
-            <p className="text-sm text-muted-foreground">
-              <span className="font-semibold text-foreground">{results.length}</span> {results.length === 1 ? "tour" : "tours"} found
+            <p className="text-sm text-muted-foreground" aria-live="polite">
+              {tours.isLoading ? "Loading tours…" : (
+                <>
+                  <span className="font-semibold text-foreground">{total}</span> {total === 1 ? "tour" : "tours"} found
+                </>
+              )}
             </p>
             <div className="ml-auto flex items-center gap-2">
               <Sheet>
@@ -110,14 +129,14 @@ export default function PublicTours() {
                   <div className="px-4 pb-6">{filters}</div>
                 </SheetContent>
               </Sheet>
-              <Select value={sort} onValueChange={setSort}>
+              <Select value={state.sort} onValueChange={(sort) => update({ sort: sort as SortKey })}>
                 <SelectTrigger className="w-48 bg-card">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent align="end">
-                  {Object.entries(SORTS).map(([key, s]) => (
+                  {Object.entries(SORTS).map(([key, label]) => (
                     <SelectItem key={key} value={key}>
-                      {s.label}
+                      {label}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -137,28 +156,46 @@ export default function PublicTours() {
                   {c.label} <X className="size-3.5 text-muted-foreground" />
                 </button>
               ))}
-              <button type="button" onClick={reset} className="px-2 text-sm font-medium text-primary hover:underline">
+              <button type="button" onClick={resetAll} className="px-2 text-sm font-medium text-primary hover:underline">
                 Clear all
               </button>
             </div>
           )}
 
-          {results.length === 0 ? (
+          {tours.isError ? (
+            <QueryError error={tours.error} onRetry={() => tours.refetch()} />
+          ) : tours.isLoading ? (
+            <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <PublicTourCardSkeleton key={i} />
+              ))}
+            </div>
+          ) : total === 0 ? (
             <EmptyState
               title="No tours match your filters"
               description="Try a different division or widen your budget."
               action={
-                <Button variant="outline" onClick={reset}>
+                <Button variant="outline" onClick={resetAll}>
                   Clear filters
                 </Button>
               }
             />
           ) : (
-            <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-              {results.map((t) => (
-                <PublicTourCard key={t.slug} tour={t} />
-              ))}
-            </div>
+            <>
+              <div className={`grid gap-6 sm:grid-cols-2 xl:grid-cols-3 ${tours.isFetching ? "opacity-60 transition-opacity" : ""}`}>
+                {tours.data?.data.map((t) => (
+                  <PublicTourCard key={t._id} tour={t} />
+                ))}
+              </div>
+              <Pager
+                className="mt-8"
+                meta={tours.data?.meta}
+                onPage={(page) => {
+                  update({ page });
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+              />
+            </>
           )}
         </div>
       </Container>

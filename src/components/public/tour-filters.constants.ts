@@ -1,22 +1,26 @@
-/** Filter options for the public tours page. */
+/** Budget ranges sent to the API as minPrice / maxPrice. */
 export const PRICE_RANGES = {
-  any: { label: "Any price", min: 0, max: Infinity },
-  budget: { label: "Under ৳8,000", min: 0, max: 7999 },
-  mid: { label: "৳8,000 – ৳12,000", min: 8000, max: 12000 },
-  premium: { label: "Above ৳12,000", min: 12001, max: Infinity },
+  any: { label: "Any price" },
+  budget: { label: "Under ৳8,000", maxPrice: 7999 },
+  mid: { label: "৳8,000 – ৳12,000", minPrice: 8000, maxPrice: 12000 },
+  premium: { label: "Above ৳12,000", minPrice: 12001 },
 } as const;
 
-export const DURATIONS = {
-  any: { label: "Any length", min: 0, max: Infinity },
-  day: { label: "Day trip", min: 1, max: 1 },
-  short: { label: "2–3 days", min: 2, max: 3 },
-  long: { label: "4+ days", min: 4, max: Infinity },
+export type PriceRange = keyof typeof PRICE_RANGES;
+
+/** Sort options → backend QueryBuilder `sort` param. */
+export const SORTS = {
+  "startDate": "Next departure",
+  "costFrom": "Price: low to high",
+  "-costFrom": "Price: high to low",
+  "-createdAt": "Newest",
 } as const;
+
+export type SortKey = keyof typeof SORTS;
 
 export interface TourFilterState {
   q: string;
-  categories: string[];
+  tourType: string;
   division: string;
-  price: keyof typeof PRICE_RANGES;
-  duration: keyof typeof DURATIONS;
+  price: PriceRange;
 }

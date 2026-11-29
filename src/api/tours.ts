@@ -12,7 +12,7 @@ export const tourKeys = {
 /* -------------------------------- queries -------------------------------- */
 
 /** GET /tour — searchTerm, division, tourType, minPrice, maxPrice, sort, page, limit */
-export function useTours(params: ListParams = {}) {
+export function useTours(params: ListParams = {}, options: { enabled?: boolean } = {}) {
   return useQuery({
     queryKey: tourKeys.list(params),
     queryFn: async (): Promise<Paginated<Tour>> => {
@@ -20,6 +20,7 @@ export function useTours(params: ListParams = {}) {
       return { data: res.data, meta: res.meta! };
     },
     placeholderData: keepPreviousData,
+    enabled: options.enabled ?? true,
   });
 }
 

@@ -17,16 +17,20 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Container, SectionHeading } from "@/components/public/section-heading";
 import { HeroSearch } from "@/components/public/hero-search";
-import { PublicTourCard } from "@/components/public/public-tour-card";
+import { PublicTourCard, PublicTourCardSkeleton } from "@/components/public/public-tour-card";
+import { QueryError } from "@/components/public/query-state";
+import { Skeleton } from "@/components/ui/skeleton";
 import { NewsletterCta } from "@/components/public/newsletter-cta";
-import { DIVISIONS, divisionInfo, publicTours, testimonials } from "@/data/public-tours";
+import { testimonials } from "@/data/testimonials";
+import { useTours } from "@/api/tours";
+import { useDivisions } from "@/api/divisions";
 import { photo, PHOTOS } from "@/data/images";
 import { initials } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-const stats = [
+const stats = (tourCount?: number) => [
   { value: "25k+", label: "Happy travelers", icon: Users },
-  { value: `${publicTours.length}+`, label: "Curated tours", icon: MapPinned },
+  { value: tourCount ? `${tourCount}+` : "—", label: "Curated tours", icon: MapPinned },
   { value: "4.8/5", label: "Average rating", icon: Star },
   { value: "24/7", label: "Traveler support", icon: Headset },
 ];
@@ -45,8 +49,10 @@ const steps = [
 ];
 
 export default function Home() {
-  const featured = publicTours.filter((t) => t.featured).slice(0, 6);
-  const tourCount = (d: string) => publicTours.filter((t) => t.division === d).length;
+  // live data: next departures first, and the busiest divisions
+  const featured = useTours({ limit: 6, sort: "startDate" });
+  const divisions = useDivisions();
+  const topDivisions = [...(divisions.data?.data ?? [])].sort((a, b) => (b.tourCount ?? 0) - (a.tourCount ?? 0)).slice(0, 6);
 
   return (
     <>
@@ -68,9 +74,9 @@ export default function Home() {
             <HeroSearch />
             <div className="flex flex-wrap items-center gap-2 text-sm text-white/75">
               <span>Popular:</span>
-              {publicTours.slice(0, 4).map((t) => (
+              {featured.data?.data.slice(0, 4).map((t) => (
                 <Link key={t.slug} to={`/tours/${t.slug}`} className="rounded-full border border-white/20 px-3 py-1 transition-colors hover:bg-white/15 hover:text-white">
-                  {t.location.split(",")[0]}
+                  {(t.location ?? t.title).split(",")[0]}
                 </Link>
               ))}
             </div>
@@ -81,7 +87,7 @@ export default function Home() {
       {/* Stats */}
       <Container className="relative z-10 -mt-12">
         <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border bg-border shadow-xl shadow-slate-900/5 md:grid-cols-4">
-          {stats.map((s) => (
+          {stats(featured.data?.meta.total).map((s) => (
             <div key={s.label} className="flex items-center gap-4 bg-card p-5 md:p-6">
               <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                 <s.icon className="size-5" />
@@ -109,33 +115,34 @@ export default function Home() {
             </Button>
           }
         />
-        {/* 6 tiles: 2-col → [0 0][1 2][3 4][5 5], 3-col → [0 0 1][2 3 3][4 4 5] */}
-        <div className="grid auto-rows-[240px] gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {DIVISIONS.map((d, i) => (
-            <Link
-              key={d}
-              to={`/tours?division=${d}`}
-              className={cn(
-                "group relative overflow-hidden rounded-2xl bg-muted",
-                (i === 0 || i === 5) && "sm:col-span-2",
-                i === 5 && "lg:col-span-1",
-                (i === 3 || i === 4) && "lg:col-span-2",
-              )}
-            >
-              <img src={divisionInfo[d].image} alt={d} loading="lazy" className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-105" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5 text-white">
-                <div>
-                  <h3 className={cn("font-semibold tracking-tight", i === 0 ? "text-3xl" : "text-xl")}>{d}</h3>
-                  <p className="text-sm text-white/80">{divisionInfo[d].tagline}</p>
-                </div>
-                <span className="shrink-0 rounded-full bg-white/90 px-2.5 py-1 text-xs font-medium text-slate-900">
-                  {tourCount(d)} {tourCount(d) === 1 ? "tour" : "tours"}
-                </span>
-              </div>
-            </Link>
-          ))}
-        </div>
+        {divisions.isError ? (
+          <QueryError error={divisions.error} onRetry={() => divisions.refetch()} />
+        ) : (
+          /* first tile is large: 3-col → [0 0 1][0 0 2][3 4 5] */
+          <div className="grid auto-rows-[220px] gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {divisions.isLoading
+              ? Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className={cn("rounded-2xl", i === 0 && "sm:col-span-2 lg:row-span-2")} />)
+              : topDivisions.map((d, i) => (
+                  <Link
+                    key={d._id}
+                    to={`/tours?division=${d._id}`}
+                    className={cn("group relative overflow-hidden rounded-2xl bg-muted", i === 0 && "sm:col-span-2 lg:row-span-2")}
+                  >
+                    <img src={d.thumbnail} alt={d.name} loading="lazy" className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+                    <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5 text-white">
+                      <div className="min-w-0">
+                        <h3 className={cn("font-semibold tracking-tight", i === 0 ? "text-3xl" : "text-xl")}>{d.name}</h3>
+                        {d.description && <p className={cn("text-sm text-white/80", i === 0 ? "line-clamp-2 max-w-md" : "line-clamp-1")}>{d.description}</p>}
+                      </div>
+                      <span className="shrink-0 rounded-full bg-white/90 px-2.5 py-1 text-xs font-medium text-slate-900">
+                        {d.tourCount ?? 0} {d.tourCount === 1 ? "tour" : "tours"}
+                      </span>
+                    </div>
+                  </Link>
+                ))}
+          </div>
+        )}
       </Container>
 
       {/* Featured tours */}
@@ -153,11 +160,15 @@ export default function Home() {
               </Button>
             }
           />
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {featured.map((t) => (
-              <PublicTourCard key={t.slug} tour={t} />
-            ))}
-          </div>
+          {featured.isError ? (
+            <QueryError error={featured.error} onRetry={() => featured.refetch()} />
+          ) : (
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {featured.isLoading
+                ? Array.from({ length: 6 }).map((_, i) => <PublicTourCardSkeleton key={i} />)
+                : featured.data?.data.map((t) => <PublicTourCard key={t._id} tour={t} />)}
+            </div>
+          )}
         </Container>
       </section>
 

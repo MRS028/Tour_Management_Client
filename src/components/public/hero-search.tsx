@@ -3,19 +3,22 @@ import { useNavigate } from "react-router";
 import { MapPin, Search, Shapes } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { DIVISIONS, PUBLIC_CATEGORIES } from "@/data/public-tours";
+import { useDivisions } from "@/api/divisions";
+import { useTourTypes } from "@/api/tours";
 
-/** Search panel in the home hero — sends the choices to /tours as URL filters. */
+/** Search panel in the home hero — options come from the API, choices go to /tours as filters. */
 export function HeroSearch() {
   const navigate = useNavigate();
   const [division, setDivision] = useState("all");
-  const [category, setCategory] = useState("all");
+  const [tourType, setTourType] = useState("all");
+  const { data: divisions } = useDivisions();
+  const { data: tourTypes } = useTourTypes();
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     const params = new URLSearchParams();
     if (division !== "all") params.set("division", division);
-    if (category !== "all") params.set("category", category);
+    if (tourType !== "all") params.set("tourType", tourType);
     navigate(`/tours${params.size ? `?${params}` : ""}`);
   };
 
@@ -34,9 +37,9 @@ export function HeroSearch() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Anywhere in Bangladesh</SelectItem>
-              {DIVISIONS.map((d) => (
-                <SelectItem key={d} value={d}>
-                  {d} division
+              {divisions?.data.map((d) => (
+                <SelectItem key={d._id} value={d._id}>
+                  {d.name} division
                 </SelectItem>
               ))}
             </SelectContent>
@@ -47,15 +50,15 @@ export function HeroSearch() {
         <Shapes className="size-5 shrink-0 text-primary" />
         <span className="flex-1">
           <span className="block text-xs font-medium text-slate-500 dark:text-slate-400">Trip style</span>
-          <Select value={category} onValueChange={setCategory}>
+          <Select value={tourType} onValueChange={setTourType}>
             <SelectTrigger className="h-7 w-full border-0 bg-transparent p-0 text-sm font-medium shadow-none focus-visible:ring-0 dark:bg-transparent">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Any style</SelectItem>
-              {PUBLIC_CATEGORIES.map((c) => (
-                <SelectItem key={c} value={c}>
-                  {c}
+              {tourTypes?.map((t) => (
+                <SelectItem key={t._id} value={t._id}>
+                  {t.name}
                 </SelectItem>
               ))}
             </SelectContent>
