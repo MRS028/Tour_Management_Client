@@ -55,10 +55,10 @@ export function CoTravelersFields({
                 </button>
               ))}
             </div>
-            <div className="col-span-3">
+            <div className="col-span-6 sm:col-span-3">
               <Input placeholder="Phone (optional)" inputMode="tel" value={t.phone ?? ""} onChange={(e) => set(i, { phone: e.target.value })} />
             </div>
-            <div className="col-span-3">
+            <div className="col-span-6 sm:col-span-3">
               <Input placeholder="NID / passport (optional)" value={t.idNumber ?? ""} onChange={(e) => set(i, { idNumber: e.target.value })} />
             </div>
           </div>
