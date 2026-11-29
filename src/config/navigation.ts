@@ -5,6 +5,8 @@ import {
   CalendarCheck,
   Compass,
   CreditCard,
+  History,
+  IdCard,
   Inbox,
   TicketPercent,
   LayoutDashboard,
@@ -23,6 +25,8 @@ export interface NavItem {
   badge?: string;
   /** page uses sample data (no backend API yet) */
   demo?: boolean;
+  /** hidden from regular admins */
+  superAdminOnly?: boolean;
 }
 
 export interface NavGroup {
@@ -47,6 +51,7 @@ export const navGroups: NavGroup[] = [
     items: [
       { title: "Users", url: `${DASHBOARD_BASE}/customers`, icon: Users },
       { title: "Tour Guides", url: `${DASHBOARD_BASE}/guides`, icon: UserRound },
+      { title: "ID verification", url: `${DASHBOARD_BASE}/verifications`, icon: IdCard },
     ],
   },
   {
@@ -64,6 +69,7 @@ export const navGroups: NavGroup[] = [
     label: "Insights",
     items: [
       { title: "Reports", url: `${DASHBOARD_BASE}/reports`, icon: BarChart3 },
+      { title: "Activity log", url: `${DASHBOARD_BASE}/activity`, icon: History, superAdminOnly: true },
       { title: "Settings", url: `${DASHBOARD_BASE}/settings`, icon: Settings },
     ],
   },

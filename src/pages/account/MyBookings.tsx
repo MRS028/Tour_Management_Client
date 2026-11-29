@@ -148,6 +148,7 @@ export default function MyBookings() {
                         )}
                         <span className="flex items-center gap-1">
                           <Users className="size-3.5" /> {b.guestCount} traveler{b.guestCount > 1 && "s"}
+                          {!!b.coTravelers?.length && <span className="text-muted-foreground">· with {b.coTravelers.map((t) => t.name.split(" ")[0]).join(", ")}</span>}
                         </span>
                       </div>
                     </div>

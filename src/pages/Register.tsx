@@ -186,11 +186,11 @@ export function RegisterForm() {
                   </FormControl>
                   <FormLabel className="leading-snug font-normal">
                     I agree to the{" "}
-                    <Link to="/contact" className="text-primary hover:underline">
+                    <Link to="/terms" target="_blank" className="text-primary hover:underline">
                       Terms
                     </Link>{" "}
                     and{" "}
-                    <Link to="/contact" className="text-primary hover:underline">
+                    <Link to="/privacy" target="_blank" className="text-primary hover:underline">
                       Privacy Policy
                     </Link>
                   </FormLabel>

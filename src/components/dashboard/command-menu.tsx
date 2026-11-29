@@ -12,6 +12,7 @@ import {
   CommandShortcut,
 } from "@/components/ui/command";
 import { navGroups } from "@/config/navigation";
+import { useAuth } from "@/hooks/useAuth";
 import { useTheme } from "@/hooks/useTheme";
 
 interface CommandMenuProps {
@@ -23,6 +24,7 @@ interface CommandMenuProps {
 export function CommandMenu({ open, onOpenChange }: CommandMenuProps) {
   const navigate = useNavigate();
   const { setTheme } = useTheme();
+  const { user } = useAuth();
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -47,7 +49,7 @@ export function CommandMenu({ open, onOpenChange }: CommandMenuProps) {
         <CommandEmpty>No results found.</CommandEmpty>
         {navGroups.map((group) => (
           <CommandGroup key={group.label} heading={group.label}>
-            {group.items.map((item) => (
+            {group.items.filter((item) => !item.superAdminOnly || user?.role === "SUPER_ADMIN").map((item) => (
               <CommandItem key={item.url} value={item.title} onSelect={() => run(() => navigate(item.url))}>
                 <item.icon />
                 {item.title}

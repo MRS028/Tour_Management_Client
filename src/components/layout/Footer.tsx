@@ -76,7 +76,11 @@ export default function Footer() {
 
         <div className="mt-12 flex flex-col justify-between gap-2 text-xs text-white/50 sm:flex-row">
           <span>© {new Date().getFullYear()} {company?.name ?? "TourPro"}</span>
-          <Link to="/admin" className="hover:text-white">Staff sign in</Link>
+          <nav aria-label="Legal" className="flex flex-wrap gap-x-5 gap-y-2">
+            <Link to="/terms" className="hover:text-white">Terms of Service</Link>
+            <Link to="/privacy" className="hover:text-white">Privacy Policy</Link>
+            <Link to="/admin" className="hover:text-white">Staff sign in</Link>
+          </nav>
         </div>
       </div>
     </footer>

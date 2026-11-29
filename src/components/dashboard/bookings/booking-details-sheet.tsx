@@ -11,6 +11,7 @@ import { formatBDT, formatDate, initials } from "@/lib/format";
 import { tourImage } from "@/lib/tour";
 import { InvoiceButton } from "@/components/invoice-button";
 import { RefundSection } from "./refund-section";
+import { CoTravelerList } from "@/components/co-traveler-list";
 
 interface Props {
   row: BookingRow | null;
@@ -81,6 +82,13 @@ export function BookingDetailsSheet({ row, onOpenChange, onSetStatus }: Props) {
                       </span>
                     </div>
                   </div>
+                </section>
+              )}
+
+              {!!b.coTravelers?.length && (
+                <section className="space-y-2">
+                  <h4 className="text-sm font-medium">Travelling with {row.customer.split(" ")[0]}</h4>
+                  <CoTravelerList travelers={b.coTravelers} showContact className="rounded-xl bg-muted/50 p-3" />
                 </section>
               )}
 

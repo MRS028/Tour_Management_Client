@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import type { Booking, BookingStatus, ListParams, Paginated } from "@/types/api";
+import type { Booking, BookingStatus, CoTraveler, ListParams, Paginated } from "@/types/api";
 
 export const bookingKeys = {
   all: ["bookings"] as const,
@@ -51,8 +51,8 @@ const useInvalidateBookings = () => {
 export function useCreateBooking() {
   const invalidate = useInvalidateBookings();
   return useMutation({
-    mutationFn: async (input: { tour: string; guestCount: number; couponCode?: string }) =>
-      (await api<{ booking: Booking; paymentUrl: string }>("/booking", { method: "POST", body: input })).data,
+    mutationFn: async (input: { tour: string; guestCount: number; couponCode?: string; coTravelers?: CoTraveler[] }) =>
+      (await api<{ booking: Booking; paymentUrl: string | null; paymentError?: string }>("/booking", { method: "POST", body: input })).data,
     onSuccess: invalidate,
   });
 }

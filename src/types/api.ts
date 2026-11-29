@@ -24,6 +24,8 @@ export interface User {
   address?: string;
   picture?: string;
   isVerified?: boolean;
+  /** NID + selfie check (status only; the documents are never sent with the user) */
+  identity?: { status: "none" | "pending" | "approved" | "rejected"; submittedAt?: string; reviewedAt?: string };
   isActive?: AccountStatus;
   isDeleted?: boolean;
   auths?: { provider: string; providerId: string }[];
@@ -105,12 +107,21 @@ export interface Payment {
   updatedAt?: string;
 }
 
+export interface CoTraveler {
+  name: string;
+  age: number;
+  gender: "male" | "female" | "other";
+  phone?: string;
+  idNumber?: string;
+}
+
 export interface Booking {
   _id: string;
   user: Pick<User, "_id" | "name" | "email" | "phone" | "address" | "picture"> | string;
   tour: Pick<Tour, "_id" | "title" | "slug" | "costFrom" | "thumbnail" | "startDate" | "endDate" | "location">;
   payment?: Payment;
   guestCount: number;
+  coTravelers?: CoTraveler[];
   status: BookingStatus;
   createdAt: string;
   updatedAt: string;
@@ -140,7 +151,9 @@ export type NotificationType =
   | "review_created"
   | "inquiry_created"
   | "guide_assigned"
-  | "booking_refunded";
+  | "booking_refunded"
+  | "identity_submitted"
+  | "identity_reviewed";
 
 export interface AppNotification {
   _id: string;
@@ -200,7 +213,7 @@ export interface Inquiry {
 /** GET /tour/guide/my-tours */
 export interface GuideTour extends Pick<Tour, "_id" | "title" | "slug" | "thumbnail" | "images" | "location" | "startDate" | "endDate" | "maxGuest" | "departureLocation"> {
   travelers: number;
-  roster: { bookingId: string; status: BookingStatus; guestCount: number; user: Pick<User, "_id" | "name" | "email" | "phone"> | null }[];
+  roster: { bookingId: string; status: BookingStatus; guestCount: number; user: Pick<User, "_id" | "name" | "email" | "phone"> | null; coTravelers: CoTraveler[] }[];
 }
 
 /* ----------------------------- operations ----------------------------- */

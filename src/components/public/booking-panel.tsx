@@ -1,20 +1,23 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
-import { CalendarDays, CreditCard, Loader2, Lock, Minus, Plus, ShieldCheck, TicketPercent, Users, X } from "lucide-react";
+import { CalendarDays, CreditCard, IdCard, Loader2, Lock, Minus, Plus, ShieldCheck, TicketPercent, Users, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { CompleteProfileDialog } from "./complete-profile-dialog";
+import { CoTravelersFields } from "./co-travelers-fields";
+import { checkCoTravelers, emptyTraveler } from "@/lib/co-travelers";
 import { useCreateBooking } from "@/api/bookings";
 import { PROMO_KEY, useApplyCoupon } from "@/api/coupons";
+import { usePublicCompany } from "@/api/settings";
 import { useAuth } from "@/hooks/useAuth";
 import { ApiError, errorMessage } from "@/lib/api";
 import { formatBDT, formatDate } from "@/lib/format";
 import { isUpcoming } from "@/lib/tour";
 import { cn } from "@/lib/utils";
-import type { PricePreview, Tour } from "@/types/api";
+import type { CoTraveler, PricePreview, Tour } from "@/types/api";
 
 const MAX_PER_BOOKING = 10;
 
@@ -24,10 +27,20 @@ export function BookingPanel({ tour }: { tour: Tour }) {
   const navigate = useNavigate();
   const location = useLocation();
   const createBooking = useCreateBooking();
-  const [travelers, setTravelers] = useState(1);
+  // the assistant can send people here with ?travelers=N already chosen
+  const [travelers, setTravelers] = useState(() => {
+    const n = Number(new URLSearchParams(location.search).get("travelers"));
+    return Number.isInteger(n) && n > 1 ? Math.min(n, MAX_PER_BOOKING) : 1;
+  });
+  const [coTravelers, setCoTravelers] = useState<CoTraveler[]>([]);
+  const [ctErrors, setCtErrors] = useState<Record<number, string>>({});
   const [profileOpen, setProfileOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const applyCoupon = useApplyCoupon();
+  const { data: site } = usePublicCompany();
+  // the agency can require an approved NID + selfie before any booking
+  const idStatus = user?.identity?.status ?? "none";
+  const needsId = site?.verificationMode === "required" && idStatus !== "approved";
   const [promoOpen, setPromoOpen] = useState(() => !!sessionStorage.getItem(PROMO_KEY));
   const [code, setCode] = useState(() => sessionStorage.getItem(PROMO_KEY) ?? "");
   const [applied, setApplied] = useState<PricePreview | null>(null);
@@ -74,6 +87,12 @@ export function BookingPanel({ tour }: { tour: Tour }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [travelers]);
 
+  // one detail card per extra traveler, keeping what was already typed
+  useEffect(() => {
+    setCoTravelers((list) => Array.from({ length: travelers - 1 }, (_, i) => list[i] ?? emptyTraveler()));
+    setCtErrors({});
+  }, [travelers]);
+
   const removeCode = () => {
     setApplied(null);
     setCode("");
@@ -91,19 +110,52 @@ export function BookingPanel({ tour }: { tour: Tour }) {
       setProfileOpen(true);
       return;
     }
+    if (needsId) {
+      toast.info(idStatus === "pending" ? "Your ID is still being checked" : "Please verify your ID first", {
+        description: idStatus === "pending" ? "You can book as soon as it's approved." : "Upload your NID and a selfie — it takes two minutes.",
+      });
+      if (idStatus !== "pending") navigate("/account/verification");
+      return;
+    }
     setConfirmOpen(true);
   };
 
   const confirm = async () => {
+    const errs = checkCoTravelers(coTravelers, tour.minAge);
+    setCtErrors(errs);
+    if (Object.keys(errs).length) {
+      toast.error("Please complete every traveler's details");
+      return;
+    }
     try {
-      const { paymentUrl } = await createBooking.mutateAsync({ tour: tour._id, guestCount: travelers, couponCode: applied?.coupon?.code });
+      const { paymentUrl, paymentError } = await createBooking.mutateAsync({
+        tour: tour._id,
+        guestCount: travelers,
+        couponCode: applied?.coupon?.code,
+        coTravelers: coTravelers.map((t) => ({ ...t, name: t.name.trim(), phone: t.phone?.trim() || undefined, idNumber: t.idNumber?.trim() || undefined })),
+      });
       sessionStorage.removeItem(PROMO_KEY);
+      if (!paymentUrl) {
+        // booking is saved and the seats are held; only the payment page couldn't open
+        setConfirmOpen(false);
+        toast.warning("Booking saved — payment not started yet", {
+          description: `${paymentError ?? "The payment gateway is unavailable."} Pay from My bookings when it's back; your seats are held.`,
+          duration: 10000,
+        });
+        navigate("/account/bookings");
+        return;
+      }
       toast.success("Booking created", { description: "Redirecting you to SSLCommerz to pay securely…" });
       window.location.href = paymentUrl; // SSLCommerz redirects back to /payment/success|fail|cancel
     } catch (e) {
       if (e instanceof ApiError && e.code === "PROFILE_INCOMPLETE") {
         setConfirmOpen(false);
         setProfileOpen(true);
+        return;
+      }
+      if (e instanceof ApiError && e.code === "IDENTITY_REQUIRED") {
+        setConfirmOpen(false);
+        toast.info("ID verification needed", { description: e.message, action: { label: "Verify now", onClick: () => navigate("/account/verification") } });
         return;
       }
       toast.error("Couldn't create the booking", { description: errorMessage(e) });
@@ -219,6 +271,14 @@ export function BookingPanel({ tour }: { tour: Tour }) {
           </div>
         </div>
 
+        {bookable && user && needsId && (
+          <p className="mt-5 flex items-start gap-2 rounded-xl bg-warning/10 p-3 text-xs text-foreground">
+            <IdCard className="mt-0.5 size-4 shrink-0 text-warning" />
+            {idStatus === "pending"
+              ? "Your ID is being checked. You can book once it's approved."
+              : "This agency checks every traveler's ID. Verify your NID and selfie before booking."}
+          </p>
+        )}
         <Button size="lg" className="mt-5 w-full" disabled={!bookable} onClick={start}>
           {departed ? "This tour has departed" : soldOut ? "Fully booked" : price ? "Book now" : "Not bookable yet"}
         </Button>
@@ -237,7 +297,7 @@ export function BookingPanel({ tour }: { tour: Tour }) {
       />
 
       <Dialog open={confirmOpen} onOpenChange={(o) => !createBooking.isPending && setConfirmOpen(o)}>
-        <DialogContent className="rounded-2xl sm:max-w-md">
+        <DialogContent className={cn("max-h-[92svh] overflow-y-auto rounded-2xl", travelers > 1 ? "sm:max-w-lg" : "sm:max-w-md")}>
           <DialogHeader>
             <DialogTitle>Confirm your booking</DialogTitle>
             <DialogDescription>You'll be taken to SSLCommerz to complete the payment.</DialogDescription>
@@ -268,6 +328,17 @@ export function BookingPanel({ tour }: { tour: Tour }) {
               <span className="tabular">{formatBDT(total)}</span>
             </div>
           </div>
+          {travelers > 1 && (
+            <div className="space-y-2">
+              <div>
+                <div className="text-sm font-medium">Who's travelling with you?</div>
+                <p className="text-xs text-muted-foreground">
+                  Your guide and the hotels need everyone's name.{tour.minAge ? ` This tour is for ages ${tour.minAge}+.` : ""}
+                </p>
+              </div>
+              <CoTravelersFields value={coTravelers} onChange={setCoTravelers} errors={ctErrors} />
+            </div>
+          )}
           <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <Lock className="size-3.5" /> Your seat is held as "pending" until the payment completes.
           </p>

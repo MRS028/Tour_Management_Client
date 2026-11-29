@@ -13,6 +13,7 @@ import { StatCard } from "@/components/dashboard/stat-card";
 import { ChartTooltipRow } from "@/components/dashboard/chart-tooltip-row";
 import { BookingStatusBadge } from "@/components/dashboard/booking-status";
 import { QueryError } from "@/components/public/query-state";
+import { NeedsAttention } from "@/components/dashboard/needs-attention";
 import { useStats } from "@/api/users";
 import { useProfile } from "@/hooks/useProfile";
 import { formatBDT, formatCompactCurrency, formatDate, formatNumber, initials } from "@/lib/format";
@@ -63,6 +64,8 @@ export default function Overview() {
           </>
         )}
       </div>
+
+      <NeedsAttention />
 
       <div className="grid gap-4 xl:grid-cols-3">
         <Card className="rounded-xl shadow-none xl:col-span-2">

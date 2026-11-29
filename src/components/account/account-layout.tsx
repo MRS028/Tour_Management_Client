@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from "react-router";
-import { CalendarCheck, Compass, LayoutDashboard, ShieldCheck, UserRound } from "lucide-react";
+import { CalendarCheck, Compass, IdCard, LayoutDashboard, ShieldCheck, UserRound } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/public/section-heading";
@@ -13,6 +13,7 @@ import { usePageMeta } from "@/hooks/usePageMeta";
 const NAV = [
   { to: "/account/bookings", label: "My bookings", icon: CalendarCheck },
   { to: "/account/profile", label: "Profile", icon: UserRound },
+  { to: "/account/verification", label: "ID verification", icon: IdCard },
   { to: "/account/security", label: "Security", icon: ShieldCheck },
 ];
 

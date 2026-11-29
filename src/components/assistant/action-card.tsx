@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router";
 import { CalendarDays, CheckCircle2, CreditCard, Loader2, LogIn, Mail, Ticket, UserRound, Users, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCreateBooking, useInitPayment, useUpdateBookingStatus } from "@/api/bookings";
+import { PROMO_KEY } from "@/api/coupons";
 import { useUpdateUser } from "@/api/users";
 import { api, ApiError, errorMessage } from "@/lib/api";
 import { formatBDT, formatDate } from "@/lib/format";
@@ -84,6 +85,13 @@ export function ActionCard({ action, onDone }: { action: AssistantAction; onDone
           {!!action.discount && <p className="font-medium text-success">{action.couponCode}: − {formatBDT(action.discount)}</p>}
           {action.seatsLeft !== null && action.seatsLeft <= 5 && <p className="font-medium text-warning">Only {action.seatsLeft} seats left</p>}
         </>,
+        action.travelers > 1 ? (
+          <Button asChild size="sm" className="w-full">
+            <Link to={`/tours/${action.slug}?travelers=${action.travelers}`} onClick={() => action.couponCode && sessionStorage.setItem(PROMO_KEY, action.couponCode)}>
+              <Users /> Add travelers' details
+            </Link>
+          </Button>
+        ) : (
         <Button
           size="sm"
           className="w-full"
@@ -91,12 +99,14 @@ export function ActionCard({ action, onDone }: { action: AssistantAction; onDone
           onClick={() =>
             run(async () => {
               const { paymentUrl } = await createBooking.mutateAsync({ tour: action.tourId, guestCount: action.travelers, couponCode: action.couponCode });
+              if (!paymentUrl) return "Booked — the payment gateway is down, so I'll pay from My bookings when it's back.";
               window.location.href = paymentUrl; // SSLCommerz brings them back to /payment/success|fail|cancel
             })
           }
         >
           {busy ? <Loader2 className="animate-spin" /> : <CreditCard />} Confirm & pay {formatBDT(action.total)}
-        </Button>,
+        </Button>
+        ),
       );
 
     case "pay":

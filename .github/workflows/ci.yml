@@ -13,8 +13,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      # package-lock.json is git-ignored in this repo, so install from package.json
-      - run: npm install --no-audit --no-fund
+          cache: npm
+      # install exactly what package-lock.json lists, so a package released minutes ago can't break CI
+      - run: npm ci --no-audit --no-fund
       - name: Lint
         run: npm run lint
       - name: Test
