@@ -151,7 +151,7 @@ export function ChatWidget() {
   if (!status.data?.enabled) return null;
 
   return (
-    <div className="fixed right-4 bottom-4 z-50 flex flex-col items-end gap-3 sm:right-6 sm:bottom-6">
+    <div className="fixed right-4 bottom-[calc(1rem+var(--mobile-bar,0px))] z-50 flex flex-col items-end gap-3 transition-[bottom] duration-200 sm:right-6 sm:bottom-[calc(1.5rem+var(--mobile-bar,0px))]">
       {open && (
         <section
           aria-label="TourPro travel assistant"

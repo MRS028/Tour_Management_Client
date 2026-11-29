@@ -163,7 +163,7 @@ export default function MyBookings() {
                       Booked {formatDate(b.createdAt)}
                       {b.payment?.transactionId && <span className="ml-2 font-mono">{b.payment.transactionId}</span>}
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center justify-end gap-2">
                       <span className="tabular mr-2 text-lg font-semibold">{formatBDT(b.payment?.amount ?? (b.tour?.costFrom ?? 0) * b.guestCount)}</span>
                       {b.payment?.status === "paid" && <InvoiceButton bookingId={b._id} />}
                       {b.tour && reviewable(b) &&

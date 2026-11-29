@@ -199,7 +199,7 @@ export function TourFormDialog({ open, onOpenChange, tour }: TourFormDialogProps
               </FormItem>
             )} />
 
-            <div className="grid grid-cols-3 gap-4 sm:col-span-2">
+            <div className="grid grid-cols-2 gap-4 sm:col-span-2 sm:grid-cols-3">
               <FormField control={form.control} name="costFrom" render={({ field }) => (
                 <FormItem>
                   <FormLabel>Price / person (৳)</FormLabel>

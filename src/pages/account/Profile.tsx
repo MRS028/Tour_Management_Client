@@ -100,7 +100,7 @@ export default function Profile() {
               </div>
             </div>
 
-            <div className="grid items-start gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
               <FormField control={form.control} name="name" render={({ field }) => (
                 <FormItem>
                   <FormLabel>Full name</FormLabel>
@@ -110,8 +110,8 @@ export default function Profile() {
               )} />
               <FormItem>
                 <FormLabel>Email</FormLabel>
-                <div className="flex h-9 items-center gap-2 rounded-md border bg-muted/50 px-3 text-sm text-muted-foreground">
-                  <Mail className="size-4" /> <span className="truncate">{user.email}</span>
+                <div className="flex h-9 min-w-0 items-center gap-2 rounded-md border bg-muted/50 px-3 text-sm text-muted-foreground">
+                  <Mail className="size-4 shrink-0" /> <span className="min-w-0 truncate">{user.email}</span>
                 </div>
               </FormItem>
               <FormField control={form.control} name="phone" render={({ field }) => (
