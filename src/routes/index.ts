@@ -65,5 +65,9 @@ export const router = createBrowserRouter([
   {
     lazy: () => import("@/pages/Register").then((m) => ({ Component: m.RegisterForm })),
     path: "/register",
+  },
+  {
+    lazy: () => import("@/pages/VerifyEmail").then((m) => ({ Component: m.default })),
+    path: "/verify-email",
   }
 ]);

@@ -13,7 +13,7 @@ import { PopularDestinations } from "@/components/dashboard/overview/popular-des
 import { RecentBookings } from "@/components/dashboard/overview/recent-bookings";
 import { UpcomingTours } from "@/components/dashboard/overview/upcoming-tours";
 import { kpis, type KpiMetric } from "@/data/analytics";
-import { currentUser } from "@/data/user";
+import { useProfile } from "@/hooks/useProfile";
 import { formatCurrency, formatNumber } from "@/lib/format";
 
 const KPI_ICONS: Record<KpiMetric["key"], typeof DollarSign> = {
@@ -33,6 +33,7 @@ type Period = keyof typeof PERIODS;
 
 export default function Overview() {
   const [period, setPeriod] = useState<Period>("month");
+  const currentUser = useProfile();
   const { scale, comparison } = PERIODS[period];
 
   return (

@@ -7,6 +7,8 @@ import { BrandMark } from "@/components/dashboard/brand";
 import { ModeToggle } from "./layout/ModeToggler";
 import { publicNav } from "@/config/public-nav";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/hooks/useAuth";
+import { UserMenu } from "./auth/user-menu";
 
 /** Pages whose hero is a full-bleed photo, so the navbar starts transparent. */
 const OVERLAY_PAGES = ["/"];
@@ -15,6 +17,7 @@ export default function Navbar() {
   const { pathname } = useLocation();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const { user } = useAuth();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -66,12 +69,18 @@ export default function Navbar() {
           <div className={cn(overlay && "[&_button]:border-white/25 [&_button]:bg-white/10 [&_button]:text-white")}>
             <ModeToggle variant="ghost" />
           </div>
-          <Button asChild variant="ghost" className={cn("hidden sm:inline-flex", overlay && "text-white hover:bg-white/10 hover:text-white")}>
-            <Link to="/login">Sign in</Link>
-          </Button>
-          <Button asChild className="hidden sm:inline-flex">
-            <Link to="/tours">Plan a trip</Link>
-          </Button>
+          {user ? (
+            <UserMenu user={user} />
+          ) : (
+            <>
+              <Button asChild variant="ghost" className={cn("hidden sm:inline-flex", overlay && "text-white hover:bg-white/10 hover:text-white")}>
+                <Link to="/login">Sign in</Link>
+              </Button>
+              <Button asChild className="hidden sm:inline-flex">
+                <Link to="/tours">Plan a trip</Link>
+              </Button>
+            </>
+          )}
 
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
@@ -101,9 +110,11 @@ export default function Navbar() {
                 ))}
               </nav>
               <div className="mt-auto grid gap-2 border-t p-4">
-                <Button asChild variant="outline" onClick={() => setOpen(false)}>
-                  <Link to="/login">Sign in</Link>
-                </Button>
+                {!user && (
+                  <Button asChild variant="outline" onClick={() => setOpen(false)}>
+                    <Link to="/login">Sign in</Link>
+                  </Button>
+                )}
                 <Button asChild onClick={() => setOpen(false)}>
                   <Link to="/tours">Plan a trip</Link>
                 </Button>

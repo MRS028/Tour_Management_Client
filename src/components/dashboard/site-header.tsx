@@ -23,7 +23,7 @@ import { NotificationsMenu } from "./notifications-menu";
 import { CommandMenu } from "./command-menu";
 import { UserMenuItems } from "./nav-user";
 import { DASHBOARD_BASE, findNavItem } from "@/config/navigation";
-import { currentUser } from "@/data/user";
+import { useProfile } from "@/hooks/useProfile";
 import { initials } from "@/lib/format";
 
 function useBreadcrumbs() {
@@ -45,6 +45,7 @@ export function SiteHeader() {
   const crumbs = useBreadcrumbs();
   const navigate = useNavigate();
   const [searchOpen, setSearchOpen] = useState(false);
+  const currentUser = useProfile();
 
   return (
     <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-2 border-b bg-background/80 px-4 backdrop-blur-md supports-[backdrop-filter]:bg-background/70 md:px-6">

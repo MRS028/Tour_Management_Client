@@ -17,13 +17,15 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { currentUser } from "@/data/user";
+import { useProfile } from "@/hooks/useProfile";
+import { useAuth } from "@/hooks/useAuth";
 import { initials } from "@/lib/format";
 
 /** Sidebar footer profile with account menu. */
 export function NavUser() {
   const { isMobile } = useSidebar();
   const navigate = useNavigate();
+  const currentUser = useProfile();
 
   return (
     <SidebarMenu>
@@ -61,6 +63,8 @@ export function NavUser() {
 
 /** Shared account menu body (sidebar footer + header avatar). */
 export function UserMenuItems({ onLogout }: { onLogout: () => void }) {
+  const currentUser = useProfile();
+  const { logout } = useAuth();
   return (
     <>
       <DropdownMenuLabel className="p-0 font-normal">
@@ -96,7 +100,8 @@ export function UserMenuItems({ onLogout }: { onLogout: () => void }) {
       <DropdownMenuSeparator />
       <DropdownMenuItem
         variant="destructive"
-        onClick={() => {
+        onClick={async () => {
+          await logout();
           toast.success("Signed out");
           onLogout();
         }}
