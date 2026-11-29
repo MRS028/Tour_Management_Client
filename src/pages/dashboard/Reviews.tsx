@@ -67,7 +67,7 @@ export default function Reviews() {
     <>
       <PageHeader title="Reviews & Feedback" description="Moderate traveler reviews and reply publicly." />
 
-      <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[280px_1fr]">
         <div className="space-y-6">
           <Card className="rounded-xl shadow-none">
             <CardHeader>

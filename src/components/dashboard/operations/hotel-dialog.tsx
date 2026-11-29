@@ -88,7 +88,7 @@ export function HotelDialog({ open, hotel, onOpenChange }: { open: boolean; hote
           <DialogTitle>{hotel ? "Edit hotel" : "Add a partner hotel"}</DialogTitle>
           <DialogDescription>Active hotels linked to a tour are shown to travelers under "Where you'll stay".</DialogDescription>
         </DialogHeader>
-        <form id="hotel-form" onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
+        <form id="hotel-form" onSubmit={submit} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-1.5 sm:col-span-2">
             <Label htmlFor="h-name">Name</Label>
             <Input id="h-name" required maxLength={100} value={f.name} onChange={(e) => set("name", e.target.value)} />

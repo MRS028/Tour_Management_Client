@@ -104,7 +104,7 @@ export function CouponDialog({ open, coupon, onOpenChange }: { open: boolean; co
           <DialogTitle>{coupon ? "Edit offer" : "New offer"}</DialogTitle>
           <DialogDescription>Travelers type the code in the booking panel. The discount is checked and applied on the server.</DialogDescription>
         </DialogHeader>
-        <form id="coupon-form" onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
+        <form id="coupon-form" onSubmit={submit} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="c-code">Code</Label>
             <Input id="c-code" required pattern="[A-Za-z0-9-]{3,20}" title="3–20 letters, numbers or dashes" className="font-mono uppercase" value={f.code} onChange={(e) => set("code", e.target.value.toUpperCase())} placeholder="WINTER15" />

@@ -36,7 +36,7 @@ function AppearanceSettings() {
         <CardTitle>Appearance</CardTitle>
         <CardDescription>Pick how TourPro looks on this device.</CardDescription>
       </CardHeader>
-      <CardContent className="grid gap-4 sm:grid-cols-3">
+      <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {options.map((o) => (
           <button
             key={o.value}

@@ -50,7 +50,7 @@ export function VerificationSettings() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div role="radiogroup" aria-label="ID verification mode" className="grid gap-3 sm:grid-cols-3">
+        <div role="radiogroup" aria-label="ID verification mode" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {OPTIONS.map((o) => (
             <button
               key={o.value}

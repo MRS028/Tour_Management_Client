@@ -52,7 +52,7 @@ export default function Overview() {
 
       {isError && <QueryError error={error} onRetry={() => refetch()} />}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {isLoading || !stats ? (
           Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-32 rounded-xl" />)
         ) : (
@@ -67,7 +67,7 @@ export default function Overview() {
 
       <NeedsAttention />
 
-      <div className="grid gap-4 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <Card className="rounded-xl shadow-none xl:col-span-2">
           <CardHeader>
             <CardTitle>Revenue</CardTitle>
@@ -135,7 +135,7 @@ export default function Overview() {
         </Card>
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <Card className="rounded-xl shadow-none">
           <CardHeader>
             <CardTitle>Bookings per month</CardTitle>
@@ -180,9 +180,10 @@ export default function Overview() {
                 <div key={t._id} className="flex items-center gap-3">
                   <img src={t.thumbnail} alt="" className="size-11 shrink-0 rounded-lg bg-muted object-cover" />
                   <div className="min-w-0 flex-1 space-y-1.5">
-                    <div className="flex items-center justify-between gap-2 text-sm">
+                    {/* phones: name on its own line, numbers below; wider screens: one line */}
+                    <div className="flex flex-col gap-0.5 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-2">
                       <Link to={`/tours/${t.slug}`} className="truncate font-medium hover:text-primary">{t.title}</Link>
-                      <span className="tabular shrink-0 text-muted-foreground">
+                      <span className="tabular shrink-0 text-xs text-muted-foreground sm:text-sm">
                         {t.bookings} booking{t.bookings !== 1 && "s"} · {formatBDT(t.revenue)}
                       </span>
                     </div>
@@ -233,7 +234,7 @@ export default function Overview() {
                             <AvatarImage src={u?.picture} alt="" />
                             <AvatarFallback>{initials(u?.name ?? "?")}</AvatarFallback>
                           </Avatar>
-                          <div className="min-w-0">
+                          <div className="max-w-[8.5rem] min-w-0 sm:max-w-56">
                             <div className="truncate font-medium">{u?.name ?? "Deleted user"}</div>
                             <div className="truncate text-xs text-muted-foreground">{u?.email}</div>
                           </div>

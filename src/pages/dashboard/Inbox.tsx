@@ -108,14 +108,14 @@ export default function Inbox() {
       {isError ? (
         <QueryError error={error} onRetry={() => refetch()} />
       ) : isLoading ? (
-        <div className="grid gap-4 lg:grid-cols-[360px_1fr]">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[360px_1fr]">
           <Skeleton className="h-96 rounded-xl" />
           <Skeleton className="h-96 rounded-xl" />
         </div>
       ) : items.length === 0 ? (
         <EmptyState icon={InboxIcon} title="No messages" description={search ? "Nothing matches your search." : "Messages sent from the Contact page show up here."} />
       ) : (
-        <div className="grid gap-4 lg:grid-cols-[360px_1fr]">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[360px_1fr]">
           <Card className="gap-0 overflow-hidden rounded-xl p-0 shadow-none">
             <ul className="max-h-[70vh] divide-y overflow-y-auto">
               {items.map((inq) => (

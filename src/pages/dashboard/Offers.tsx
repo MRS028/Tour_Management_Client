@@ -29,6 +29,34 @@ const stateOf = (c: Coupon) => {
   return { label: "Running", tone: "bg-success/10 text-success" };
 };
 
+const appliesTo = (c: Coupon) =>
+  c.tours.length ? c.tours.map((t) => t.title).join(", ") : c.divisions.length ? c.divisions.map((d) => d.name).join(", ") : "Every tour";
+
+const dates = (c: Coupon) =>
+  c.startsAt || c.endsAt ? `${c.startsAt ? formatDate(c.startsAt) : "Now"} – ${c.endsAt ? formatDate(c.endsAt) : "no end"}` : "Always";
+
+/** Edit / switch on-off / public-private / delete — the same menu on phone cards and table rows. */
+function OfferActions({ c, onEdit, onPatch, onDelete }: { c: Coupon; onEdit: () => void; onPatch: (body: Partial<Coupon>, message: string) => void; onDelete: () => void }) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="icon-sm" aria-label={`Actions for ${c.code}`}><MoreHorizontal /></Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-48">
+        <DropdownMenuItem onClick={onEdit}><Pencil /> Edit</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => onPatch({ active: !c.active }, c.active ? `${c.code} switched off` : `${c.code} is active`)}>
+          <Power /> {c.active ? "Switch off" : "Switch on"}
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => onPatch({ isPublic: !c.isPublic }, c.isPublic ? `${c.code} hidden from the Offers page` : `${c.code} shown on the Offers page`)}>
+          {c.isPublic ? <><EyeOff /> Make private</> : <><Eye /> Show on Offers page</>}
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem variant="destructive" onClick={onDelete}><Trash2 /> Delete</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 export default function OffersAdmin() {
   const { data, isLoading, isError, error, refetch } = useCoupons();
   const save = useSaveCoupon();
@@ -59,7 +87,7 @@ export default function OffersAdmin() {
     <>
       <PageHeader title="Offers & promo codes" description="Discounts travelers can apply when booking. Public ones also appear on the Offers page." actions={<Button onClick={() => open()}><Plus /> New offer</Button>} />
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Offers" value={data ? String(coupons.length) : "—"} icon={TicketPercent} />
         <StatCard label="Running now" value={data ? String(running) : "—"} icon={BadgePercent} />
         <StatCard label="Times used" value={data ? String(uses) : "—"} icon={Power} />
@@ -73,13 +101,62 @@ export default function OffersAdmin() {
       ) : !coupons.length ? (
         <EmptyState icon={TicketPercent} title="No offers yet" description="Create a promo code for a season, a region or a single trip." action={<Button onClick={() => open()}><Plus /> New offer</Button>} />
       ) : (
-        <Card className="gap-0 overflow-hidden rounded-xl p-0 shadow-none">
+        <>
+        {/* phones: one card per offer */}
+        <ul className="space-y-3 md:hidden">
+          {coupons.map((c) => {
+            const st = stateOf(c);
+            return (
+              <li key={c._id}>
+                <Card className="gap-3 rounded-xl p-4 shadow-none">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono font-semibold break-all">{c.code}</span>
+                        <Badge className={cn("rounded-full border-0", st.tone)}>{st.label}</Badge>
+                        {!c.isPublic && <Badge variant="outline" className="rounded-full text-[11px]">Private</Badge>}
+                      </div>
+                      {c.title && <p className="mt-0.5 text-sm text-muted-foreground">{c.title}</p>}
+                    </div>
+                    <OfferActions c={c} onEdit={() => open(c)} onPatch={(body, message) => patch(c, body, message)} onDelete={() => setDeleting(c)} />
+                  </div>
+                  <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                    <div>
+                      <dt className="text-xs text-muted-foreground">Discount</dt>
+                      <dd className="font-medium">{describeDiscount(c)}</dd>
+                      {c.minSpend ? <dd className="text-xs text-muted-foreground">over {formatBDT(c.minSpend)}</dd> : null}
+                    </div>
+                    <div>
+                      <dt className="text-xs text-muted-foreground">Used</dt>
+                      <dd className="tabular font-medium">
+                        {c.uses ?? 0}
+                        {c.usageLimit ? <span className="font-normal text-muted-foreground"> / {c.usageLimit}</span> : null}
+                      </dd>
+                      {!!c.discountGiven && <dd className="text-xs text-muted-foreground">{formatBDT(c.discountGiven)} off</dd>}
+                    </div>
+                    <div className="col-span-2">
+                      <dt className="text-xs text-muted-foreground">Applies to</dt>
+                      <dd className="line-clamp-2">{appliesTo(c)}</dd>
+                    </div>
+                    <div className="col-span-2">
+                      <dt className="text-xs text-muted-foreground">Dates</dt>
+                      <dd>{dates(c)}</dd>
+                    </div>
+                  </dl>
+                </Card>
+              </li>
+            );
+          })}
+        </ul>
+
+        {/* tablets and up: the full table */}
+        <Card className="hidden gap-0 overflow-hidden rounded-xl p-0 shadow-none md:flex">
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>Code</TableHead>
                 <TableHead>Discount</TableHead>
-                <TableHead>Applies to</TableHead>
+                <TableHead className="hidden lg:table-cell">Applies to</TableHead>
                 <TableHead>Dates</TableHead>
                 <TableHead className="text-right">Used</TableHead>
                 <TableHead>Status</TableHead>
@@ -102,8 +179,8 @@ export default function OffersAdmin() {
                       {describeDiscount(c)}
                       {c.minSpend ? <div className="text-xs text-muted-foreground">over {formatBDT(c.minSpend)}</div> : null}
                     </TableCell>
-                    <TableCell className="max-w-52 text-sm text-muted-foreground">
-                      <span className="line-clamp-2">{c.tours.length ? c.tours.map((t) => t.title).join(", ") : c.divisions.length ? c.divisions.map((d) => d.name).join(", ") : "Every tour"}</span>
+                    <TableCell className="hidden max-w-52 text-sm whitespace-normal text-muted-foreground lg:table-cell">
+                      <span className="line-clamp-2">{appliesTo(c)}</span>
                     </TableCell>
                     <TableCell className="text-sm whitespace-nowrap text-muted-foreground">
                       {c.startsAt || c.endsAt ? `${c.startsAt ? formatDate(c.startsAt) : "Now"} – ${c.endsAt ? formatDate(c.endsAt) : "no end"}` : "Always"}
@@ -115,22 +192,7 @@ export default function OffersAdmin() {
                     </TableCell>
                     <TableCell><Badge className={cn("rounded-full border-0", st.tone)}>{st.label}</Badge></TableCell>
                     <TableCell>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon-sm" aria-label={`Actions for ${c.code}`}><MoreHorizontal /></Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-48">
-                          <DropdownMenuItem onClick={() => open(c)}><Pencil /> Edit</DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => patch(c, { active: !c.active }, c.active ? `${c.code} switched off` : `${c.code} is active`)}>
-                            <Power /> {c.active ? "Switch off" : "Switch on"}
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => patch(c, { isPublic: !c.isPublic }, c.isPublic ? `${c.code} hidden from the Offers page` : `${c.code} shown on the Offers page`)}>
-                            {c.isPublic ? <><EyeOff /> Make private</> : <><Eye /> Show on Offers page</>}
-                          </DropdownMenuItem>
-                          <DropdownMenuSeparator />
-                          <DropdownMenuItem variant="destructive" onClick={() => setDeleting(c)}><Trash2 /> Delete</DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
+                      <OfferActions c={c} onEdit={() => open(c)} onPatch={(body, message) => patch(c, body, message)} onDelete={() => setDeleting(c)} />
                     </TableCell>
                   </TableRow>
                 );
@@ -138,6 +200,7 @@ export default function OffersAdmin() {
             </TableBody>
           </Table>
         </Card>
+        </>
       )}
 
       <CouponDialog open={formOpen} coupon={editing} onOpenChange={setFormOpen} />

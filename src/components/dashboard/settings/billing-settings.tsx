@@ -56,7 +56,7 @@ export function BillingSettings() {
           </CardTitle>
           <CardDescription>{g.provider}: bKash, Nagad, Rocket and cards. These values come from the server configuration (.env) and are read-only here.</CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-5 sm:grid-cols-3">
+        <CardContent className="grid grid-cols-1 gap-5 sm:grid-cols-3">
           <div>
             <div className="text-xs text-muted-foreground">Collected this month</div>
             <div className="tabular font-display text-[1.8rem] leading-tight">{formatBDT(g.thisMonth.collected)}</div>
@@ -85,7 +85,7 @@ export function BillingSettings() {
           <CardDescription>{canEdit ? "Printed on every invoice PDF. Changes apply to the next download." : "Only the super admin can change invoice details, because they appear on legal documents."}</CardDescription>
         </CardHeader>
         <form onSubmit={submit}>
-          <CardContent className="grid gap-4 sm:grid-cols-2">
+          <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="b-prefix">Invoice number prefix</Label>
               <Input id="b-prefix" required disabled={!canEdit} maxLength={8} pattern="[A-Za-z0-9]{2,8}" className="font-mono uppercase" value={f.invoicePrefix} onChange={(e) => setF({ ...f, invoicePrefix: e.target.value.toUpperCase() })} />

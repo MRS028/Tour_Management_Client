@@ -29,7 +29,7 @@ export function NeedsAttention() {
       </CardHeader>
       <CardContent>
         {isLoading ? (
-          <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
             {Array.from({ length: 3 }).map((_, i) => (
               <Skeleton key={i} className="h-16 rounded-xl" />
             ))}
@@ -39,7 +39,7 @@ export function NeedsAttention() {
             <CheckCircle2 className="size-4" /> All clear — nothing is waiting on the team.
           </p>
         ) : (
-          <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
             {data.map((item) => {
               const Icon = ICONS[item.key] ?? AlertTriangle;
               const urgent = item.level === "urgent";

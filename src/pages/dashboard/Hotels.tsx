@@ -63,7 +63,7 @@ export default function Hotels() {
         actions={<Button onClick={() => open()}><Plus /> Add hotel</Button>}
       />
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard label="Partner hotels" value={stats ? String(stats.total) : "—"} icon={Building2} />
         <StatCard label="Active" value={stats ? String(stats.active) : "—"} icon={Play} />
         <StatCard label="Rooms held for us" value={stats ? String(stats.rooms) : "—"} icon={BedDouble} />
@@ -92,11 +92,11 @@ export default function Hotels() {
       {hotels.isError ? (
         <QueryError error={hotels.error} onRetry={() => hotels.refetch()} />
       ) : hotels.isLoading ? (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-56 rounded-xl" />)}</div>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">{Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-56 rounded-xl" />)}</div>
       ) : !hotels.data?.items.length ? (
         <EmptyState icon={Building2} title="No hotels" description={search || division !== "all" || status !== "all" ? "Nothing matches these filters." : "Add the hotels your tours stay at."} action={<Button onClick={() => open()}><Plus /> Add hotel</Button>} />
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {hotels.data.items.map((h) => {
             const ends = h.contractEndsAt ? new Date(h.contractEndsAt).getTime() - Date.now() : null;
             const ending = ends !== null && ends < 60 * 864e5;

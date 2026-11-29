@@ -59,7 +59,7 @@ export function VehicleDialog({ open, vehicle, onOpenChange }: { open: boolean; 
           <DialogTitle>{vehicle ? "Edit vehicle" : "Add a vehicle"}</DialogTitle>
           <DialogDescription>Link it to the tours it usually runs so departures show their seat coverage.</DialogDescription>
         </DialogHeader>
-        <form id="vehicle-form" onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
+        <form id="vehicle-form" onSubmit={submit} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-1.5 sm:col-span-2">
             <Label htmlFor="v-name">Name</Label>
             <Input id="v-name" required maxLength={80} value={f.name} onChange={(e) => set("name", e.target.value)} placeholder="e.g. Green Line coach 3" />

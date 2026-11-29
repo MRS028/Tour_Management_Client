@@ -41,7 +41,7 @@ export default function Guides() {
       {isError ? (
         <QueryError error={error} onRetry={() => refetch()} />
       ) : isLoading ? (
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-52 rounded-xl" />)}
         </div>
       ) : data?.meta.total === 0 ? (
@@ -56,7 +56,7 @@ export default function Guides() {
           }
         />
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {data?.data.map((g) => (
             <Card key={g._id} className="gap-0 rounded-xl p-5 shadow-none transition-colors hover:border-primary/30">
               <div className="flex items-start justify-between">

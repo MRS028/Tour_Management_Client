@@ -112,10 +112,14 @@ export default function Reports() {
         title="Reports"
         description="Bookings, revenue and promo codes from your own data. Revenue counts paid bookings only."
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <ToggleGroup type="single" variant="outline" size="sm" value={months} onValueChange={(v) => v && setMonths(v as typeof months)}>
               {RANGES.map((m) => (
-                <ToggleGroupItem key={m} value={m} className="px-3">{m} months</ToggleGroupItem>
+                <ToggleGroupItem key={m} value={m} className="px-2.5 sm:px-3" aria-label={`Last ${m} months`}>
+                  {m}
+                  <span className="sm:hidden"> mo</span>
+                  <span className="hidden sm:inline"> months</span>
+                </ToggleGroupItem>
               ))}
             </ToggleGroup>
             <Button variant="outline" size="sm" disabled={!r} onClick={() => r && exportCsv(r)}>
@@ -129,12 +133,12 @@ export default function Reports() {
         <QueryError error={error} onRetry={() => refetch()} />
       ) : isLoading || !r || !s ? (
         <div className="space-y-6">
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-28 rounded-xl" />)}</div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">{Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-28 rounded-xl" />)}</div>
           <Skeleton className="h-80 rounded-xl" />
         </div>
       ) : (
         <div className="space-y-6">
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
             <StatCard label="Revenue" value={formatBDT(s.revenue)} icon={Banknote} />
             <StatCard label="Average paid booking" value={formatBDT(s.averageBooking)} icon={Percent} />
             <StatCard label="Travelers booked" value={String(s.travelers)} icon={Users} />
@@ -177,7 +181,7 @@ export default function Reports() {
             </CardContent>
           </Card>
 
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <Card className="rounded-xl shadow-none">
               <CardHeader>
                 <CardTitle>By division</CardTitle>
@@ -198,7 +202,7 @@ export default function Reports() {
             </Card>
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.4fr_1fr]">
             <Card className="gap-0 overflow-hidden rounded-xl shadow-none">
               <CardHeader className="pb-4">
                 <CardTitle>Best-selling tours</CardTitle>
@@ -208,7 +212,7 @@ export default function Reports() {
                   <TableRow>
                     <TableHead className="pl-6">Tour</TableHead>
                     <TableHead className="text-right">Bookings</TableHead>
-                    <TableHead className="text-right">Travelers</TableHead>
+                    <TableHead className="hidden text-right sm:table-cell">Travelers</TableHead>
                     <TableHead className="pr-6 text-right">Revenue</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -216,9 +220,9 @@ export default function Reports() {
                   {r.topTours.length ? (
                     r.topTours.map((t) => (
                       <TableRow key={t._id}>
-                        <TableCell className="pl-6 font-medium">{t.slug ? <Link to={`/tours/${t.slug}`} target="_blank" className="hover:text-primary">{t.title}</Link> : t.title ?? "Deleted tour"}</TableCell>
+                        <TableCell className="min-w-40 pl-6 font-medium whitespace-normal">{t.slug ? <Link to={`/tours/${t.slug}`} target="_blank" className="hover:text-primary">{t.title}</Link> : t.title ?? "Deleted tour"}</TableCell>
                         <TableCell className="tabular text-right">{t.bookings}</TableCell>
-                        <TableCell className="tabular text-right">{t.travelers}</TableCell>
+                        <TableCell className="tabular hidden text-right sm:table-cell">{t.travelers}</TableCell>
                         <TableCell className="tabular pr-6 text-right">{formatBDT(t.revenue)}</TableCell>
                       </TableRow>
                     ))
@@ -247,9 +251,9 @@ export default function Reports() {
                   {r.coupons.length ? (
                     <ul className="divide-y text-sm">
                       {r.coupons.map((c) => (
-                        <li key={c.code} className="flex items-center justify-between gap-3 py-2.5">
+                        <li key={c.code} className="flex flex-col gap-0.5 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                           <span className="font-mono font-semibold">{c.code}</span>
-                          <span className="tabular text-right text-muted-foreground">
+                          <span className="tabular text-muted-foreground sm:text-right">
                             {c.uses} uses · <span className="text-foreground">{formatBDT(c.discount)}</span> off · {formatBDT(c.revenue)} paid
                           </span>
                         </li>

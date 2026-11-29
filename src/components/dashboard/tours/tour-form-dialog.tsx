@@ -165,7 +165,7 @@ export function TourFormDialog({ open, onOpenChange, tour }: TourFormDialogProps
         </DialogHeader>
 
         <Form {...form}>
-          <form id="tour-form" onSubmit={submit} className="grid items-start gap-4 sm:grid-cols-2" noValidate>
+          <form id="tour-form" onSubmit={submit} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2" noValidate>
             <FormField control={form.control} name="title" render={({ field }) => (
               <FormItem className="sm:col-span-2">
                 <FormLabel>Title</FormLabel>

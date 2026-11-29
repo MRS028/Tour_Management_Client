@@ -71,7 +71,7 @@ export default function Transportation() {
         actions={<Button onClick={() => open()}><Plus /> Add vehicle</Button>}
       />
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Vehicles" value={stats ? String(stats.total) : "—"} icon={Bus} />
         <StatCard label="Seats in the fleet" value={stats ? String(stats.seats) : "—"} icon={Route} />
         <StatCard label="In maintenance" value={stats ? String(stats.byStatus.maintenance) : "—"} icon={Wrench} />

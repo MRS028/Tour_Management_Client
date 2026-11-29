@@ -77,7 +77,7 @@ export function CompanySettings() {
       ) : (
         <Form {...form}>
           <form onSubmit={submit}>
-            <CardContent className="grid gap-4 sm:grid-cols-2">
+            <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {field("name", "Brand name", { description: "Appears in the invoice header." })}
               {field("legalName", "Registered company name", { description: "Optional, printed on invoices." })}
               {field("tagline", "Tagline", { span: true })}
