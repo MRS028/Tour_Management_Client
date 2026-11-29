@@ -1,5 +1,6 @@
 import { Link, useParams } from "react-router";
 import { Check, ChevronRight, Clock, MapPin, Navigation, UserRound, Users, X } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -13,6 +14,7 @@ import { Rating } from "@/components/dashboard/rating";
 import { TourReviews } from "@/components/reviews/tour-reviews";
 import { useTour, useTours } from "@/api/tours";
 import { tourDays, tourImage } from "@/lib/tour";
+import { initials } from "@/lib/format";
 
 export default function TourDetail() {
   const { slug } = useParams();
@@ -117,6 +119,21 @@ export default function TourDetail() {
                 </div>
               ))}
             </div>
+
+            {!!tour.guides?.length && (
+              <div className="mt-6 flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-4">
+                <span className="text-sm text-muted-foreground">Your guide{tour.guides.length > 1 ? "s" : ""}</span>
+                {tour.guides.map((g) => (
+                  <span key={g._id} className="flex items-center gap-2 text-sm font-medium">
+                    <Avatar className="size-8">
+                      <AvatarImage src={g.picture} alt="" />
+                      <AvatarFallback className="text-xs">{initials(g.name)}</AvatarFallback>
+                    </Avatar>
+                    {g.name}
+                  </span>
+                ))}
+              </div>
+            )}
 
             <Tabs defaultValue="overview" className="mt-8">
               <TabsList>

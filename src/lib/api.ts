@@ -22,7 +22,7 @@ export interface ApiResponse<T> {
 }
 
 interface ApiOptions {
-  method?: "GET" | "POST" | "PATCH" | "DELETE";
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   /** plain object → JSON; FormData → multipart (file uploads) */
   body?: unknown;
   /** appended as ?key=value; empty values are skipped */

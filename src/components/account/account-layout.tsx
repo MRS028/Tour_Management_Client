@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from "react-router";
-import { CalendarCheck, LayoutDashboard, ShieldCheck, UserRound } from "lucide-react";
+import { CalendarCheck, Compass, LayoutDashboard, ShieldCheck, UserRound } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/public/section-heading";
@@ -27,6 +27,7 @@ export default function AccountLayout() {
 function AccountShell() {
   const { user } = useAuth();
   if (!user) return null;
+  const nav = user.role === "GUIDE" ? [{ to: "/account/guide-tours", label: "My tours (guide)", icon: Compass }, ...NAV] : NAV;
 
   return (
     <Container className="py-10 md:py-14">
@@ -50,7 +51,7 @@ function AccountShell() {
 
       <div className="grid gap-8 lg:grid-cols-[220px_1fr]">
         <nav className="flex gap-1 overflow-x-auto lg:flex-col" aria-label="Account">
-          {NAV.map((item) => (
+          {nav.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}

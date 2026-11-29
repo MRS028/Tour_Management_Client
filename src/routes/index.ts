@@ -45,6 +45,7 @@ export const router = createBrowserRouter([
           { path: "bookings", lazy: () => import("@/pages/account/MyBookings").then((m) => ({ Component: m.default })) },
           { path: "profile", lazy: () => import("@/pages/account/Profile").then((m) => ({ Component: m.default })) },
           { path: "security", lazy: () => import("@/pages/account/Security").then((m) => ({ Component: m.default })) },
+          { path: "guide-tours", lazy: () => import("@/pages/account/GuideTours").then((m) => ({ Component: m.default })) },
         ],
       },
     ],

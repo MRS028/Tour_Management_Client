@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router";
-import { Bell, CalendarCheck, CheckCircle2, CreditCard, Inbox, Star, UserPlus, XCircle, type LucideIcon } from "lucide-react";
+import { Bell, CalendarCheck, CheckCircle2, Compass, CreditCard, Inbox, Star, UserPlus, XCircle, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -24,6 +24,7 @@ const ICON: Record<NotificationType, { icon: LucideIcon; tone: string }> = {
   user_registered: { icon: UserPlus, tone: "bg-info/10 text-info" },
   review_created: { icon: Star, tone: "bg-warning/10 text-warning" },
   inquiry_created: { icon: Inbox, tone: "bg-primary/10 text-primary" },
+  guide_assigned: { icon: Compass, tone: "bg-info/10 text-info" },
 };
 
 /** "2m ago", "3h ago", "5d ago" */

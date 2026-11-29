@@ -73,6 +73,8 @@ export interface Tour {
   /** only on the single-tour endpoint */
   seatsBooked?: number;
   seatsLeft?: number | null;
+  /** populated: users with the GUIDE role leading this tour */
+  guides?: Pick<User, "_id" | "name" | "picture">[];
   /** populated by the API */
   division: Pick<Division, "_id" | "name" | "slug" | "thumbnail">;
   tourType: Pick<TourType, "_id" | "name">;
@@ -129,7 +131,8 @@ export type NotificationType =
   | "booking_completed"
   | "user_registered"
   | "review_created"
-  | "inquiry_created";
+  | "inquiry_created"
+  | "guide_assigned";
 
 export interface AppNotification {
   _id: string;
@@ -184,4 +187,10 @@ export interface Inquiry {
   user?: string;
   reply?: { message: string; repliedAt: string; by?: { _id: string; name: string } };
   createdAt: string;
+}
+
+/** GET /tour/guide/my-tours */
+export interface GuideTour extends Pick<Tour, "_id" | "title" | "slug" | "thumbnail" | "images" | "location" | "startDate" | "endDate" | "maxGuest" | "departureLocation"> {
+  travelers: number;
+  roster: { bookingId: string; status: BookingStatus; guestCount: number; user: Pick<User, "_id" | "name" | "email" | "phone"> | null }[];
 }
