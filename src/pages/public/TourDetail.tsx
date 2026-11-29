@@ -8,12 +8,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Container, SectionHeading } from "@/components/public/section-heading";
 import { PublicTourCard } from "@/components/public/public-tour-card";
 import { BookingPanel } from "@/components/public/booking-panel";
+import { MobileBookBar } from "@/components/public/mobile-book-bar";
 import { QueryError } from "@/components/public/query-state";
 import { EmptyState } from "@/components/dashboard/empty-state";
 import { Rating } from "@/components/dashboard/rating";
 import { TourReviews } from "@/components/reviews/tour-reviews";
 import { useTour, useTours } from "@/api/tours";
-import { tourDays, tourImage } from "@/lib/tour";
+import { isUpcoming, tourDays, tourImage } from "@/lib/tour";
 import { initials } from "@/lib/format";
 import { usePageMeta } from "@/hooks/usePageMeta";
 
@@ -197,10 +198,11 @@ export default function TourDetail() {
             )}
 
             <Tabs defaultValue="overview" className="mt-8">
-              <TabsList>
-                <TabsTrigger value="overview" className="px-4">Overview</TabsTrigger>
-                <TabsTrigger value="itinerary" className="px-4" disabled={!tour.tourPlan?.length}>Itinerary</TabsTrigger>
-                <TabsTrigger value="included" className="px-4">What's included</TabsTrigger>
+              {/* full width with equal tabs on phones, so the three labels always fit */}
+              <TabsList className="w-full sm:w-fit">
+                <TabsTrigger value="overview" className="px-2 text-[13px] sm:px-4 sm:text-sm">Overview</TabsTrigger>
+                <TabsTrigger value="itinerary" className="px-2 text-[13px] sm:px-4 sm:text-sm" disabled={!tour.tourPlan?.length}>Itinerary</TabsTrigger>
+                <TabsTrigger value="included" className="px-2 text-[13px] sm:px-4 sm:text-sm">What's included</TabsTrigger>
               </TabsList>
 
               <TabsContent value="overview" className="mt-6 space-y-6">
@@ -278,10 +280,11 @@ export default function TourDetail() {
             <TourReviews tourId={tour._id} tourTitle={tour.title} />
           </div>
 
-          <aside>
+          <aside id="book" className="scroll-mt-20">
             {/* keyed so the traveler count resets when moving to another tour */}
             <BookingPanel key={tour._id} tour={tour} />
           </aside>
+          {!!tour.costFrom && isUpcoming(tour) && tour.seatsLeft !== 0 && <MobileBookBar targetId="book" price={tour.costFrom} />}
         </div>
       </Container>
 
