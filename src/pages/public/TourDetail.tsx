@@ -1,5 +1,5 @@
 import { Link, useParams } from "react-router";
-import { Check, ChevronRight, Clock, MapPin, Navigation, UserRound, Users, X } from "lucide-react";
+import { BedDouble, Bus, Check, ChevronRight, Star, Clock, MapPin, Navigation, UserRound, Users, X } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -166,6 +166,33 @@ export default function TourDetail() {
                     {g.name}
                   </span>
                 ))}
+              </div>
+            )}
+
+            {(!!tour.stays?.length || !!tour.transport?.length) && (
+              <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                {!!tour.stays?.length && (
+                  <div className="rounded-xl border bg-card p-4">
+                    <h2 className="flex items-center gap-2 text-sm font-semibold"><BedDouble className="size-4 text-primary" /> Where you'll stay</h2>
+                    <ul className="mt-3 space-y-2.5">
+                      {tour.stays.map((h) => (
+                        <li key={h._id}>
+                          <div className="flex items-center gap-2 font-medium">
+                            {h.name}
+                            <span className="flex" aria-label={`${h.stars} stars`}>{Array.from({ length: h.stars }).map((_, i) => <Star key={i} className="size-3 fill-warning text-warning" />)}</span>
+                          </div>
+                          <div className="text-sm text-muted-foreground">{h.location}{h.amenities?.length ? `, ${h.amenities.slice(0, 3).join(", ").toLowerCase()}` : ""}</div>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {!!tour.transport?.length && (
+                  <div className="rounded-xl border bg-card p-4">
+                    <h2 className="flex items-center gap-2 text-sm font-semibold"><Bus className="size-4 text-primary" /> How you'll travel</h2>
+                    <p className="mt-3 text-sm text-muted-foreground">{tour.transport.join(", ")}, with a driver who does this route every week.</p>
+                  </div>
+                )}
               </div>
             )}
 

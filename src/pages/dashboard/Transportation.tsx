@@ -1,200 +1,238 @@
-import { useMemo, useState } from "react";
-import type { ColumnDef } from "@tanstack/react-table";
-import { ArrowRight, Bus, Gauge, MoreHorizontal, Plus, Users, Wrench } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Link } from "react-router";
+import { AlertTriangle, Bus, CheckCircle2, MoreHorizontal, Pencil, Phone, Plus, Route, Trash2, Wrench } from "lucide-react";
 import { toast } from "sonner";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Progress } from "@/components/ui/progress";
+import { Card } from "@/components/ui/card";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageHeader } from "@/components/dashboard/page-header";
-import { DemoBanner } from "@/components/dashboard/demo-banner";
 import { StatCard } from "@/components/dashboard/stat-card";
-import { StatusBadge, type Tone } from "@/components/dashboard/status-badge";
-import { DataTable } from "@/components/data-table/data-table";
-import { inArrayFilter } from "@/components/data-table/filters";
-import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
-import { VEHICLE_STATUSES, VEHICLE_TYPES, transfersToday, vehicles as initialVehicles, type Vehicle, type VehicleStatus } from "@/data/operations";
-import { formatDate, MOCK_TODAY } from "@/lib/format";
+import { SearchInput } from "@/components/dashboard/search-input";
+import { EmptyState } from "@/components/dashboard/empty-state";
+import { ConfirmDialog } from "@/components/dashboard/confirm-dialog";
+import { QueryError } from "@/components/public/query-state";
+import { VehicleDialog } from "@/components/dashboard/operations/vehicle-dialog";
+import { useDeleteVehicle, useDepartures, useSaveVehicle, useVehicles } from "@/api/operations";
+import { errorMessage } from "@/lib/api";
+import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { VEHICLE_TYPES, type Vehicle, type VehicleStatus } from "@/types/api";
 
-const transferTone: Record<string, Tone> = { Scheduled: "neutral", "En route": "info", Completed: "success" };
+const STATUS: Record<VehicleStatus, { label: string; tone: string }> = {
+  available: { label: "Available", tone: "bg-success/10 text-success" },
+  on_trip: { label: "On a trip", tone: "bg-info/10 text-info" },
+  maintenance: { label: "Maintenance", tone: "bg-warning/15 text-warning" },
+};
 
 export default function Transportation() {
-  const [fleet, setFleet] = useState(initialVehicles);
+  const [query, setQuery] = useState("");
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("all");
+  const [type, setType] = useState("all");
+  const [editing, setEditing] = useState<Vehicle | undefined>();
+  const [formOpen, setFormOpen] = useState(false);
+  const [deleting, setDeleting] = useState<Vehicle | null>(null);
 
-  const setStatus = (v: Vehicle, status: VehicleStatus) => {
-    setFleet((prev) => prev.map((x) => (x.id === v.id ? { ...x, status } : x)));
-    toast.success(`${v.name} marked as ${status.toLowerCase()}`);
+  useEffect(() => {
+    const t = window.setTimeout(() => setSearch(query.trim()), 300);
+    return () => window.clearTimeout(t);
+  }, [query]);
+
+  const fleet = useVehicles({ searchTerm: search || undefined, status: status === "all" ? undefined : status, type: type === "all" ? undefined : type });
+  const departures = useDepartures(30);
+  const save = useSaveVehicle();
+  const remove = useDeleteVehicle();
+  const stats = fleet.data?.stats;
+  const uncovered = departures.data?.filter((d) => !d.covered).length ?? 0;
+
+  const open = (v?: Vehicle) => {
+    setEditing(v);
+    setFormOpen(true);
   };
-
-  const columns = useMemo<ColumnDef<Vehicle>[]>(
-    () => [
-      {
-        accessorKey: "name",
-        meta: { label: "Vehicle" },
-        header: ({ column }) => <DataTableColumnHeader column={column} title="Vehicle" />,
-        cell: ({ row }) => (
-          <div className="flex min-w-44 items-center gap-3">
-            <span className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
-              <Bus className="size-4" />
-            </span>
-            <div>
-              <div className="font-medium">{row.original.name}</div>
-              <div className="font-mono text-xs text-muted-foreground">{row.original.plate}</div>
-            </div>
-          </div>
-        ),
-      },
-      {
-        accessorKey: "type",
-        meta: { label: "Type" },
-        header: "Type",
-        cell: ({ row }) => <span className="whitespace-nowrap text-muted-foreground">{row.original.type}</span>,
-        filterFn: inArrayFilter as never,
-      },
-      {
-        accessorKey: "capacity",
-        meta: { label: "Capacity" },
-        header: ({ column }) => <DataTableColumnHeader column={column} title="Seats" />,
-        cell: ({ row }) => <span className="tabular">{row.original.capacity}</span>,
-      },
-      { accessorKey: "driver", meta: { label: "Driver" }, header: "Driver", cell: ({ row }) => <span className="whitespace-nowrap">{row.original.driver}</span> },
-      { accessorKey: "base", meta: { label: "Base" }, header: "Base", cell: ({ row }) => <span className="whitespace-nowrap text-muted-foreground">{row.original.base}</span> },
-      {
-        accessorKey: "utilization",
-        meta: { label: "Utilization" },
-        header: ({ column }) => <DataTableColumnHeader column={column} title="Utilization" />,
-        cell: ({ row }) => (
-          <div className="flex w-32 items-center gap-2">
-            <Progress value={row.original.utilization} className="h-1.5" />
-            <span className="tabular w-9 text-xs text-muted-foreground">{row.original.utilization}%</span>
-          </div>
-        ),
-      },
-      {
-        accessorKey: "nextService",
-        meta: { label: "Next service" },
-        header: ({ column }) => <DataTableColumnHeader column={column} title="Next service" />,
-        cell: ({ row }) => {
-          const soon = new Date(row.original.nextService).getTime() - new Date(MOCK_TODAY).getTime() < 7 * 864e5;
-          return <span className={cn("whitespace-nowrap", soon ? "font-medium text-warning" : "text-muted-foreground")}>{formatDate(row.original.nextService)}</span>;
-        },
-      },
-      {
-        accessorKey: "status",
-        meta: { label: "Status" },
-        header: "Status",
-        cell: ({ row }) => <StatusBadge status={row.original.status} />,
-        filterFn: inArrayFilter as never,
-      },
-      {
-        id: "actions",
-        enableHiding: false,
-        cell: ({ row }) => (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon-sm" aria-label="Vehicle actions">
-                <MoreHorizontal />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              {VEHICLE_STATUSES.filter((s) => s !== row.original.status).map((s) => (
-                <DropdownMenuItem key={s} onClick={() => setStatus(row.original, s)}>
-                  Mark as {s.toLowerCase()}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        ),
-      },
-    ],
-    [],
-  );
-
-  const inService = fleet.filter((v) => v.status === "In Service").length;
-  const maintenance = fleet.filter((v) => v.status === "Maintenance").length;
-  const avgUtil = Math.round(fleet.reduce((s, v) => s + v.utilization, 0) / fleet.length);
-  const seats = fleet.reduce((s, v) => s + v.capacity, 0);
+  const setVehicleStatus = async (v: Vehicle, s: VehicleStatus) => {
+    try {
+      await save.mutateAsync({ id: v._id, status: s });
+      toast.success(`${v.name}: ${STATUS[s].label.toLowerCase()}`);
+    } catch (e) {
+      toast.error(errorMessage(e));
+    }
+  };
 
   return (
     <>
-      <DemoBanner feature="Fleet and transfer management" />
       <PageHeader
         title="Transportation"
-        description="Fleet, drivers and today's transfers across all destinations."
-        actions={
-          <Button onClick={() => toast.info("Fleet onboarding link copied", { description: "Share it with the transport partner to register a vehicle." })}>
-            <Plus /> Add vehicle
-          </Button>
-        }
+        description="Coaches, jeeps, launches and boats, and whether each departure has enough seats."
+        actions={<Button onClick={() => open()}><Plus /> Add vehicle</Button>}
       />
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Fleet size" value={String(fleet.length)} icon={Bus} change={4.0} />
-        <StatCard label="In service now" value={String(inService)} icon={Users} change={12.5} comparison="vs yesterday" />
-        <StatCard label="In maintenance" value={String(maintenance)} icon={Wrench} change={-1} lowerIsBetter />
-        <StatCard label="Avg. utilization" value={`${avgUtil}%`} icon={Gauge} change={3.4} comparison={`${seats} seats total`} />
+        <StatCard label="Vehicles" value={stats ? String(stats.total) : "—"} icon={Bus} />
+        <StatCard label="Seats in the fleet" value={stats ? String(stats.seats) : "—"} icon={Route} />
+        <StatCard label="In maintenance" value={stats ? String(stats.byStatus.maintenance) : "—"} icon={Wrench} />
+        <StatCard label="Departures short of seats" value={departures.data ? String(uncovered) : "—"} icon={AlertTriangle} />
       </div>
 
       <Tabs defaultValue="fleet">
-        <TabsList className="mb-4">
-          <TabsTrigger value="fleet" className="px-4">Fleet</TabsTrigger>
-          <TabsTrigger value="transfers" className="px-4">Today's transfers</TabsTrigger>
+        <TabsList>
+          <TabsTrigger value="fleet" className="px-3">Fleet</TabsTrigger>
+          <TabsTrigger value="departures" className="gap-1.5 px-3">
+            Next 30 days
+            {uncovered > 0 && <span className="rounded-full bg-warning/15 px-1.5 text-[11px] text-warning">{uncovered}</span>}
+          </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="fleet">
-          <DataTable
-            columns={columns}
-            data={fleet}
-            searchPlaceholder="Search vehicle, plate or driver"
-            searchKeys={["name", "plate", "driver", "base"]}
-            initialVisibility={{ base: false }}
-            filters={[
-              { columnId: "status", title: "Status", options: VEHICLE_STATUSES },
-              { columnId: "type", title: "Type", options: VEHICLE_TYPES },
-            ]}
-          />
+        <TabsContent value="fleet" className="mt-4">
+          <div className="mb-4 flex flex-col gap-2 sm:flex-row">
+            <SearchInput value={query} onChange={setQuery} placeholder="Search name, plate, driver or base" />
+            <Select value={type} onValueChange={setType}>
+              <SelectTrigger className="w-full bg-card sm:w-48"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All types</SelectItem>
+                {VEHICLE_TYPES.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+              </SelectContent>
+            </Select>
+            <Select value={status} onValueChange={setStatus}>
+              <SelectTrigger className="w-full bg-card sm:w-44"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Any status</SelectItem>
+                {(Object.keys(STATUS) as VehicleStatus[]).map((s) => <SelectItem key={s} value={s}>{STATUS[s].label}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {fleet.isError ? (
+            <QueryError error={fleet.error} onRetry={() => fleet.refetch()} />
+          ) : fleet.isLoading ? (
+            <Skeleton className="h-80 rounded-xl" />
+          ) : !fleet.data?.items.length ? (
+            <EmptyState icon={Bus} title="No vehicles" description={search || status !== "all" || type !== "all" ? "Nothing matches these filters." : "Add the coaches, jeeps and boats you use."} action={<Button onClick={() => open()}><Plus /> Add vehicle</Button>} />
+          ) : (
+            <Card className="gap-0 overflow-hidden rounded-xl p-0 shadow-none">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Vehicle</TableHead>
+                    <TableHead>Type</TableHead>
+                    <TableHead className="text-right">Seats</TableHead>
+                    <TableHead>Driver</TableHead>
+                    <TableHead>Runs</TableHead>
+                    <TableHead>Next service</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead className="w-10" />
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {fleet.data.items.map((v) => {
+                    const serviceSoon = v.nextServiceAt && new Date(v.nextServiceAt).getTime() - Date.now() < 10 * 864e5;
+                    return (
+                      <TableRow key={v._id}>
+                        <TableCell>
+                          <div className="font-medium">{v.name}</div>
+                          <div className="text-xs text-muted-foreground">{v.plate} · {v.base}</div>
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap text-muted-foreground">{v.type}</TableCell>
+                        <TableCell className="tabular text-right">{v.capacity}</TableCell>
+                        <TableCell className="whitespace-nowrap">
+                          {v.driverName ?? "—"}
+                          {v.driverPhone && <a href={`tel:${v.driverPhone}`} className="block text-xs text-muted-foreground hover:text-primary">{v.driverPhone}</a>}
+                        </TableCell>
+                        <TableCell className="max-w-56">
+                          <span className="line-clamp-2 text-sm text-muted-foreground">{v.tours.length ? v.tours.map((t) => t.title).join(", ") : "Not linked"}</span>
+                        </TableCell>
+                        <TableCell className={cn("whitespace-nowrap", serviceSoon ? "font-medium text-warning" : "text-muted-foreground")}>
+                          {v.nextServiceAt ? formatDate(v.nextServiceAt) : "—"}
+                        </TableCell>
+                        <TableCell><Badge className={cn("rounded-full border-0", STATUS[v.status].tone)}>{STATUS[v.status].label}</Badge></TableCell>
+                        <TableCell>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="icon-sm" aria-label={`Actions for ${v.name}`}><MoreHorizontal /></Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-48">
+                              <DropdownMenuItem onClick={() => open(v)}><Pencil /> Edit</DropdownMenuItem>
+                              {(Object.keys(STATUS) as VehicleStatus[]).filter((s) => s !== v.status).map((s) => (
+                                <DropdownMenuItem key={s} onClick={() => setVehicleStatus(v, s)}>Mark {STATUS[s].label.toLowerCase()}</DropdownMenuItem>
+                              ))}
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem variant="destructive" onClick={() => setDeleting(v)}><Trash2 /> Delete</DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </Card>
+          )}
         </TabsContent>
 
-        <TabsContent value="transfers">
-          <Card className="rounded-xl shadow-none">
-            <CardHeader>
-              <CardTitle>Transfer schedule</CardTitle>
-              <CardDescription>{formatDate(MOCK_TODAY)} · {transfersToday.length} transfers</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              {transfersToday.map((t) => {
-                const vehicle = fleet.find((v) => v.id === t.vehicleId);
-                return (
-                  <div key={t.id} className="flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center">
-                    <div className="tabular w-16 shrink-0 text-lg font-semibold">{t.time}</div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2 font-medium">
-                        {t.from} <ArrowRight className="size-4 text-muted-foreground" /> {t.to}
-                      </div>
-                      <div className="mt-0.5 text-sm text-muted-foreground">
-                        {t.tour} · {vehicle?.name} ({vehicle?.driver})
+        <TabsContent value="departures" className="mt-4">
+          {departures.isLoading ? (
+            <Skeleton className="h-60 rounded-xl" />
+          ) : !departures.data?.length ? (
+            <EmptyState icon={Route} title="No departures in the next 30 days" />
+          ) : (
+            <div className="space-y-3">
+              {departures.data.map((d) => (
+                <Card key={d._id} className="gap-0 rounded-xl p-4 shadow-none">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div>
+                      <Link to={`/tours/${d.slug}`} target="_blank" className="font-medium hover:text-primary">{d.title}</Link>
+                      <div className="text-sm text-muted-foreground">
+                        {d.startDate && formatDate(d.startDate)} from {d.departureLocation ?? "Dhaka"}
                       </div>
                     </div>
-                    <div className="flex items-center gap-3">
-                      <span className="flex items-center gap-1 text-sm text-muted-foreground">
-                        <Users className="size-4" /> {t.passengers}
-                      </span>
-                      <StatusBadge status={t.state} tone={transferTone[t.state]} />
+                    <div className={cn("flex items-center gap-1.5 text-sm font-medium", d.covered ? "text-success" : "text-warning")}>
+                      {d.covered ? <CheckCircle2 className="size-4" /> : <AlertTriangle className="size-4" />}
+                      {d.travelers} booked, {d.seats} seats assigned
                     </div>
                   </div>
-                );
-              })}
-            </CardContent>
-          </Card>
+                  {d.vehicles.length ? (
+                    <ul className="mt-3 flex flex-wrap gap-2">
+                      {d.vehicles.map((v) => (
+                        <li key={v._id} className={cn("flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-sm", v.status === "maintenance" && "border-warning/40 bg-warning/5")}>
+                          <Bus className="size-3.5 text-primary" />
+                          {v.name} <span className="text-muted-foreground">({v.capacity})</span>
+                          {v.status === "maintenance" && <span className="text-xs text-warning">in maintenance</span>}
+                          {v.driverPhone && <a href={`tel:${v.driverPhone}`} aria-label={`Call ${v.driverName}`} className="text-muted-foreground hover:text-primary"><Phone className="size-3.5" /></a>}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-3 text-sm text-warning">No vehicle linked to this tour yet. Edit a vehicle and tick this tour.</p>
+                  )}
+                </Card>
+              ))}
+            </div>
+          )}
         </TabsContent>
       </Tabs>
+
+      <VehicleDialog open={formOpen} vehicle={editing} onOpenChange={setFormOpen} />
+      <ConfirmDialog
+        open={!!deleting}
+        onOpenChange={(o) => !o && setDeleting(null)}
+        title={`Delete ${deleting?.name}?`}
+        description="It will be removed from the fleet and from every tour it was linked to."
+        confirmLabel="Delete vehicle"
+        onConfirm={async () => {
+          if (!deleting) return;
+          try {
+            await remove.mutateAsync(deleting._id);
+            toast.success("Vehicle deleted");
+          } catch (e) {
+            toast.error(errorMessage(e));
+          }
+          setDeleting(null);
+        }}
+      />
     </>
   );
 }

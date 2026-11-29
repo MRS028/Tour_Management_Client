@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Bot, Loader2, MessageCircle, RotateCcw, Send, Sparkles, X } from "lucide-react";
+import { Bot, Loader2, RotateCcw, Send, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { api, errorMessage } from "@/lib/api";
@@ -89,6 +89,11 @@ export function ChatWidget() {
     retry: false,
   });
   const [open, setOpen] = useState(false);
+  const [greet, setGreet] = useState(() => !localStorage.getItem("tourpro-assistant-greeted"));
+  const dismissGreet = () => {
+    setGreet(false);
+    localStorage.setItem("tourpro-assistant-greeted", "1");
+  };
   const [input, setInput] = useState("");
   const [turns, setTurns] = useState<ChatTurn[]>(() => {
     try {
@@ -249,14 +254,42 @@ export function ChatWidget() {
         </section>
       )}
 
-      <Button
-        size="icon"
-        aria-label={open ? "Close assistant" : "Open travel assistant"}
-        onClick={() => setOpen((o) => !o)}
-        className="size-14 rounded-full shadow-xl shadow-primary/30"
+      {/* one-time hello so first-time visitors notice the assistant */}
+      {!open && greet && (
+        <div className="assistant-hello relative max-w-60 rounded-2xl rounded-br-sm border bg-card px-4 py-3 text-sm shadow-xl">
+          <button type="button" aria-label="Dismiss" onClick={dismissGreet} className="absolute top-1.5 right-1.5 rounded p-0.5 text-muted-foreground hover:text-foreground">
+            <X className="size-3.5" />
+          </button>
+          <p className="pr-4 font-medium">Planning a trip?</p>
+          <p className="mt-0.5 text-muted-foreground">I can find tours, check seats and book for you.</p>
+        </div>
+      )}
+
+      <button
+        type="button"
+        aria-label={open ? "Close assistant" : "Ask TourPro AI, the travel assistant"}
+        aria-expanded={open}
+        onClick={() => {
+          setOpen((o) => !o);
+          dismissGreet();
+        }}
+        className={cn(
+          "group relative flex h-14 items-center gap-2.5 rounded-full bg-primary pr-5 pl-4 font-medium text-primary-foreground transition-transform hover:scale-[1.03] focus-visible:ring-4 focus-visible:ring-ring/40 focus-visible:outline-none active:scale-95",
+          open ? "w-14 justify-center px-0 pr-0 pl-0" : "assistant-glow",
+        )}
       >
-        {open ? <X className="size-6" /> : <MessageCircle className="size-6" />}
-      </Button>
+        {open ? (
+          <X className="size-6" />
+        ) : (
+          <>
+            <span className="relative">
+              <Sparkles className="size-5" />
+              <span className="absolute -top-1 -right-1 size-2.5 rounded-full bg-sun ring-2 ring-primary" aria-hidden />
+            </span>
+            <span className="hidden sm:inline">Ask TourPro AI</span>
+          </>
+        )}
+      </button>
     </div>
   );
 }

@@ -51,8 +51,8 @@ export const navGroups: NavGroup[] = [
   {
     label: "Operations",
     items: [
-      { title: "Transportation", url: `${DASHBOARD_BASE}/transportation`, icon: Bus, demo: true },
-      { title: "Hotels & Accommodation", url: `${DASHBOARD_BASE}/hotels`, icon: BedDouble, demo: true },
+      { title: "Transportation", url: `${DASHBOARD_BASE}/transportation`, icon: Bus },
+      { title: "Hotels & stays", url: `${DASHBOARD_BASE}/hotels`, icon: BedDouble },
       { title: "Payments", url: `${DASHBOARD_BASE}/payments`, icon: CreditCard },
       { title: "Reviews", url: `${DASHBOARD_BASE}/reviews`, icon: Star },
       { title: "Inbox", url: `${DASHBOARD_BASE}/inbox`, icon: Inbox },

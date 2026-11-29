@@ -75,6 +75,9 @@ export interface Tour {
   seatsLeft?: number | null;
   /** populated: users with the GUIDE role leading this tour */
   guides?: Pick<User, "_id" | "name" | "picture">[];
+  /** only on the single-tour endpoint: partner hotels and vehicle types */
+  stays?: { _id: string; name: string; stars: number; location: string; image?: string; amenities?: string[] }[];
+  transport?: string[];
   /** populated by the API */
   division: Pick<Division, "_id" | "name" | "slug" | "thumbnail">;
   tourType: Pick<TourType, "_id" | "name">;
@@ -195,4 +198,50 @@ export interface Inquiry {
 export interface GuideTour extends Pick<Tour, "_id" | "title" | "slug" | "thumbnail" | "images" | "location" | "startDate" | "endDate" | "maxGuest" | "departureLocation"> {
   travelers: number;
   roster: { bookingId: string; status: BookingStatus; guestCount: number; user: Pick<User, "_id" | "name" | "email" | "phone"> | null }[];
+}
+
+/* ----------------------------- operations ----------------------------- */
+export const VEHICLE_TYPES = ["AC coach", "Non-AC bus", "Microbus", "Jeep (chander gari)", "Launch cabin", "Speedboat", "Sedan"] as const;
+export type VehicleType = (typeof VEHICLE_TYPES)[number];
+export type VehicleStatus = "available" | "on_trip" | "maintenance";
+type TourRef = Pick<Tour, "_id" | "title" | "slug" | "startDate" | "endDate">;
+
+export interface Vehicle {
+  _id: string;
+  name: string;
+  type: VehicleType;
+  plate: string;
+  capacity: number;
+  driverName?: string;
+  driverPhone?: string;
+  base: string;
+  status: VehicleStatus;
+  nextServiceAt?: string;
+  notes?: string;
+  tours: TourRef[];
+}
+
+export interface Departure extends Pick<Tour, "_id" | "title" | "slug" | "startDate" | "endDate" | "departureLocation" | "maxGuest"> {
+  travelers: number;
+  seats: number;
+  covered: boolean;
+  vehicles: Pick<Vehicle, "_id" | "name" | "type" | "plate" | "capacity" | "status" | "driverName" | "driverPhone">[];
+}
+
+export type HotelStatus = "active" | "paused";
+export interface Hotel {
+  _id: string;
+  name: string;
+  division: Pick<Division, "_id" | "name">;
+  location: string;
+  stars: number;
+  ratePerNight: number;
+  roomsContracted: number;
+  contactName?: string;
+  contactPhone?: string;
+  amenities: string[];
+  image?: string;
+  status: HotelStatus;
+  contractEndsAt?: string;
+  tours: TourRef[];
 }
