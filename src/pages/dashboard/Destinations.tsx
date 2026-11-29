@@ -53,14 +53,14 @@ export default function Destinations() {
         <QueryError error={error} onRetry={() => refetch()} />
       ) : isLoading ? (
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-80 rounded-2xl" />)}
+          {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-80 rounded-xl" />)}
         </div>
       ) : items.length === 0 ? (
         <EmptyState title="No divisions found" action={<Button onClick={() => openForm()}><Plus /> Add division</Button>} />
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {items.map((d) => (
-            <Card key={d._id} className="group gap-0 overflow-hidden rounded-2xl py-0 shadow-none transition-all hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5">
+            <Card key={d._id} className="group gap-0 overflow-hidden rounded-xl py-0 shadow-none transition-all hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5">
               <div className="relative aspect-[16/10] overflow-hidden bg-muted">
                 <img src={d.thumbnail} alt={d.name} loading="lazy" className="size-full object-cover transition-transform duration-700 group-hover:scale-105" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />

@@ -1,5 +1,4 @@
 import { Link, useLocation } from "react-router";
-import { Sparkles } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -15,7 +14,6 @@ import {
   SidebarRail,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { Button } from "@/components/ui/button";
 import { BrandMark } from "./brand";
 import { NavUser } from "./nav-user";
 import { findNavItem, navGroups, DASHBOARD_BASE } from "@/config/navigation";
@@ -83,18 +81,6 @@ export function AppSidebar() {
       </SidebarContent>
 
       <SidebarFooter>
-        <div className="rounded-xl border bg-gradient-to-br from-primary/10 to-brand-accent/10 p-3 group-data-[collapsible=icon]:hidden">
-          <div className="flex items-center gap-2 text-sm font-medium">
-            <Sparkles className="size-4 text-primary" />
-            Upgrade to Pro
-          </div>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Unlock multi-branch agencies and advanced reports.
-          </p>
-          <Button size="sm" className="mt-3 w-full">
-            View plans
-          </Button>
-        </div>
         <NavUser />
       </SidebarFooter>
       <SidebarRail />

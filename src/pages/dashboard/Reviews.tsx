@@ -69,7 +69,7 @@ export default function Reviews() {
 
       <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
         <div className="space-y-6">
-          <Card className="rounded-2xl shadow-none">
+          <Card className="rounded-xl shadow-none">
             <CardHeader>
               <CardTitle>Overall rating</CardTitle>
             </CardHeader>
@@ -88,7 +88,7 @@ export default function Reviews() {
             </CardContent>
           </Card>
 
-          <Card className="rounded-2xl shadow-none">
+          <Card className="rounded-xl shadow-none">
             <CardContent className="space-y-3 text-sm">
               <div className="flex items-center justify-between">
                 <span className="text-muted-foreground">Awaiting a reply</span>
@@ -138,7 +138,7 @@ export default function Reviews() {
           ) : isLoading ? (
             <div className="space-y-4">
               {Array.from({ length: 3 }).map((_, i) => (
-                <Skeleton key={i} className="h-44 rounded-2xl" />
+                <Skeleton key={i} className="h-44 rounded-xl" />
               ))}
             </div>
           ) : items.length === 0 ? (
@@ -152,7 +152,7 @@ export default function Reviews() {
               {items.map((r) => {
                 const tour = typeof r.tour === "object" ? r.tour : null;
                 return (
-                  <Card key={r._id} className="gap-0 rounded-2xl p-5 shadow-none">
+                  <Card key={r._id} className="gap-0 rounded-xl p-5 shadow-none">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                       <div className="flex items-center gap-3">
                         <Avatar className="size-10">

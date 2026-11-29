@@ -22,7 +22,7 @@ const invoices = [
 export function BillingSettings() {
   return (
     <div className="space-y-6">
-      <Card className="rounded-2xl shadow-none">
+      <Card className="rounded-xl shadow-none">
         <CardHeader>
           <div className="flex flex-wrap items-center gap-2">
             <CardTitle>Business plan</CardTitle>
@@ -67,7 +67,7 @@ export function BillingSettings() {
         </div>
       </Card>
 
-      <Card className="gap-4 rounded-2xl shadow-none">
+      <Card className="gap-4 rounded-xl shadow-none">
         <CardHeader>
           <CardTitle>Invoices</CardTitle>
         </CardHeader>

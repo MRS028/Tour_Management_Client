@@ -36,7 +36,7 @@ export function CompanySettings() {
   });
 
   return (
-    <Card className="rounded-2xl shadow-none">
+    <Card className="rounded-xl shadow-none">
       <CardHeader>
         <CardTitle>Company</CardTitle>
         <CardDescription>Details used on invoices, vouchers and emails.</CardDescription>

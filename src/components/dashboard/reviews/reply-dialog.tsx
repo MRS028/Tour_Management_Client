@@ -31,7 +31,7 @@ export function ReplyDialog({ review, onOpenChange, onSubmit }: ReplyDialogProps
 
   return (
     <Dialog open={!!review} onOpenChange={onOpenChange}>
-      <DialogContent className="rounded-2xl sm:max-w-lg">
+      <DialogContent className="rounded-xl sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Reply to {review?.user?.name ?? "traveler"}</DialogTitle>
           <DialogDescription className="line-clamp-2">

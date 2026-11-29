@@ -163,7 +163,7 @@ export default function Transportation() {
         </TabsContent>
 
         <TabsContent value="transfers">
-          <Card className="rounded-2xl shadow-none">
+          <Card className="rounded-xl shadow-none">
             <CardHeader>
               <CardTitle>Transfer schedule</CardTitle>
               <CardDescription>{formatDate(MOCK_TODAY)} · {transfersToday.length} transfers</CardDescription>

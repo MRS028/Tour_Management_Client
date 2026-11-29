@@ -80,7 +80,7 @@ export function RefundSection({ booking }: { booking: Booking }) {
       </Button>
 
       <Dialog open={open} onOpenChange={(o) => !refund.isPending && setOpen(o)}>
-        <DialogContent className="rounded-2xl sm:max-w-md">
+        <DialogContent className="rounded-xl sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Refund this booking?</DialogTitle>
             <DialogDescription>

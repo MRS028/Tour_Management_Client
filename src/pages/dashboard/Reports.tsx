@@ -107,7 +107,7 @@ export default function Reports() {
             <div className="xl:col-span-2">
               <RevenueChart />
             </div>
-            <Card className="rounded-2xl shadow-none">
+            <Card className="rounded-xl shadow-none">
               <CardHeader>
                 <CardTitle>Revenue by category</CardTitle>
                 <CardDescription>Current period</CardDescription>
@@ -128,7 +128,7 @@ export default function Reports() {
             </Card>
           </div>
 
-          <Card className="gap-4 rounded-2xl shadow-none">
+          <Card className="gap-4 rounded-xl shadow-none">
             <CardHeader>
               <CardTitle>Top performing tours</CardTitle>
               <CardDescription>By booked revenue this season</CardDescription>
@@ -175,7 +175,7 @@ export default function Reports() {
         </TabsContent>
 
         <TabsContent value="bookings">
-          <Card className="rounded-2xl shadow-none">
+          <Card className="rounded-xl shadow-none">
             <CardHeader>
               <CardTitle>Bookings vs cancellations</CardTitle>
               <CardDescription>Monthly totals this year</CardDescription>
@@ -198,7 +198,7 @@ export default function Reports() {
 
         <TabsContent value="marketing">
           <div className="grid gap-4 xl:grid-cols-2">
-            <Card className="rounded-2xl shadow-none">
+            <Card className="rounded-xl shadow-none">
               <CardHeader>
                 <CardTitle>Conversion rate</CardTitle>
                 <CardDescription>Visitors who completed a booking</CardDescription>
@@ -216,7 +216,7 @@ export default function Reports() {
               </CardContent>
             </Card>
 
-            <Card className="rounded-2xl shadow-none">
+            <Card className="rounded-xl shadow-none">
               <CardHeader>
                 <CardTitle>Traffic sources</CardTitle>
                 <CardDescription>Visitors and conversion by channel</CardDescription>

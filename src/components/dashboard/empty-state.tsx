@@ -18,8 +18,8 @@ export function EmptyState({
   className,
 }: EmptyStateProps) {
   return (
-    <div className={cn("flex flex-col items-center justify-center rounded-2xl border border-dashed bg-card px-6 py-16 text-center", className)}>
-      <span className="flex size-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
+    <div className={cn("flex flex-col items-center justify-center rounded-xl border border-dashed bg-card px-6 py-16 text-center", className)}>
+      <span className="flex size-12 items-center justify-center rounded-xl bg-muted text-muted-foreground">
         <Icon className="size-5" />
       </span>
       <p className="mt-4 font-medium">{title}</p>

@@ -109,14 +109,14 @@ export default function Inbox() {
         <QueryError error={error} onRetry={() => refetch()} />
       ) : isLoading ? (
         <div className="grid gap-4 lg:grid-cols-[360px_1fr]">
-          <Skeleton className="h-96 rounded-2xl" />
-          <Skeleton className="h-96 rounded-2xl" />
+          <Skeleton className="h-96 rounded-xl" />
+          <Skeleton className="h-96 rounded-xl" />
         </div>
       ) : items.length === 0 ? (
         <EmptyState icon={InboxIcon} title="No messages" description={search ? "Nothing matches your search." : "Messages sent from the Contact page show up here."} />
       ) : (
         <div className="grid gap-4 lg:grid-cols-[360px_1fr]">
-          <Card className="gap-0 overflow-hidden rounded-2xl p-0 shadow-none">
+          <Card className="gap-0 overflow-hidden rounded-xl p-0 shadow-none">
             <ul className="max-h-[70vh] divide-y overflow-y-auto">
               {items.map((inq) => (
                 <li key={inq._id}>
@@ -144,7 +144,7 @@ export default function Inbox() {
           </Card>
 
           {selected ? (
-            <Card className="gap-0 rounded-2xl p-5 shadow-none">
+            <Card className="gap-0 rounded-xl p-5 shadow-none">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0">
                   <h2 className="text-lg font-semibold">{selected.topic}</h2>
@@ -207,7 +207,7 @@ export default function Inbox() {
               </div>
             </Card>
           ) : (
-            <Card className="hidden items-center justify-center rounded-2xl p-10 text-center text-sm text-muted-foreground shadow-none lg:flex">
+            <Card className="hidden items-center justify-center rounded-xl p-10 text-center text-sm text-muted-foreground shadow-none lg:flex">
               <MailOpen className="mb-2 size-8 opacity-40" />
               Select a message to read and reply.
             </Card>

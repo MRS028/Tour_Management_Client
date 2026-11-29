@@ -36,7 +36,7 @@ export function NotificationSettings() {
   );
 
   return (
-    <Card className="rounded-2xl shadow-none">
+    <Card className="rounded-xl shadow-none">
       <CardHeader>
         <CardTitle>Notifications</CardTitle>
         <CardDescription>Choose what you hear about. Changes save automatically.</CardDescription>

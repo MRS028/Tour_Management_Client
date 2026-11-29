@@ -54,7 +54,7 @@ export function TourTypesPanel() {
       {isError ? (
         <QueryError error={error} onRetry={() => refetch()} />
       ) : (
-        <Card className="overflow-hidden rounded-2xl py-0 shadow-none">
+        <Card className="overflow-hidden rounded-xl py-0 shadow-none">
           <Table>
             <TableHeader>
               <TableRow className="bg-muted/40 hover:bg-muted/40">
@@ -94,7 +94,7 @@ export function TourTypesPanel() {
       )}
 
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
-        <DialogContent className="rounded-2xl sm:max-w-sm">
+        <DialogContent className="rounded-xl sm:max-w-sm">
           <DialogHeader>
             <DialogTitle>{editing === "new" ? "Add tour type" : "Rename tour type"}</DialogTitle>
             <DialogDescription>e.g. Beach & Island, Hill Tracks, Cultural & Heritage</DialogDescription>

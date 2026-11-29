@@ -39,7 +39,7 @@ export function AssignGuidesDialog({ tour, onOpenChange }: { tour: Tour | null; 
 
   return (
     <Dialog open={!!tour} onOpenChange={onOpenChange}>
-      <DialogContent className="rounded-2xl sm:max-w-md">
+      <DialogContent className="rounded-xl sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Assign guides</DialogTitle>
           <DialogDescription>{tour?.title}</DialogDescription>

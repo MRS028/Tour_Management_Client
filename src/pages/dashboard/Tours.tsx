@@ -127,7 +127,7 @@ export default function Tours() {
           ) : !tours.isLoading && tours.data?.meta.total === 0 ? (
             <EmptyState title="No tours found" description="Try another filter, or add your first tour." action={<Button onClick={() => openForm()}><Plus /> Add tour</Button>} />
           ) : (
-            <Card className={`overflow-hidden rounded-2xl py-0 shadow-none ${tours.isFetching && !tours.isLoading ? "opacity-70" : ""}`}>
+            <Card className={`overflow-hidden rounded-xl py-0 shadow-none ${tours.isFetching && !tours.isLoading ? "opacity-70" : ""}`}>
               <Table>
                 <TableHeader>
                   <TableRow className="bg-muted/40 hover:bg-muted/40">

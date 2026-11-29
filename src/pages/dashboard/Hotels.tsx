@@ -33,7 +33,7 @@ const AMENITY: Record<Hotel["amenities"][number], { icon: LucideIcon; label: str
 function HotelCard({ hotel: h, onToggle }: { hotel: Hotel; onToggle: () => void }) {
   const occupancy = Math.round((h.roomsBooked / h.roomsTotal) * 100);
   return (
-    <Card className="group gap-0 overflow-hidden rounded-2xl py-0 shadow-none transition-all hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5">
+    <Card className="group gap-0 overflow-hidden rounded-xl py-0 shadow-none transition-all hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5">
       <div className="relative aspect-[16/10] overflow-hidden bg-muted">
         <img src={h.image} alt={h.name} loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-105" />
         <div className="absolute inset-x-0 top-0 flex items-start justify-between p-3">

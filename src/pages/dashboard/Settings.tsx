@@ -30,7 +30,7 @@ function AppearanceSettings() {
     { value: "system", label: "System", preview: "bg-gradient-to-r from-slate-50 from-50% to-slate-900 to-50%" },
   ];
   return (
-    <Card className="rounded-2xl shadow-none">
+    <Card className="rounded-xl shadow-none">
       <CardHeader>
         <CardTitle>Appearance</CardTitle>
         <CardDescription>Pick how TourPro looks on this device.</CardDescription>

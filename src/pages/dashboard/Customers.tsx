@@ -89,7 +89,7 @@ export default function Customers() {
       ) : !users.isLoading && users.data?.meta.total === 0 ? (
         <EmptyState title="No users found" description="Try a different search or filter." />
       ) : (
-        <Card className={`overflow-hidden rounded-2xl py-0 shadow-none ${users.isFetching && !users.isLoading ? "opacity-70" : ""}`}>
+        <Card className={`overflow-hidden rounded-xl py-0 shadow-none ${users.isFetching && !users.isLoading ? "opacity-70" : ""}`}>
           <Table>
             <TableHeader>
               <TableRow className="bg-muted/40 hover:bg-muted/40">

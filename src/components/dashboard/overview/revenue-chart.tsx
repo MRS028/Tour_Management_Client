@@ -23,7 +23,7 @@ export function RevenueChart() {
   const growth = ((total - lastTotal) / lastTotal) * 100;
 
   return (
-    <Card className="rounded-2xl shadow-none">
+    <Card className="rounded-xl shadow-none">
       <CardHeader>
         <CardTitle>Revenue Overview</CardTitle>
         <CardDescription>
