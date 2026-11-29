@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react"
+import { useQueryClient } from "@tanstack/react-query"
 import { AuthContext, type AuthState, type AuthUser, type RegisterInput } from "@/context/auth.context"
 import { api } from "@/lib/api"
 
@@ -36,13 +37,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { emailSent: res.data.emailSent }
   }, [])
 
+  const queryClient = useQueryClient()
   const logout = useCallback(async () => {
     try {
       await api("/auth/logout", { method: "POST" })
     } finally {
       setUser(null)
+      // nothing of this account may be left for the next person on this device
+      queryClient.clear()
+      for (const key of Object.keys(sessionStorage)) if (key.startsWith("tourpro-assistant") || key === "tourpro-promo") sessionStorage.removeItem(key)
     }
-  }, [])
+  }, [queryClient])
 
   const value = useMemo<AuthState>(
     () => ({ user, loading, login, register, logout, refreshUser }),

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ActionCard, type AssistantAction } from "./action-card";
 import { Textarea } from "@/components/ui/textarea";
 import { api, errorMessage } from "@/lib/api";
+import { useAuth } from "@/hooks/useAuth";
 import { formatBDT, formatShortDate } from "@/lib/format";
 import { tourImage } from "@/lib/tour";
 import { cn } from "@/lib/utils";
@@ -26,7 +27,17 @@ interface ChatTurn {
   error?: boolean;
 }
 
-const STORAGE_KEY = "tourpro-assistant";
+/** sessionStorage prefix; the full key adds the account id (or "guest"). Cleared on sign-out. */
+export const STORAGE_KEY = "tourpro-assistant";
+
+function loadHistory(owner: string): ChatTurn[] {
+  try {
+    sessionStorage.removeItem(STORAGE_KEY); // old shared key from before histories were per account
+    return JSON.parse(sessionStorage.getItem(`${STORAGE_KEY}:${owner}`) ?? "[]") as ChatTurn[];
+  } catch {
+    return [];
+  }
+}
 const SUGGESTIONS = ["Beach tours under ৳15,000", "সিলেটে কী কী ট্যুর আছে?", "Book Sajek for 2 people", "Show my bookings"];
 
 /* ---------- tiny, safe markdown: **bold**, [link](/path), bullet lists. No raw HTML. ---------- */
@@ -97,20 +108,21 @@ export function ChatWidget() {
     localStorage.setItem("tourpro-assistant-greeted", "1");
   };
   const [input, setInput] = useState("");
-  const [turns, setTurns] = useState<ChatTurn[]>(() => {
-    try {
-      return JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? "[]") as ChatTurn[];
-    } catch {
-      return [];
-    }
-  });
+  // each account (or guest) has its own history in this browser tab; switching account switches history
+  const { user } = useAuth();
+  const owner = user?._id ?? "guest";
+  const [chat, setChat] = useState(() => ({ owner, turns: loadHistory(owner) }));
+  if (chat.owner !== owner) setChat({ owner, turns: loadHistory(owner) });
+  const turns = chat.owner === owner ? chat.turns : [];
+  const setTurns = (update: ChatTurn[] | ((t: ChatTurn[]) => ChatTurn[])) =>
+    setChat((c) => ({ owner: c.owner, turns: typeof update === "function" ? update(c.turns) : update }));
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(turns.slice(-30)));
+    sessionStorage.setItem(`${STORAGE_KEY}:${chat.owner}`, JSON.stringify(chat.turns.slice(-30)));
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
-  }, [turns]);
+  }, [chat]);
   useEffect(() => {
     if (open) inputRef.current?.focus();
   }, [open]);
