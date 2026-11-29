@@ -53,7 +53,7 @@ export const navGroups: NavGroup[] = [
       { title: "Transportation", url: `${DASHBOARD_BASE}/transportation`, icon: Bus, demo: true },
       { title: "Hotels & Accommodation", url: `${DASHBOARD_BASE}/hotels`, icon: BedDouble, demo: true },
       { title: "Payments", url: `${DASHBOARD_BASE}/payments`, icon: CreditCard },
-      { title: "Reviews", url: `${DASHBOARD_BASE}/reviews`, icon: Star, demo: true },
+      { title: "Reviews", url: `${DASHBOARD_BASE}/reviews`, icon: Star },
     ],
   },
   {

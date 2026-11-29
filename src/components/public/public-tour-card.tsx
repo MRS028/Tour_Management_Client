@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { CalendarDays, Clock, MapPin, Users } from "lucide-react";
+import { CalendarDays, Clock, MapPin, Star, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Tour } from "@/types/api";
@@ -26,11 +26,21 @@ export function PublicTourCard({ tour }: { tour: Tour }) {
         )}
       </div>
       <div className="flex flex-1 flex-col p-5">
-        {tour.location && (
-          <div className="flex items-center gap-1 text-xs text-muted-foreground">
-            <MapPin className="size-3.5" /> {tour.location}
-          </div>
-        )}
+        <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+          {tour.location ? (
+            <span className="flex min-w-0 items-center gap-1">
+              <MapPin className="size-3.5 shrink-0" /> <span className="truncate">{tour.location}</span>
+            </span>
+          ) : (
+            <span />
+          )}
+          {!!tour.ratingCount && (
+            <span className="flex shrink-0 items-center gap-1 font-medium text-foreground">
+              <Star className="size-3.5 fill-warning text-warning" /> {tour.ratingAvg?.toFixed(1)}
+              <span className="font-normal text-muted-foreground">({tour.ratingCount})</span>
+            </span>
+          )}
+        </div>
         <h3 className="mt-1.5 text-lg leading-snug font-semibold transition-colors group-hover:text-primary">{tour.title}</h3>
         {tour.description && <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{tour.description}</p>}
         <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">

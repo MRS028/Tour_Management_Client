@@ -9,6 +9,8 @@ import { PublicTourCard } from "@/components/public/public-tour-card";
 import { BookingPanel } from "@/components/public/booking-panel";
 import { QueryError } from "@/components/public/query-state";
 import { EmptyState } from "@/components/dashboard/empty-state";
+import { Rating } from "@/components/dashboard/rating";
+import { TourReviews } from "@/components/reviews/tour-reviews";
 import { useTour, useTours } from "@/api/tours";
 import { tourDays, tourImage } from "@/lib/tour";
 
@@ -90,11 +92,21 @@ export default function TourDetail() {
               )}
             </div>
             <h1 className="mt-3 text-3xl font-semibold tracking-tight text-balance md:text-4xl">{tour.title}</h1>
-            {tour.location && (
-              <p className="mt-3 flex items-center gap-1 text-sm text-muted-foreground">
-                <MapPin className="size-4" /> {tour.location}
-              </p>
-            )}
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+              {!!tour.ratingCount && (
+                <a href="#reviews" className="flex items-center gap-1.5 hover:text-foreground">
+                  <Rating value={tour.ratingAvg ?? 0} />
+                  <span>
+                    ({tour.ratingCount} review{tour.ratingCount > 1 && "s"})
+                  </span>
+                </a>
+              )}
+              {tour.location && (
+                <span className="flex items-center gap-1">
+                  <MapPin className="size-4" /> {tour.location}
+                </span>
+              )}
+            </div>
 
             <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
               {facts.map((f) => (
@@ -184,6 +196,8 @@ export default function TourDetail() {
                 </div>
               </TabsContent>
             </Tabs>
+
+            <TourReviews tourId={tour._id} tourTitle={tour.title} />
           </div>
 
           <aside>

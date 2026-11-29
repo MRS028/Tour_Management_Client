@@ -68,6 +68,11 @@ export interface Tour {
   tourPlan?: string[];
   maxGuest?: number;
   minAge?: number;
+  ratingAvg?: number;
+  ratingCount?: number;
+  /** only on the single-tour endpoint */
+  seatsBooked?: number;
+  seatsLeft?: number | null;
   /** populated by the API */
   division: Pick<Division, "_id" | "name" | "slug" | "thumbnail">;
   tourType: Pick<TourType, "_id" | "name">;
@@ -134,4 +139,33 @@ export interface AppNotification {
   link?: string;
   read: boolean;
   createdAt: string;
+}
+
+export type ReviewStatus = "published" | "hidden";
+
+export interface Review {
+  _id: string;
+  user: Pick<User, "_id" | "name" | "picture"> & { email?: string };
+  /** id on public/my lists, populated on the admin list and "me" */
+  tour: string | Pick<Tour, "_id" | "title" | "slug" | "thumbnail">;
+  booking?: string;
+  rating: number;
+  comment: string;
+  status: ReviewStatus;
+  reply?: { message: string; repliedAt: string };
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface ReviewSummary {
+  average: number;
+  count: number;
+  stars: Record<"1" | "2" | "3" | "4" | "5", number>;
+}
+
+export interface ReviewAdminStats {
+  average: number;
+  total: number;
+  hidden: number;
+  unreplied: number;
 }
