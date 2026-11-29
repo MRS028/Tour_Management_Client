@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router";
-import { CalendarDays, CreditCard, Loader2, Lock, Minus, Plus, ShieldCheck } from "lucide-react";
+import { CalendarDays, CreditCard, Loader2, Lock, Minus, Plus, ShieldCheck, Users } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -11,6 +11,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { ApiError, errorMessage } from "@/lib/api";
 import { formatBDT, formatDate } from "@/lib/format";
 import { isUpcoming } from "@/lib/tour";
+import { cn } from "@/lib/utils";
 import type { Tour } from "@/types/api";
 
 const MAX_PER_BOOKING = 10;
@@ -26,10 +27,13 @@ export function BookingPanel({ tour }: { tour: Tour }) {
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   const price = tour.costFrom ?? 0;
-  const maxTravelers = Math.min(tour.maxGuest ?? MAX_PER_BOOKING, MAX_PER_BOOKING);
+  // seatsLeft comes from the single-tour endpoint (null = no group-size limit)
+  const seatsLeft = typeof tour.seatsLeft === "number" ? tour.seatsLeft : null;
+  const soldOut = seatsLeft === 0;
+  const maxTravelers = Math.max(1, Math.min(tour.maxGuest ?? MAX_PER_BOOKING, MAX_PER_BOOKING, seatsLeft ?? MAX_PER_BOOKING));
   const total = price * travelers; // the backend charges exactly costFrom × guestCount
   const departed = !isUpcoming(tour);
-  const bookable = price > 0 && !departed;
+  const bookable = price > 0 && !departed && !soldOut;
 
   const start = () => {
     if (!user) {
@@ -94,13 +98,25 @@ export function BookingPanel({ tour }: { tour: Tour }) {
                   variant="outline"
                   aria-label="More travelers"
                   onClick={() =>
-                    travelers >= maxTravelers ? toast.info(`Up to ${maxTravelers} travelers per booking. Contact us for larger groups.`) : setTravelers((n) => n + 1)
+                    travelers >= maxTravelers
+                      ? toast.info(
+                          seatsLeft !== null && seatsLeft <= MAX_PER_BOOKING
+                            ? `Only ${seatsLeft} seat${seatsLeft === 1 ? "" : "s"} left on this tour.`
+                            : `Up to ${maxTravelers} travelers per booking. Contact us for larger groups.`,
+                        )
+                      : setTravelers((n) => n + 1)
                   }
                 >
                   <Plus />
                 </Button>
               </div>
             </div>
+            {seatsLeft !== null && !departed && (
+              <p className={cn("flex items-center gap-1.5 text-xs", seatsLeft <= 5 ? "font-medium text-warning" : "text-muted-foreground")}>
+                <Users className="size-3.5" />
+                {soldOut ? "Fully booked" : seatsLeft <= 5 ? `Only ${seatsLeft} seat${seatsLeft === 1 ? "" : "s"} left — book soon` : `${seatsLeft} of ${tour.maxGuest} seats available`}
+              </p>
+            )}
           </div>
         </div>
 
@@ -117,7 +133,7 @@ export function BookingPanel({ tour }: { tour: Tour }) {
         </div>
 
         <Button size="lg" className="mt-5 w-full" disabled={!bookable} onClick={start}>
-          {departed ? "This tour has departed" : price ? "Book now" : "Not bookable yet"}
+          {departed ? "This tour has departed" : soldOut ? "Fully booked" : price ? "Book now" : "Not bookable yet"}
         </Button>
         <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
           <ShieldCheck className="size-3.5 text-success" /> Secure payment with bKash, Nagad or card
