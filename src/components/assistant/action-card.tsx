@@ -91,6 +91,7 @@ export function ActionCard({ action, onDone }: { action: AssistantAction; onDone
           onClick={() =>
             run(async () => {
               const { paymentUrl } = await createBooking.mutateAsync({ tour: action.tourId, guestCount: action.travelers, couponCode: action.couponCode });
+              if (!paymentUrl) return "Booked — the payment gateway is down, so I'll pay from My bookings when it's back.";
               window.location.href = paymentUrl; // SSLCommerz brings them back to /payment/success|fail|cancel
             })
           }

@@ -52,7 +52,7 @@ export function useCreateBooking() {
   const invalidate = useInvalidateBookings();
   return useMutation({
     mutationFn: async (input: { tour: string; guestCount: number; couponCode?: string }) =>
-      (await api<{ booking: Booking; paymentUrl: string }>("/booking", { method: "POST", body: input })).data,
+      (await api<{ booking: Booking; paymentUrl: string | null; paymentError?: string }>("/booking", { method: "POST", body: input })).data,
     onSuccess: invalidate,
   });
 }

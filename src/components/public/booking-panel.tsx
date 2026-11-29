@@ -96,8 +96,18 @@ export function BookingPanel({ tour }: { tour: Tour }) {
 
   const confirm = async () => {
     try {
-      const { paymentUrl } = await createBooking.mutateAsync({ tour: tour._id, guestCount: travelers, couponCode: applied?.coupon?.code });
+      const { paymentUrl, paymentError } = await createBooking.mutateAsync({ tour: tour._id, guestCount: travelers, couponCode: applied?.coupon?.code });
       sessionStorage.removeItem(PROMO_KEY);
+      if (!paymentUrl) {
+        // booking is saved and the seats are held; only the payment page couldn't open
+        setConfirmOpen(false);
+        toast.warning("Booking saved — payment not started yet", {
+          description: `${paymentError ?? "The payment gateway is unavailable."} Pay from My bookings when it's back; your seats are held.`,
+          duration: 10000,
+        });
+        navigate("/account/bookings");
+        return;
+      }
       toast.success("Booking created", { description: "Redirecting you to SSLCommerz to pay securely…" });
       window.location.href = paymentUrl; // SSLCommerz redirects back to /payment/success|fail|cancel
     } catch (e) {
