@@ -38,3 +38,9 @@ yarn.lock
 *.njsproj
 *.sln
 *.sw?
+
+.vercel
+
+# local environment (VITE_API_URL etc.); .env.example stays tracked
+.env
+.env.*.local
