@@ -10,6 +10,7 @@ import type { BookingStatus, User } from "@/types/api";
 import { formatBDT, formatDate, initials } from "@/lib/format";
 import { tourImage } from "@/lib/tour";
 import { InvoiceButton } from "@/components/invoice-button";
+import { RefundSection } from "./refund-section";
 
 interface Props {
   row: BookingRow | null;
@@ -105,6 +106,7 @@ export function BookingDetailsSheet({ row, onOpenChange, onSetStatus }: Props) {
                   <span className="tabular">{formatBDT(row.amount)}</span>
                 </div>
                 {b.payment?.status === "paid" && <InvoiceButton bookingId={b._id} label="Download invoice" />}
+                <RefundSection booking={b} />
               </section>
             </div>
 

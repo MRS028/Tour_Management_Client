@@ -124,6 +124,12 @@ export default function MyBookings() {
                       <Link to={b.tour ? `/tours/${b.tour.slug}` : "#"} className="font-semibold hover:text-primary">
                         {b.tour?.title ?? "Tour no longer available"}
                       </Link>
+                      {b.payment?.refund && (
+                        <p className="mt-1 text-xs font-medium text-info">
+                          {b.payment.refund.status === "refunded" ? "Refunded" : "Refund in progress"}: {formatBDT(b.payment.refund.amount)}
+                          {b.payment.refund.status === "processing" && " · usually 7–10 working days"}
+                        </p>
+                      )}
                       <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
                         {b.tour?.location && (
                           <span className="flex items-center gap-1">

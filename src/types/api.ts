@@ -94,6 +94,7 @@ export interface Payment {
   status: PaymentStatus;
   amount: number;
   invoiceUrl?: string;
+  refund?: { amount: number; status: "processing" | "refunded" | "cancelled"; requestedAt: string; refundedOn?: string; remarks?: string };
   createdAt?: string;
   updatedAt?: string;
 }
@@ -132,7 +133,8 @@ export type NotificationType =
   | "user_registered"
   | "review_created"
   | "inquiry_created"
-  | "guide_assigned";
+  | "guide_assigned"
+  | "booking_refunded";
 
 export interface AppNotification {
   _id: string;

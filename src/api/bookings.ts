@@ -67,6 +67,25 @@ export function useUpdateBookingStatus() {
   });
 }
 
+/** POST /payment/refund/:bookingId (admin) — refunds through SSLCommerz and cancels the booking */
+export function useRefundBooking() {
+  const invalidate = useInvalidateBookings();
+  return useMutation({
+    mutationFn: async ({ id, amount, remarks }: { id: string; amount?: number; remarks: string }) =>
+      (await api(`/payment/refund/${id}`, { method: "POST", body: { amount, remarks } })).data,
+    onSuccess: invalidate,
+  });
+}
+
+/** GET /payment/refund/:bookingId/status (admin) — asks SSLCommerz for the latest status */
+export function useRefreshRefund() {
+  const invalidate = useInvalidateBookings();
+  return useMutation({
+    mutationFn: async (id: string) => api<{ refund?: { status: string } }>(`/payment/refund/${id}/status`),
+    onSuccess: invalidate,
+  });
+}
+
 /** POST /payment/init-payment/:bookingId → { paymentUrl } (pay or retry) */
 export function useInitPayment() {
   return useMutation({
