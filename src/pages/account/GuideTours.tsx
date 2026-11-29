@@ -9,6 +9,7 @@ import { RequireAuth } from "@/components/auth/require-auth";
 import { useMyGuideTours } from "@/api/tours";
 import { formatDate } from "@/lib/format";
 import { tourImage } from "@/lib/tour";
+import { CoTravelerList } from "@/components/co-traveler-list";
 
 /** Guide view: the tours I lead and who's coming (confirmed + completed bookings). */
 export default function GuideTours() {
@@ -84,8 +85,11 @@ function GuideToursList() {
                       <tbody className="divide-y">
                         {t.roster.map((r) => (
                           <tr key={r.bookingId}>
-                            <td className="px-4 py-2.5 font-medium">{r.user?.name ?? "Deleted user"}</td>
-                            <td className="px-4 py-2.5 text-muted-foreground">
+                            <td className="px-4 py-2.5 align-top">
+                              <div className="font-medium">{r.user?.name ?? "Deleted user"}</div>
+                              <CoTravelerList travelers={r.coTravelers} showContact className="mt-1 border-l-2 pl-2 text-xs" />
+                            </td>
+                            <td className="px-4 py-2.5 align-top text-muted-foreground">
                               <div className="flex flex-col gap-0.5">
                                 {r.user?.phone && (
                                   <a href={`tel:${r.user.phone}`} className="flex items-center gap-1 hover:text-primary"><Phone className="size-3" /> {r.user.phone}</a>

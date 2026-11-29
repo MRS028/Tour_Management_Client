@@ -105,12 +105,21 @@ export interface Payment {
   updatedAt?: string;
 }
 
+export interface CoTraveler {
+  name: string;
+  age: number;
+  gender: "male" | "female" | "other";
+  phone?: string;
+  idNumber?: string;
+}
+
 export interface Booking {
   _id: string;
   user: Pick<User, "_id" | "name" | "email" | "phone" | "address" | "picture"> | string;
   tour: Pick<Tour, "_id" | "title" | "slug" | "costFrom" | "thumbnail" | "startDate" | "endDate" | "location">;
   payment?: Payment;
   guestCount: number;
+  coTravelers?: CoTraveler[];
   status: BookingStatus;
   createdAt: string;
   updatedAt: string;
@@ -200,7 +209,7 @@ export interface Inquiry {
 /** GET /tour/guide/my-tours */
 export interface GuideTour extends Pick<Tour, "_id" | "title" | "slug" | "thumbnail" | "images" | "location" | "startDate" | "endDate" | "maxGuest" | "departureLocation"> {
   travelers: number;
-  roster: { bookingId: string; status: BookingStatus; guestCount: number; user: Pick<User, "_id" | "name" | "email" | "phone"> | null }[];
+  roster: { bookingId: string; status: BookingStatus; guestCount: number; user: Pick<User, "_id" | "name" | "email" | "phone"> | null; coTravelers: CoTraveler[] }[];
 }
 
 /* ----------------------------- operations ----------------------------- */
