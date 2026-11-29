@@ -6,7 +6,7 @@
   "rewrites": [
     {
       "source": "/sitemap.xml",
-      "destination": "https://tourpro-api.onrender.com/sitemap.xml"
+      "destination": "https://ph-tour-management-system-backend-woiu.onrender.com/sitemap.xml"
     },
     {
       "source": "/((?!assets/|favicon.svg|robots.txt).*)",

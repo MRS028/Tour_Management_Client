@@ -71,7 +71,7 @@ seed prints a couple of their `@demo.tourpro.app` emails — with the password `
 
 | Variable | Example | Purpose |
 |---|---|---|
-| `VITE_API_URL` | `https://tourpro-api.onrender.com/api/v1` | API base URL. Live updates connect to the same host. |
+| `VITE_API_URL` | `https://ph-tour-management-system-backend-woiu.onrender.com/api/v1` | API base URL. Live updates connect to the same host. |
 
 ---
 
