@@ -18,6 +18,7 @@ const Hotels = page(() => import("@/pages/dashboard/Hotels"));
 const Payments = page(() => import("@/pages/dashboard/Payments"));
 const Reviews = page(() => import("@/pages/dashboard/Reviews"));
 const Inbox = page(() => import("@/pages/dashboard/Inbox"));
+const OffersAdmin = page(() => import("@/pages/dashboard/Offers"));
 const Reports = page(() => import("@/pages/dashboard/Reports"));
 const Settings = page(() => import("@/pages/dashboard/Settings"));
 
@@ -32,6 +33,7 @@ export const router = createBrowserRouter([
       { path: "destinations", lazy: () => import("@/pages/public/PublicDestinations").then((m) => ({ Component: m.default })) },
       { path: "contact", lazy: () => import("@/pages/public/Contact").then((m) => ({ Component: m.default })) },
       { path: "about", lazy: () => import("@/pages/About").then((m) => ({ Component: m.default })) },
+      { path: "offers", lazy: () => import("@/pages/public/Offers").then((m) => ({ Component: m.default })) },
       // SSLCommerz redirects here after payment (see SSL_COMMERZ_*_FRONTEND_URL in Backend/.env)
       { path: "payment/success", lazy: () => import("@/pages/public/PaymentResult").then((m) => ({ Component: m.PaymentSuccess })) },
       { path: "payment/fail", lazy: () => import("@/pages/public/PaymentResult").then((m) => ({ Component: m.PaymentFail })) },
@@ -67,6 +69,7 @@ export const router = createBrowserRouter([
       { path: "payments", Component: Payments },
       { path: "reviews", Component: Reviews },
       { path: "inbox", Component: Inbox },
+      { path: "offers", Component: OffersAdmin },
       { path: "reports", Component: Reports },
       { path: "settings", Component: Settings },
       // old link kept working

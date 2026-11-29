@@ -6,6 +6,7 @@ import {
   Compass,
   CreditCard,
   Inbox,
+  TicketPercent,
   LayoutDashboard,
   MapPinned,
   Settings,
@@ -56,6 +57,7 @@ export const navGroups: NavGroup[] = [
       { title: "Payments", url: `${DASHBOARD_BASE}/payments`, icon: CreditCard },
       { title: "Reviews", url: `${DASHBOARD_BASE}/reviews`, icon: Star },
       { title: "Inbox", url: `${DASHBOARD_BASE}/inbox`, icon: Inbox },
+      { title: "Offers", url: `${DASHBOARD_BASE}/offers`, icon: TicketPercent },
     ],
   },
   {

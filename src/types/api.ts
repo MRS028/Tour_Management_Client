@@ -97,6 +97,9 @@ export interface Payment {
   status: PaymentStatus;
   amount: number;
   invoiceUrl?: string;
+  originalAmount?: number;
+  discount?: number;
+  couponCode?: string;
   refund?: { amount: number; status: "processing" | "refunded" | "cancelled"; requestedAt: string; refundedOn?: string; remarks?: string };
   createdAt?: string;
   updatedAt?: string;
@@ -244,4 +247,42 @@ export interface Hotel {
   status: HotelStatus;
   contractEndsAt?: string;
   tours: TourRef[];
+}
+
+/* ------------------------------- coupons ------------------------------- */
+export type CouponType = "percent" | "fixed";
+
+export interface Coupon {
+  _id: string;
+  code: string;
+  title: string;
+  description?: string;
+  type: CouponType;
+  value: number;
+  maxDiscount?: number;
+  minSpend?: number;
+  startsAt?: string;
+  endsAt?: string;
+  usageLimit?: number;
+  perUserLimit: number;
+  tours: Pick<Tour, "_id" | "title" | "slug">[];
+  divisions: Pick<Division, "_id" | "name">[];
+  isPublic: boolean;
+  active: boolean;
+  /** admin list only */
+  uses?: number;
+  discountGiven?: number;
+}
+
+/** GET /coupon/offers */
+export interface PublicOffer extends Pick<Coupon, "_id" | "code" | "title" | "description" | "type" | "value" | "maxDiscount" | "minSpend" | "endsAt" | "divisions"> {
+  tours: Pick<Tour, "_id" | "title" | "slug" | "thumbnail" | "images">[];
+  spotsLeft: number | null;
+}
+
+export interface PricePreview {
+  subtotal: number;
+  discount: number;
+  total: number;
+  coupon?: { code: string; title: string };
 }

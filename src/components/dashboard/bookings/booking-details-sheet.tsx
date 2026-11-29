@@ -90,7 +90,7 @@ export function BookingDetailsSheet({ row, onOpenChange, onSetStatus }: Props) {
                   <span>
                     {formatBDT(b.tour?.costFrom ?? 0)} × {b.guestCount}
                   </span>
-                  <span className="tabular">{formatBDT(row.amount)}</span>
+                  <span className="tabular">{formatBDT(b.payment?.originalAmount ?? row.amount)}</span>
                 </div>
                 {b.payment?.transactionId && (
                   <div className="flex justify-between text-muted-foreground">
@@ -98,6 +98,12 @@ export function BookingDetailsSheet({ row, onOpenChange, onSetStatus }: Props) {
                       <CreditCard className="size-3.5" /> Transaction
                     </span>
                     <span className="font-mono text-xs">{b.payment.transactionId}</span>
+                  </div>
+                )}
+                {!!b.payment?.discount && (
+                  <div className="flex justify-between text-success">
+                    <span>Promo {b.payment.couponCode}</span>
+                    <span className="tabular">− {formatBDT(b.payment.discount)}</span>
                   </div>
                 )}
                 <Separator />

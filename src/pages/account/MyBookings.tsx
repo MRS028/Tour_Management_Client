@@ -124,6 +124,11 @@ export default function MyBookings() {
                       <Link to={b.tour ? `/tours/${b.tour.slug}` : "#"} className="font-semibold hover:text-primary">
                         {b.tour?.title ?? "Tour no longer available"}
                       </Link>
+                      {!!b.payment?.discount && (
+                        <p className="mt-1 text-xs font-medium text-success">
+                          Saved {formatBDT(b.payment.discount)} with {b.payment.couponCode}
+                        </p>
+                      )}
                       {b.payment?.refund && (
                         <p className="mt-1 text-xs font-medium text-info">
                           {b.payment.refund.status === "refunded" ? "Refunded" : "Refund in progress"}: {formatBDT(b.payment.refund.amount)}

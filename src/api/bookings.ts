@@ -51,7 +51,7 @@ const useInvalidateBookings = () => {
 export function useCreateBooking() {
   const invalidate = useInvalidateBookings();
   return useMutation({
-    mutationFn: async (input: { tour: string; guestCount: number }) =>
+    mutationFn: async (input: { tour: string; guestCount: number; couponCode?: string }) =>
       (await api<{ booking: Booking; paymentUrl: string }>("/booking", { method: "POST", body: input })).data,
     onSuccess: invalidate,
   });

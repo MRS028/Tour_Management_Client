@@ -1,18 +1,20 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
-import { CalendarDays, CreditCard, Loader2, Lock, Minus, Plus, ShieldCheck, Users } from "lucide-react";
+import { CalendarDays, CreditCard, Loader2, Lock, Minus, Plus, ShieldCheck, TicketPercent, Users, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { CompleteProfileDialog } from "./complete-profile-dialog";
 import { useCreateBooking } from "@/api/bookings";
+import { PROMO_KEY, useApplyCoupon } from "@/api/coupons";
 import { useAuth } from "@/hooks/useAuth";
 import { ApiError, errorMessage } from "@/lib/api";
 import { formatBDT, formatDate } from "@/lib/format";
 import { isUpcoming } from "@/lib/tour";
 import { cn } from "@/lib/utils";
-import type { Tour } from "@/types/api";
+import type { PricePreview, Tour } from "@/types/api";
 
 const MAX_PER_BOOKING = 10;
 
@@ -25,15 +27,59 @@ export function BookingPanel({ tour }: { tour: Tour }) {
   const [travelers, setTravelers] = useState(1);
   const [profileOpen, setProfileOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const applyCoupon = useApplyCoupon();
+  const [promoOpen, setPromoOpen] = useState(() => !!sessionStorage.getItem(PROMO_KEY));
+  const [code, setCode] = useState(() => sessionStorage.getItem(PROMO_KEY) ?? "");
+  const [applied, setApplied] = useState<PricePreview | null>(null);
+  const [promoError, setPromoError] = useState("");
+  const autoTried = useRef(false);
 
   const price = tour.costFrom ?? 0;
   // seatsLeft comes from the single-tour endpoint (null = no group-size limit)
   const seatsLeft = typeof tour.seatsLeft === "number" ? tour.seatsLeft : null;
   const soldOut = seatsLeft === 0;
   const maxTravelers = Math.max(1, Math.min(tour.maxGuest ?? MAX_PER_BOOKING, MAX_PER_BOOKING, seatsLeft ?? MAX_PER_BOOKING));
-  const total = price * travelers; // the backend charges exactly costFrom × guestCount
+  const subtotal = price * travelers;
+  // the server recalculates this on booking; this is only the preview
+  const discount = applied?.coupon ? applied.discount : 0;
+  const total = subtotal - discount;
   const departed = !isUpcoming(tour);
   const bookable = price > 0 && !departed && !soldOut;
+
+  const checkCode = async (value: string, quiet = false) => {
+    const c = value.trim();
+    if (!c) return;
+    setPromoError("");
+    try {
+      const res = await applyCoupon.mutateAsync({ code: c, tour: tour._id, guestCount: travelers });
+      setApplied(res);
+      if (!quiet) toast.success(`${res.coupon?.code} applied`, { description: `You save ${formatBDT(res.discount)}` });
+    } catch (e) {
+      setApplied(null);
+      if (!quiet) setPromoError(errorMessage(e));
+    }
+  };
+
+  // a code copied on the Offers page is tried once, quietly
+  useEffect(() => {
+    if (autoTried.current || !code || !price) return;
+    autoTried.current = true;
+    void checkCode(code, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [price]);
+
+  // group size changed: re-check the applied code (caps and minimum spend depend on it)
+  useEffect(() => {
+    if (applied?.coupon) void checkCode(applied.coupon.code, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [travelers]);
+
+  const removeCode = () => {
+    setApplied(null);
+    setCode("");
+    setPromoError("");
+    sessionStorage.removeItem(PROMO_KEY);
+  };
 
   const start = () => {
     if (!user) {
@@ -50,7 +96,8 @@ export function BookingPanel({ tour }: { tour: Tour }) {
 
   const confirm = async () => {
     try {
-      const { paymentUrl } = await createBooking.mutateAsync({ tour: tour._id, guestCount: travelers });
+      const { paymentUrl } = await createBooking.mutateAsync({ tour: tour._id, guestCount: travelers, couponCode: applied?.coupon?.code });
+      sessionStorage.removeItem(PROMO_KEY);
       toast.success("Booking created", { description: "Redirecting you to SSLCommerz to pay securely…" });
       window.location.href = paymentUrl; // SSLCommerz redirects back to /payment/success|fail|cancel
     } catch (e) {
@@ -120,11 +167,51 @@ export function BookingPanel({ tour }: { tour: Tour }) {
           </div>
         </div>
 
+        {bookable && (
+          <div className="mt-4">
+            {applied?.coupon ? (
+              <div className="flex items-center justify-between gap-2 rounded-lg border border-dashed border-primary/40 bg-primary/5 px-3 py-2 text-sm">
+                <span className="flex min-w-0 items-center gap-2">
+                  <TicketPercent className="size-4 shrink-0 text-primary" />
+                  <span className="truncate"><span className="font-mono font-semibold">{applied.coupon.code}</span> <span className="text-muted-foreground">{applied.coupon.title}</span></span>
+                </span>
+                <button type="button" onClick={removeCode} aria-label="Remove promo code" className="rounded p-0.5 text-muted-foreground hover:text-foreground"><X className="size-4" /></button>
+              </div>
+            ) : promoOpen ? (
+              <form
+                className="space-y-1.5"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void checkCode(code);
+                }}
+              >
+                <div className="flex gap-2">
+                  <Input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="Promo code" aria-label="Promo code" maxLength={20} className="font-mono uppercase" autoFocus={!code} />
+                  <Button type="submit" variant="outline" disabled={!code.trim() || applyCoupon.isPending}>
+                    {applyCoupon.isPending ? <Loader2 className="animate-spin" /> : "Apply"}
+                  </Button>
+                </div>
+                {promoError && <p className="text-xs text-destructive">{promoError}</p>}
+              </form>
+            ) : (
+              <button type="button" onClick={() => setPromoOpen(true)} className="flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
+                <TicketPercent className="size-4" /> Have a promo code?
+              </button>
+            )}
+          </div>
+        )}
+
         <div className="mt-5 space-y-2 text-sm">
           <div className="flex justify-between text-muted-foreground">
             <span>{formatBDT(price)} × {travelers}</span>
-            <span className="tabular">{formatBDT(total)}</span>
+            <span className="tabular">{formatBDT(subtotal)}</span>
           </div>
+          {discount > 0 && (
+            <div className="flex justify-between font-medium text-success">
+              <span>Discount ({applied?.coupon?.code})</span>
+              <span className="tabular">− {formatBDT(discount)}</span>
+            </div>
+          )}
           <Separator />
           <div className="flex justify-between text-base font-semibold">
             <span>Total</span>
@@ -165,6 +252,12 @@ export function BookingPanel({ tour }: { tour: Tour }) {
               <span>Travelers</span>
               <span>{travelers}</span>
             </div>
+            {discount > 0 && (
+              <div className="flex justify-between text-success">
+                <span>Promo {applied?.coupon?.code}</span>
+                <span className="tabular">− {formatBDT(discount)}</span>
+              </div>
+            )}
             <div className="flex justify-between text-muted-foreground">
               <span>Booked by</span>
               <span className="truncate pl-4">{user?.name}</span>

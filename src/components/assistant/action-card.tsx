@@ -10,7 +10,7 @@ import { formatBDT, formatDate } from "@/lib/format";
 /** Mirrors AssistantAction in the backend (assistant.actions.ts). */
 export type AssistantAction =
   | { type: "signin"; reason: string }
-  | { type: "book"; tourId: string; slug: string; title: string; travelers: number; pricePerPerson: number; total: number; startDate?: string; seatsLeft: number | null }
+  | { type: "book"; tourId: string; slug: string; title: string; travelers: number; pricePerPerson: number; subtotal?: number; discount?: number; couponCode?: string; total: number; startDate?: string; seatsLeft: number | null }
   | { type: "pay"; bookingId: string; reference: string; title: string; amount: number }
   | { type: "cancel"; bookingId: string; reference: string; title: string }
   | { type: "profile"; userId: string; phone?: string; address?: string }
@@ -81,6 +81,7 @@ export function ActionCard({ action, onDone }: { action: AssistantAction; onDone
         <>
           {action.startDate && <p className="flex items-center gap-1.5"><CalendarDays className="size-3" /> {formatDate(action.startDate)}</p>}
           <p className="flex items-center gap-1.5"><Users className="size-3" /> {action.travelers} traveler{action.travelers > 1 && "s"} × {formatBDT(action.pricePerPerson)}</p>
+          {!!action.discount && <p className="font-medium text-success">{action.couponCode}: − {formatBDT(action.discount)}</p>}
           {action.seatsLeft !== null && action.seatsLeft <= 5 && <p className="font-medium text-warning">Only {action.seatsLeft} seats left</p>}
         </>,
         <Button
@@ -89,7 +90,7 @@ export function ActionCard({ action, onDone }: { action: AssistantAction; onDone
           disabled={busy}
           onClick={() =>
             run(async () => {
-              const { paymentUrl } = await createBooking.mutateAsync({ tour: action.tourId, guestCount: action.travelers });
+              const { paymentUrl } = await createBooking.mutateAsync({ tour: action.tourId, guestCount: action.travelers, couponCode: action.couponCode });
               window.location.href = paymentUrl; // SSLCommerz brings them back to /payment/success|fail|cancel
             })
           }
