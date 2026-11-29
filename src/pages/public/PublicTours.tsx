@@ -8,7 +8,8 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { Container } from "@/components/public/section-heading";
 import { PageHero } from "@/components/public/page-hero";
 import { PublicTourCard } from "@/components/public/public-tour-card";
-import { DURATIONS, PRICE_RANGES, TourFilters, type TourFilterState } from "@/components/public/tour-filters";
+import { TourFilters } from "@/components/public/tour-filters";
+import { DURATIONS, PRICE_RANGES, type TourFilterState } from "@/components/public/tour-filters.constants";
 import { EmptyState } from "@/components/dashboard/empty-state";
 import { publicTours, type PublicTour } from "@/data/public-tours";
 import { photo, PHOTOS } from "@/data/images";

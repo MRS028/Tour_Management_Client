@@ -1,7 +1,5 @@
 import { lazy } from "react";
 import App from "@/App";
-import About from "@/pages/About";
-import Home from "@/pages/public/Home";
 import { createBrowserRouter, redirect } from "react-router";
 
 // Dashboard pages are code-split (rendered inside AdminLayout's <Suspense>).
@@ -28,15 +26,12 @@ export const router = createBrowserRouter([
     Component: App,
     path: "/",
     children: [
-      { index: true, Component: Home },
+      { index: true, lazy: () => import("@/pages/public/Home").then((m) => ({ Component: m.default })) },
       { path: "tours", lazy: () => import("@/pages/public/PublicTours").then((m) => ({ Component: m.default })) },
       { path: "tours/:slug", lazy: () => import("@/pages/public/TourDetail").then((m) => ({ Component: m.default })) },
       { path: "destinations", lazy: () => import("@/pages/public/PublicDestinations").then((m) => ({ Component: m.default })) },
       { path: "contact", lazy: () => import("@/pages/public/Contact").then((m) => ({ Component: m.default })) },
-      {
-        Component: About,
-        path: "about",
-      },
+      { path: "about", lazy: () => import("@/pages/About").then((m) => ({ Component: m.default })) },
     ],
   },
   {
