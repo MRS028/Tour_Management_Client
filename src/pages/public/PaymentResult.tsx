@@ -5,6 +5,7 @@ import { CheckCircle2, CircleSlash, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/public/section-heading";
 import { formatBDT } from "@/lib/format";
+import { InvoiceButton } from "@/components/invoice-button";
 import { cn } from "@/lib/utils";
 
 type Outcome = "success" | "fail" | "cancel";
@@ -38,6 +39,7 @@ export default function PaymentResult({ outcome }: { outcome: Outcome }) {
   const amount = Number(params.get("amount"));
   const transactionId = params.get("transactionId");
   const serverMessage = params.get("message");
+  const bookingId = params.get("bookingId");
 
   // the booking status changed on the server — refresh cached lists
   useEffect(() => {
@@ -69,6 +71,12 @@ export default function PaymentResult({ outcome }: { outcome: Outcome }) {
               </div>
             )}
           </dl>
+        )}
+
+        {outcome === "success" && bookingId && (
+          <div className="mt-4">
+            <InvoiceButton bookingId={bookingId} size="default" variant="outline" label="Download invoice (PDF)" />
+          </div>
         )}
 
         <div className="mt-6 grid gap-2 sm:grid-cols-2">

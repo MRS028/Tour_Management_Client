@@ -9,6 +9,7 @@ import { ConfirmDialog } from "@/components/dashboard/confirm-dialog";
 import { EmptyState } from "@/components/dashboard/empty-state";
 import { BookingStatusBadge, PaymentStatusBadge } from "@/components/dashboard/booking-status";
 import { QueryError } from "@/components/public/query-state";
+import { InvoiceButton } from "@/components/invoice-button";
 import { useInitPayment, useMyBookings, useUpdateBookingStatus } from "@/api/bookings";
 import { errorMessage } from "@/lib/api";
 import { formatBDT, formatDate } from "@/lib/format";
@@ -143,6 +144,7 @@ export default function MyBookings() {
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="tabular mr-2 text-lg font-semibold">{formatBDT(b.payment?.amount ?? (b.tour?.costFrom ?? 0) * b.guestCount)}</span>
+                      {b.payment?.status === "paid" && <InvoiceButton bookingId={b._id} />}
                       {canPay && (
                         <>
                           <Button size="sm" variant="ghost" className="text-destructive hover:text-destructive" onClick={() => setCancelling(b)}>
