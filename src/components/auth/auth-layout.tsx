@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
-import { Star } from "lucide-react";
+import { BellRing, FileText, MessageCircle } from "lucide-react";
 import { BrandMark } from "@/components/dashboard/brand";
 import { ModeToggle } from "@/components/layout/ModeToggler";
 import { photo, PHOTOS } from "@/data/images";
@@ -12,7 +12,13 @@ interface AuthLayoutProps {
   footer?: ReactNode;
 }
 
-/** Split-screen layout for login, register and email verification. */
+const perks = [
+  { icon: FileText, text: "Bookings and invoices in one place" },
+  { icon: BellRing, text: "Live updates when a trip is confirmed or changes" },
+  { icon: MessageCircle, text: "Reviews and messages to our planners" },
+];
+
+/** Split-screen layout for sign in, register, verification and password reset. */
 export function AuthLayout({ title, description, children, footer }: AuthLayoutProps) {
   return (
     <div className="grid min-h-svh lg:grid-cols-[1fr_1.05fr]">
@@ -26,29 +32,27 @@ export function AuthLayout({ title, description, children, footer }: AuthLayoutP
         </div>
 
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10">
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h1>
-          <div className="mt-2 text-sm text-muted-foreground">{description}</div>
+          <h1 className="font-display text-[2.3rem] leading-[1.1] text-balance">{title}</h1>
+          <div className="mt-3 text-muted-foreground">{description}</div>
           <div className="mt-8">{children}</div>
           {footer && <div className="mt-6 text-center text-sm text-muted-foreground">{footer}</div>}
         </div>
 
-        <p className="text-center text-xs text-muted-foreground">© {new Date().getFullYear()} TourPro · Dhaka, Bangladesh</p>
+        <p className="text-center text-xs text-muted-foreground">© {new Date().getFullYear()} TourPro, Dhaka</p>
       </div>
 
-      <div className="relative hidden overflow-hidden lg:block">
-        <img src={photo(PHOTOS.cloudHills, 1600)} alt="" className="absolute inset-0 size-full object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/20 to-transparent" />
-        <figure className="absolute inset-x-0 bottom-0 p-12 text-white">
-          <div className="flex gap-0.5">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <Star key={i} className="size-4 fill-amber-400 text-amber-400" />
+      <div className="relative hidden overflow-hidden bg-primary lg:block dark:bg-[#0d3a2c]">
+        <img src={photo(PHOTOS.cloudHills, 1600)} alt="" className="absolute inset-0 size-full object-cover opacity-45 mix-blend-luminosity" />
+        <div className="absolute inset-x-0 bottom-0 p-12 text-white">
+          <p className="max-w-md font-display text-[2.4rem] leading-[1.1] text-balance">One account for every trip you take with us.</p>
+          <ul className="mt-8 space-y-3 text-white/85">
+            {perks.map((p) => (
+              <li key={p.text} className="flex items-center gap-3">
+                <p.icon className="size-4.5 shrink-0 text-leaf" /> {p.text}
+              </li>
             ))}
-          </div>
-          <blockquote className="mt-4 max-w-md text-xl leading-relaxed font-medium text-balance">
-            “Waking up above the clouds in Sajek was unreal. TourPro handled everything — we just enjoyed it.”
-          </blockquote>
-          <figcaption className="mt-4 text-sm text-white/75">Nusrat Jahan · Sajek Valley Cloud Retreat</figcaption>
-        </figure>
+          </ul>
+        </div>
       </div>
     </div>
   );
