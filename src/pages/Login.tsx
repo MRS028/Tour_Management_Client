@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -29,6 +30,14 @@ export function LoginForm() {
   const location = useLocation();
   const { login } = useAuth();
   const state = location.state as { email?: string; from?: string } | null;
+
+  // the API sends people back here with ?error=google when Google sign-in didn't complete
+  useEffect(() => {
+    if (new URLSearchParams(location.search).get("error") === "google") {
+      toast.error("Google sign-in didn't complete", { description: "Please try again, or sign in with your email and password." });
+      navigate("/login", { replace: true, state: location.state });
+    }
+  }, [location.search, location.state, navigate]);
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginFormSchema),
