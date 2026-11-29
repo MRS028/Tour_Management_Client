@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Bot, Loader2, RotateCcw, Send, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ActionCard, type AssistantAction } from "./action-card";
 import { Textarea } from "@/components/ui/textarea";
 import { api, errorMessage } from "@/lib/api";
 import { formatBDT, formatShortDate } from "@/lib/format";
@@ -21,11 +22,12 @@ interface ChatTurn {
   role: "user" | "assistant";
   content: string;
   tours?: TourCard[];
+  actions?: AssistantAction[];
   error?: boolean;
 }
 
 const STORAGE_KEY = "tourpro-assistant";
-const SUGGESTIONS = ["Beach tours under ৳15,000", "সিলেটে কী কী ট্যুর আছে?", "How do I pay with bKash?", "Show my bookings"];
+const SUGGESTIONS = ["Beach tours under ৳15,000", "সিলেটে কী কী ট্যুর আছে?", "Book Sajek for 2 people", "Show my bookings"];
 
 /* ---------- tiny, safe markdown: **bold**, [link](/path), bullet lists. No raw HTML. ---------- */
 
@@ -116,12 +118,12 @@ export function ChatWidget() {
   const send = useMutation({
     mutationFn: async (history: ChatTurn[]) =>
       (
-        await api<{ reply: string; tours: TourCard[] }>("/assistant/chat", {
+        await api<{ reply: string; tours: TourCard[]; actions?: AssistantAction[] }>("/assistant/chat", {
           method: "POST",
           body: { messages: history.filter((t) => !t.error).map(({ role, content }) => ({ role, content })) },
         })
       ).data,
-    onSuccess: (data) => setTurns((t) => [...t, { role: "assistant", content: data.reply, tours: data.tours }]),
+    onSuccess: (data) => setTurns((t) => [...t, { role: "assistant", content: data.reply, tours: data.tours, actions: data.actions }]),
     onError: (e) => setTurns((t) => [...t, { role: "assistant", content: errorMessage(e), error: true }]),
   });
 
@@ -167,7 +169,7 @@ export function ChatWidget() {
                 <div className="flex gap-2">
                   <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"><Bot className="size-4" /></span>
                   <div className="rounded-2xl rounded-tl-sm bg-muted px-3 py-2">
-                    Hi! I can find tours, check prices, dates and seats, and explain booking & payment. ইংরেজি বা বাংলায় জিজ্ঞেস করুন।
+                    Hi! I can find tours, check dates and seats, book a trip for you, take payments for unpaid bookings and pass messages to our planners. ইংরেজি বা বাংলায় জিজ্ঞেস করুন।
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-2 pl-9">
@@ -192,6 +194,14 @@ export function ChatWidget() {
                     <div className={cn("rounded-2xl rounded-tl-sm px-3 py-2", t.error ? "bg-destructive/10 text-destructive" : "bg-muted")}>
                       {t.error ? t.content : <Markdown text={t.content} />}
                     </div>
+                    {!!t.actions?.length && (
+                      <div className="space-y-2">
+                        {t.actions.map((a, ai) => (
+                          // the note goes into the history so the assistant knows what was done
+                          <ActionCard key={`${i}-${ai}`} action={a} onDone={(note) => setTurns((all) => [...all, { role: "user", content: note }])} />
+                        ))}
+                      </div>
+                    )}
                     {!!t.tours?.length && (
                       <div className="space-y-2">
                         {t.tours.map((c) => (
