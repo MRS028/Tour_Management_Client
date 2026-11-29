@@ -22,7 +22,6 @@ pnpm
 Thumbs.db   
 .safariextensions
 
-package-lock.json
 yarn.lock
 
 # IDEs
