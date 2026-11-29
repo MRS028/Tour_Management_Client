@@ -1,5 +1,5 @@
 import { useSearchParams } from "react-router";
-import { Bell, Building2, CreditCard, Palette, ShieldCheck, UserRound } from "lucide-react";
+import { Bell, Building2, CreditCard, IdCard, Palette, ShieldCheck, UserRound } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageHeader } from "@/components/dashboard/page-header";
@@ -7,6 +7,7 @@ import ProfileSettings from "@/pages/account/Profile";
 import { CompanySettings } from "@/components/dashboard/settings/company-settings";
 import { NotificationSettings } from "@/components/dashboard/settings/notification-settings";
 import { BillingSettings } from "@/components/dashboard/settings/billing-settings";
+import { VerificationSettings } from "@/components/dashboard/settings/verification-settings";
 import SecuritySettings from "@/pages/account/Security";
 import { useTheme } from "@/hooks/useTheme";
 import type { Theme } from "@/providers/theme.provider";
@@ -18,6 +19,7 @@ const TABS = [
   { value: "appearance", label: "Appearance", icon: Palette },
   { value: "notifications", label: "Notifications", icon: Bell },
   { value: "billing", label: "Payments & invoices", icon: CreditCard },
+  { value: "verification", label: "ID verification", icon: IdCard },
   { value: "security", label: "Security", icon: ShieldCheck },
 ] as const;
 
@@ -88,6 +90,7 @@ export default function Settings() {
           <TabsContent value="appearance"><AppearanceSettings /></TabsContent>
           <TabsContent value="notifications"><NotificationSettings /></TabsContent>
           <TabsContent value="billing"><BillingSettings /></TabsContent>
+          <TabsContent value="verification"><VerificationSettings /></TabsContent>
           <TabsContent value="security"><SecuritySettings /></TabsContent>
         </div>
       </Tabs>

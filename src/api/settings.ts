@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { useAuth } from "@/hooks/useAuth";
 import type { NotificationType } from "@/types/api";
+import type { VerificationMode } from "./identity";
 
 export interface CompanySettings {
   name: string;
@@ -24,6 +25,7 @@ export interface BillingSettings {
 export interface AdminSettings {
   company: CompanySettings;
   billing: BillingSettings;
+  verification: { mode: VerificationMode };
   gateway: {
     provider: string;
     mode: "sandbox" | "live";
@@ -39,7 +41,7 @@ export interface AdminSettings {
 export function usePublicCompany() {
   return useQuery({
     queryKey: ["settings", "public"],
-    queryFn: async () => (await api<Omit<CompanySettings, "legalName">>("/settings/public")).data,
+    queryFn: async () => (await api<Omit<CompanySettings, "legalName"> & { verificationMode: VerificationMode }>("/settings/public")).data,
     staleTime: 10 * 60 * 1000,
   });
 }
@@ -62,6 +64,18 @@ export function useSaveBilling() {
   return useMutation({
     mutationFn: async (body: BillingSettings) => (await api<BillingSettings>("/settings/billing", { method: "PATCH", body })).data,
     onSuccess: () => qc.invalidateQueries({ queryKey: ["settings"] }),
+  });
+}
+
+/** PATCH /settings/verification — off | optional | required (admins) */
+export function useSaveVerification() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (mode: VerificationMode) => (await api<{ mode: VerificationMode }>("/settings/verification", { method: "PATCH", body: { mode } })).data,
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["settings"] });
+      qc.invalidateQueries({ queryKey: ["identity"] });
+    },
   });
 }
 

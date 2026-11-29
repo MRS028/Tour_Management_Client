@@ -5,6 +5,7 @@ import {
   CalendarCheck,
   Compass,
   CreditCard,
+  IdCard,
   Inbox,
   TicketPercent,
   LayoutDashboard,
@@ -47,6 +48,7 @@ export const navGroups: NavGroup[] = [
     items: [
       { title: "Users", url: `${DASHBOARD_BASE}/customers`, icon: Users },
       { title: "Tour Guides", url: `${DASHBOARD_BASE}/guides`, icon: UserRound },
+      { title: "ID verification", url: `${DASHBOARD_BASE}/verifications`, icon: IdCard },
     ],
   },
   {

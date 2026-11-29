@@ -24,6 +24,8 @@ export interface User {
   address?: string;
   picture?: string;
   isVerified?: boolean;
+  /** NID + selfie check (status only; the documents are never sent with the user) */
+  identity?: { status: "none" | "pending" | "approved" | "rejected"; submittedAt?: string; reviewedAt?: string };
   isActive?: AccountStatus;
   isDeleted?: boolean;
   auths?: { provider: string; providerId: string }[];
@@ -149,7 +151,9 @@ export type NotificationType =
   | "review_created"
   | "inquiry_created"
   | "guide_assigned"
-  | "booking_refunded";
+  | "booking_refunded"
+  | "identity_submitted"
+  | "identity_reviewed";
 
 export interface AppNotification {
   _id: string;

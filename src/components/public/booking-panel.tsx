@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
-import { CalendarDays, CreditCard, Loader2, Lock, Minus, Plus, ShieldCheck, TicketPercent, Users, X } from "lucide-react";
+import { CalendarDays, CreditCard, IdCard, Loader2, Lock, Minus, Plus, ShieldCheck, TicketPercent, Users, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -11,6 +11,7 @@ import { CoTravelersFields } from "./co-travelers-fields";
 import { checkCoTravelers, emptyTraveler } from "@/lib/co-travelers";
 import { useCreateBooking } from "@/api/bookings";
 import { PROMO_KEY, useApplyCoupon } from "@/api/coupons";
+import { usePublicCompany } from "@/api/settings";
 import { useAuth } from "@/hooks/useAuth";
 import { ApiError, errorMessage } from "@/lib/api";
 import { formatBDT, formatDate } from "@/lib/format";
@@ -36,6 +37,10 @@ export function BookingPanel({ tour }: { tour: Tour }) {
   const [profileOpen, setProfileOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const applyCoupon = useApplyCoupon();
+  const { data: site } = usePublicCompany();
+  // the agency can require an approved NID + selfie before any booking
+  const idStatus = user?.identity?.status ?? "none";
+  const needsId = site?.verificationMode === "required" && idStatus !== "approved";
   const [promoOpen, setPromoOpen] = useState(() => !!sessionStorage.getItem(PROMO_KEY));
   const [code, setCode] = useState(() => sessionStorage.getItem(PROMO_KEY) ?? "");
   const [applied, setApplied] = useState<PricePreview | null>(null);
@@ -105,6 +110,13 @@ export function BookingPanel({ tour }: { tour: Tour }) {
       setProfileOpen(true);
       return;
     }
+    if (needsId) {
+      toast.info(idStatus === "pending" ? "Your ID is still being checked" : "Please verify your ID first", {
+        description: idStatus === "pending" ? "You can book as soon as it's approved." : "Upload your NID and a selfie — it takes two minutes.",
+      });
+      if (idStatus !== "pending") navigate("/account/verification");
+      return;
+    }
     setConfirmOpen(true);
   };
 
@@ -139,6 +151,11 @@ export function BookingPanel({ tour }: { tour: Tour }) {
       if (e instanceof ApiError && e.code === "PROFILE_INCOMPLETE") {
         setConfirmOpen(false);
         setProfileOpen(true);
+        return;
+      }
+      if (e instanceof ApiError && e.code === "IDENTITY_REQUIRED") {
+        setConfirmOpen(false);
+        toast.info("ID verification needed", { description: e.message, action: { label: "Verify now", onClick: () => navigate("/account/verification") } });
         return;
       }
       toast.error("Couldn't create the booking", { description: errorMessage(e) });
@@ -254,6 +271,14 @@ export function BookingPanel({ tour }: { tour: Tour }) {
           </div>
         </div>
 
+        {bookable && user && needsId && (
+          <p className="mt-5 flex items-start gap-2 rounded-xl bg-warning/10 p-3 text-xs text-foreground">
+            <IdCard className="mt-0.5 size-4 shrink-0 text-warning" />
+            {idStatus === "pending"
+              ? "Your ID is being checked. You can book once it's approved."
+              : "This agency checks every traveler's ID. Verify your NID and selfie before booking."}
+          </p>
+        )}
         <Button size="lg" className="mt-5 w-full" disabled={!bookable} onClick={start}>
           {departed ? "This tour has departed" : soldOut ? "Fully booked" : price ? "Book now" : "Not bookable yet"}
         </Button>

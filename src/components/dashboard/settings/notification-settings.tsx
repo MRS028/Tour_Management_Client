@@ -25,6 +25,7 @@ const GROUPS: { title: string; items: { type: NotificationType; label: string; h
       { type: "user_registered", label: "New accounts", hint: "Someone signs up." },
       { type: "review_created", label: "Reviews", hint: "A traveler leaves a review." },
       { type: "inquiry_created", label: "Contact messages", hint: "A message arrives from the contact form or the AI assistant." },
+      { type: "identity_submitted", label: "ID verifications", hint: "A traveler sends their NID and selfie for review." },
     ],
   },
   {
@@ -33,6 +34,7 @@ const GROUPS: { title: string; items: { type: NotificationType; label: string; h
       { type: "booking_confirmed", label: "Booking confirmed", hint: "When the team confirms one of your bookings." },
       { type: "booking_completed", label: "Trip completed", hint: "The reminder to review a trip you took." },
       { type: "guide_assigned", label: "Guide assignments", hint: "For guides: a tour is assigned to you." },
+      { type: "identity_reviewed", label: "ID check result", hint: "Your own ID is approved or needs new photos." },
     ],
   },
 ];
