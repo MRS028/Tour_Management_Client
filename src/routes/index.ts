@@ -31,6 +31,8 @@ export const router = createBrowserRouter([
       { index: true, Component: Home },
       { path: "tours", lazy: () => import("@/pages/public/PublicTours").then((m) => ({ Component: m.default })) },
       { path: "tours/:slug", lazy: () => import("@/pages/public/TourDetail").then((m) => ({ Component: m.default })) },
+      { path: "destinations", lazy: () => import("@/pages/public/PublicDestinations").then((m) => ({ Component: m.default })) },
+      { path: "contact", lazy: () => import("@/pages/public/Contact").then((m) => ({ Component: m.default })) },
       {
         Component: About,
         path: "about",

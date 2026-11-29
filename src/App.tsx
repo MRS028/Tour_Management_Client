@@ -6,13 +6,14 @@ import Footer from "./components/layout/Footer"
 import { cn } from "./lib/utils"
 
 function App() {
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
   // the home hero sits under the transparent navbar; other pages start below it
   const fullBleed = pathname === "/"
 
+  // start each page at the top, unless the link targets a section (#faq etc.)
   useEffect(() => {
-    window.scrollTo({ top: 0 })
-  }, [pathname])
+    if (!hash) window.scrollTo({ top: 0 })
+  }, [pathname, hash])
 
   return (
     <CommonLayout>
