@@ -4,7 +4,7 @@ import { CalendarIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { formatShortDate, MOCK_TODAY } from "@/lib/format";
+import { formatShortDate } from "@/lib/format";
 
 interface DateRangePickerProps {
   value: DateRange | undefined;
@@ -21,7 +21,7 @@ export function DateRangePicker({ value, onChange }: DateRangePickerProps) {
     { label: "Last 30 days", days: 30 },
     { label: "Last 90 days", days: 90 },
   ];
-  const today = new Date(MOCK_TODAY);
+  const today = new Date();
 
   return (
     <Popover open={open} onOpenChange={setOpen}>

@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { ExternalLink, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
+import { Compass, ExternalLink, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { AssignGuidesDialog } from "@/components/dashboard/tours/assign-guides-dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -47,6 +48,7 @@ export default function Tours() {
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Tour | undefined>();
   const [deleting, setDeleting] = useState<Tour | null>(null);
+  const [assigning, setAssigning] = useState<Tour | null>(null);
 
   const { data: divisions } = useDivisions();
   const { data: tourTypes } = useTourTypes();
@@ -125,7 +127,7 @@ export default function Tours() {
           ) : !tours.isLoading && tours.data?.meta.total === 0 ? (
             <EmptyState title="No tours found" description="Try another filter, or add your first tour." action={<Button onClick={() => openForm()}><Plus /> Add tour</Button>} />
           ) : (
-            <Card className={`overflow-hidden rounded-2xl py-0 shadow-none ${tours.isFetching && !tours.isLoading ? "opacity-70" : ""}`}>
+            <Card className={`overflow-hidden rounded-xl py-0 shadow-none ${tours.isFetching && !tours.isLoading ? "opacity-70" : ""}`}>
               <Table>
                 <TableHeader>
                   <TableRow className="bg-muted/40 hover:bg-muted/40">
@@ -180,6 +182,7 @@ export default function Tours() {
                                   <Link to={`/tours/${t.slug}`} target="_blank"><ExternalLink /> View on site</Link>
                                 </DropdownMenuItem>
                                 <DropdownMenuItem onClick={() => openForm(t)}><Pencil /> Edit</DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => setAssigning(t)}><Compass /> Assign guides</DropdownMenuItem>
                                 <DropdownMenuSeparator />
                                 <DropdownMenuItem variant="destructive" onClick={() => setDeleting(t)}><Trash2 /> Delete</DropdownMenuItem>
                               </DropdownMenuContent>
@@ -200,6 +203,8 @@ export default function Tours() {
       </Tabs>
 
       <TourFormDialog open={formOpen} onOpenChange={closeForm} tour={editing} />
+      <AssignGuidesDialog tour={assigning} onOpenChange={(o) => !o && setAssigning(null)} />
+
       <ConfirmDialog
         open={!!deleting}
         onOpenChange={(o) => !o && setDeleting(null)}

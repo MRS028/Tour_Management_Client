@@ -1,5 +1,6 @@
 import { Link, useParams } from "react-router";
-import { Check, ChevronRight, Clock, MapPin, Navigation, UserRound, Users, X } from "lucide-react";
+import { BedDouble, Bus, Check, ChevronRight, Star, Clock, MapPin, Navigation, UserRound, Users, X } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -9,19 +10,54 @@ import { PublicTourCard } from "@/components/public/public-tour-card";
 import { BookingPanel } from "@/components/public/booking-panel";
 import { QueryError } from "@/components/public/query-state";
 import { EmptyState } from "@/components/dashboard/empty-state";
+import { Rating } from "@/components/dashboard/rating";
+import { TourReviews } from "@/components/reviews/tour-reviews";
 import { useTour, useTours } from "@/api/tours";
 import { tourDays, tourImage } from "@/lib/tour";
+import { initials } from "@/lib/format";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 export default function TourDetail() {
   const { slug } = useParams();
   const { data: tour, isLoading, isError, error, refetch } = useTour(slug);
   const related = useTours({ division: tour?.division?._id, limit: 4, sort: "startDate" }, { enabled: !!tour?.division?._id });
 
+  // title, link preview and schema.org data for search engines (called before any early return)
+  usePageMeta({
+    title: tour?.title ?? (isLoading ? "Tour" : "Tour not found"),
+    description: tour?.description ? `${tour.description.slice(0, 155).trim()}${tour.description.length > 155 ? "…" : ""}` : undefined,
+    image: tour ? tourImage(tour) : undefined,
+    noindex: !isLoading && !tour,
+    jsonLd: tour
+      ? {
+          "@context": "https://schema.org",
+          "@type": "TouristTrip",
+          name: tour.title,
+          description: tour.description,
+          image: tour.images?.length ? tour.images : [tourImage(tour)],
+          url: window.location.origin + `/tours/${tour.slug}`,
+          touristType: tour.tourType?.name,
+          ...(tour.startDate && { startDate: tour.startDate }),
+          ...(tour.endDate && { endDate: tour.endDate }),
+          ...(tour.ratingCount && { aggregateRating: { "@type": "AggregateRating", ratingValue: tour.ratingAvg, reviewCount: tour.ratingCount } }),
+          ...(tour.costFrom && {
+            offers: {
+              "@type": "Offer",
+              price: tour.costFrom,
+              priceCurrency: "BDT",
+              availability: tour.seatsLeft === 0 ? "https://schema.org/SoldOut" : "https://schema.org/InStock",
+              url: window.location.origin + `/tours/${tour.slug}`,
+            },
+          }),
+        }
+      : undefined,
+  });
+
   if (isLoading) {
     return (
       <Container className="space-y-6 pt-6 pb-16">
         <Skeleton className="h-4 w-60" />
-        <Skeleton className="h-[460px] rounded-3xl" />
+        <Skeleton className="h-[460px] rounded-xl" />
         <Skeleton className="h-10 w-2/3" />
         <Skeleton className="h-24" />
       </Container>
@@ -72,7 +108,7 @@ export default function TourDetail() {
         </nav>
 
         {/* Gallery */}
-        <div className={`grid gap-3 overflow-hidden rounded-3xl md:h-[460px] ${gallery.length > 1 ? "md:grid-cols-3 md:grid-rows-2" : ""}`}>
+        <div className={`grid gap-3 overflow-hidden rounded-xl md:h-[460px] ${gallery.length > 1 ? "md:grid-cols-3 md:grid-rows-2" : ""}`}>
           <img src={gallery[0]} alt={tour.title} className="aspect-[16/10] size-full object-cover md:col-span-2 md:row-span-2 md:aspect-auto" />
           {gallery.slice(1, 3).map((src) => (
             <img key={src} src={src} alt="" loading="lazy" className="hidden size-full object-cover md:block" />
@@ -89,22 +125,76 @@ export default function TourDetail() {
                 </Badge>
               )}
             </div>
-            <h1 className="mt-3 text-3xl font-semibold tracking-tight text-balance md:text-4xl">{tour.title}</h1>
-            {tour.location && (
-              <p className="mt-3 flex items-center gap-1 text-sm text-muted-foreground">
-                <MapPin className="size-4" /> {tour.location}
-              </p>
-            )}
+            <h1 className="mt-4 font-display text-[2.4rem] leading-[1.08] text-balance md:text-[3.2rem]">{tour.title}</h1>
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+              {!!tour.ratingCount && (
+                <a href="#reviews" className="flex items-center gap-1.5 hover:text-foreground">
+                  <Rating value={tour.ratingAvg ?? 0} />
+                  <span>
+                    ({tour.ratingCount} review{tour.ratingCount > 1 && "s"})
+                  </span>
+                </a>
+              )}
+              {tour.location && (
+                <span className="flex items-center gap-1">
+                  <MapPin className="size-4" /> {tour.location}
+                </span>
+              )}
+            </div>
 
-            <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
+            <dl className="mt-7 grid grid-cols-2 border-y md:grid-cols-4 md:divide-x">
               {facts.map((f) => (
-                <div key={f.label} className="rounded-2xl border bg-card p-4">
-                  <f.icon className="size-5 text-primary" />
-                  <div className="mt-2 text-xs text-muted-foreground">{f.label}</div>
-                  <div className="text-sm font-medium">{f.value}</div>
+                <div key={f.label} className="flex gap-3 py-4 md:px-5 md:first:pl-0">
+                  <f.icon className="mt-0.5 size-4.5 shrink-0 text-primary" />
+                  <div>
+                    <dt className="text-xs text-muted-foreground">{f.label}</dt>
+                    <dd className="text-sm font-medium">{f.value}</dd>
+                  </div>
                 </div>
               ))}
-            </div>
+            </dl>
+
+            {!!tour.guides?.length && (
+              <div className="mt-6 flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4">
+                <span className="text-sm text-muted-foreground">Your guide{tour.guides.length > 1 ? "s" : ""}</span>
+                {tour.guides.map((g) => (
+                  <span key={g._id} className="flex items-center gap-2 text-sm font-medium">
+                    <Avatar className="size-8">
+                      <AvatarImage src={g.picture} alt="" />
+                      <AvatarFallback className="text-xs">{initials(g.name)}</AvatarFallback>
+                    </Avatar>
+                    {g.name}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            {(!!tour.stays?.length || !!tour.transport?.length) && (
+              <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                {!!tour.stays?.length && (
+                  <div className="rounded-xl border bg-card p-4">
+                    <h2 className="flex items-center gap-2 text-sm font-semibold"><BedDouble className="size-4 text-primary" /> Where you'll stay</h2>
+                    <ul className="mt-3 space-y-2.5">
+                      {tour.stays.map((h) => (
+                        <li key={h._id}>
+                          <div className="flex items-center gap-2 font-medium">
+                            {h.name}
+                            <span className="flex" aria-label={`${h.stars} stars`}>{Array.from({ length: h.stars }).map((_, i) => <Star key={i} className="size-3 fill-warning text-warning" />)}</span>
+                          </div>
+                          <div className="text-sm text-muted-foreground">{h.location}{h.amenities?.length ? `, ${h.amenities.slice(0, 3).join(", ").toLowerCase()}` : ""}</div>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {!!tour.transport?.length && (
+                  <div className="rounded-xl border bg-card p-4">
+                    <h2 className="flex items-center gap-2 text-sm font-semibold"><Bus className="size-4 text-primary" /> How you'll travel</h2>
+                    <p className="mt-3 text-sm text-muted-foreground">{tour.transport.join(", ")}, with a driver who does this route every week.</p>
+                  </div>
+                )}
+              </div>
+            )}
 
             <Tabs defaultValue="overview" className="mt-8">
               <TabsList>
@@ -184,6 +274,8 @@ export default function TourDetail() {
                 </div>
               </TabsContent>
             </Tabs>
+
+            <TourReviews tourId={tour._id} tourTitle={tour.title} />
           </div>
 
           <aside>

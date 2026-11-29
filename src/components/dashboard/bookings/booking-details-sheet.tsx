@@ -9,6 +9,8 @@ import { NEXT_STATUSES, type BookingRow } from "./booking-columns";
 import type { BookingStatus, User } from "@/types/api";
 import { formatBDT, formatDate, initials } from "@/lib/format";
 import { tourImage } from "@/lib/tour";
+import { InvoiceButton } from "@/components/invoice-button";
+import { RefundSection } from "./refund-section";
 
 interface Props {
   row: BookingRow | null;
@@ -88,7 +90,7 @@ export function BookingDetailsSheet({ row, onOpenChange, onSetStatus }: Props) {
                   <span>
                     {formatBDT(b.tour?.costFrom ?? 0)} × {b.guestCount}
                   </span>
-                  <span className="tabular">{formatBDT(row.amount)}</span>
+                  <span className="tabular">{formatBDT(b.payment?.originalAmount ?? row.amount)}</span>
                 </div>
                 {b.payment?.transactionId && (
                   <div className="flex justify-between text-muted-foreground">
@@ -98,11 +100,19 @@ export function BookingDetailsSheet({ row, onOpenChange, onSetStatus }: Props) {
                     <span className="font-mono text-xs">{b.payment.transactionId}</span>
                   </div>
                 )}
+                {!!b.payment?.discount && (
+                  <div className="flex justify-between text-success">
+                    <span>Promo {b.payment.couponCode}</span>
+                    <span className="tabular">− {formatBDT(b.payment.discount)}</span>
+                  </div>
+                )}
                 <Separator />
                 <div className="flex justify-between font-semibold">
                   <span>Total</span>
                   <span className="tabular">{formatBDT(row.amount)}</span>
                 </div>
+                {b.payment?.status === "paid" && <InvoiceButton bookingId={b._id} label="Download invoice" />}
+                <RefundSection booking={b} />
               </section>
             </div>
 

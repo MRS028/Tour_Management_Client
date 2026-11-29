@@ -51,7 +51,7 @@ const useInvalidateBookings = () => {
 export function useCreateBooking() {
   const invalidate = useInvalidateBookings();
   return useMutation({
-    mutationFn: async (input: { tour: string; guestCount: number }) =>
+    mutationFn: async (input: { tour: string; guestCount: number; couponCode?: string }) =>
       (await api<{ booking: Booking; paymentUrl: string }>("/booking", { method: "POST", body: input })).data,
     onSuccess: invalidate,
   });
@@ -63,6 +63,25 @@ export function useUpdateBookingStatus() {
   return useMutation({
     mutationFn: async ({ id, status }: { id: string; status: BookingStatus }) =>
       (await api<Booking>(`/booking/${id}/status`, { method: "PATCH", body: { status } })).data,
+    onSuccess: invalidate,
+  });
+}
+
+/** POST /payment/refund/:bookingId (admin) — refunds through SSLCommerz and cancels the booking */
+export function useRefundBooking() {
+  const invalidate = useInvalidateBookings();
+  return useMutation({
+    mutationFn: async ({ id, amount, remarks }: { id: string; amount?: number; remarks: string }) =>
+      (await api(`/payment/refund/${id}`, { method: "POST", body: { amount, remarks } })).data,
+    onSuccess: invalidate,
+  });
+}
+
+/** GET /payment/refund/:bookingId/status (admin) — asks SSLCommerz for the latest status */
+export function useRefreshRefund() {
+  const invalidate = useInvalidateBookings();
+  return useMutation({
+    mutationFn: async (id: string) => api<{ refund?: { status: string } }>(`/payment/refund/${id}/status`),
     onSuccess: invalidate,
   });
 }

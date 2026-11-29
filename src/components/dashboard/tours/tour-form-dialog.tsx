@@ -158,7 +158,7 @@ export function TourFormDialog({ open, onOpenChange, tour }: TourFormDialogProps
 
   return (
     <Dialog open={open} onOpenChange={(o) => !saving && onOpenChange(o)}>
-      <DialogContent className="max-h-[92vh] overflow-y-auto rounded-2xl sm:max-w-3xl">
+      <DialogContent className="max-h-[92vh] overflow-y-auto rounded-xl sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>{tour ? "Edit tour" : "Create a new tour"}</DialogTitle>
           <DialogDescription>Images upload to Cloudinary. Lists accept one item per line or comma-separated.</DialogDescription>

@@ -5,6 +5,8 @@ import {
   CalendarCheck,
   Compass,
   CreditCard,
+  Inbox,
+  TicketPercent,
   LayoutDashboard,
   MapPinned,
   Settings,
@@ -50,16 +52,18 @@ export const navGroups: NavGroup[] = [
   {
     label: "Operations",
     items: [
-      { title: "Transportation", url: `${DASHBOARD_BASE}/transportation`, icon: Bus, demo: true },
-      { title: "Hotels & Accommodation", url: `${DASHBOARD_BASE}/hotels`, icon: BedDouble, demo: true },
+      { title: "Transportation", url: `${DASHBOARD_BASE}/transportation`, icon: Bus },
+      { title: "Hotels & stays", url: `${DASHBOARD_BASE}/hotels`, icon: BedDouble },
       { title: "Payments", url: `${DASHBOARD_BASE}/payments`, icon: CreditCard },
-      { title: "Reviews", url: `${DASHBOARD_BASE}/reviews`, icon: Star, demo: true },
+      { title: "Reviews", url: `${DASHBOARD_BASE}/reviews`, icon: Star },
+      { title: "Inbox", url: `${DASHBOARD_BASE}/inbox`, icon: Inbox },
+      { title: "Offers", url: `${DASHBOARD_BASE}/offers`, icon: TicketPercent },
     ],
   },
   {
     label: "Insights",
     items: [
-      { title: "Reports & Analytics", url: `${DASHBOARD_BASE}/reports`, icon: BarChart3, demo: true },
+      { title: "Reports", url: `${DASHBOARD_BASE}/reports`, icon: BarChart3 },
       { title: "Settings", url: `${DASHBOARD_BASE}/settings`, icon: Settings },
     ],
   },

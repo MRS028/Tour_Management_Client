@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { CalendarDays, CreditCard, Loader2, MapPin, Ticket, Users, XCircle } from "lucide-react";
+import { CalendarDays, CreditCard, Loader2, MapPin, Star, Ticket, Users, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -9,11 +9,18 @@ import { ConfirmDialog } from "@/components/dashboard/confirm-dialog";
 import { EmptyState } from "@/components/dashboard/empty-state";
 import { BookingStatusBadge, PaymentStatusBadge } from "@/components/dashboard/booking-status";
 import { QueryError } from "@/components/public/query-state";
+import { InvoiceButton } from "@/components/invoice-button";
+import { ReviewDialog } from "@/components/reviews/review-dialog";
+import { useMyReviews } from "@/api/reviews";
 import { useInitPayment, useMyBookings, useUpdateBookingStatus } from "@/api/bookings";
 import { errorMessage } from "@/lib/api";
 import { formatBDT, formatDate } from "@/lib/format";
 import { tourImage } from "@/lib/tour";
-import type { Booking } from "@/types/api";
+import type { Booking, Review } from "@/types/api";
+
+/** Same rule as the backend: completed, or confirmed and the trip has ended. */
+const reviewable = (b: Booking) =>
+  b.status === "completed" || (b.status === "confirmed" && !!b.tour?.endDate && new Date(b.tour.endDate) < new Date());
 
 type Filter = "all" | "upcoming" | "unpaid" | "past";
 
@@ -34,6 +41,9 @@ export default function MyBookings() {
   const [filter, setFilter] = useState<Filter>("all");
   const [payingId, setPayingId] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState<Booking | null>(null);
+  const [reviewing, setReviewing] = useState<{ booking: Booking; review?: Review } | null>(null);
+  const { data: myReviews } = useMyReviews();
+  const reviewByBooking = new Map((myReviews ?? []).map((r) => [r.booking ?? "", r]));
 
   const payNow = async (booking: Booking) => {
     setPayingId(booking._id);
@@ -114,6 +124,17 @@ export default function MyBookings() {
                       <Link to={b.tour ? `/tours/${b.tour.slug}` : "#"} className="font-semibold hover:text-primary">
                         {b.tour?.title ?? "Tour no longer available"}
                       </Link>
+                      {!!b.payment?.discount && (
+                        <p className="mt-1 text-xs font-medium text-success">
+                          Saved {formatBDT(b.payment.discount)} with {b.payment.couponCode}
+                        </p>
+                      )}
+                      {b.payment?.refund && (
+                        <p className="mt-1 text-xs font-medium text-info">
+                          {b.payment.refund.status === "refunded" ? "Refunded" : "Refund in progress"}: {formatBDT(b.payment.refund.amount)}
+                          {b.payment.refund.status === "processing" && " · usually 7–10 working days"}
+                        </p>
+                      )}
                       <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
                         {b.tour?.location && (
                           <span className="flex items-center gap-1">
@@ -143,6 +164,17 @@ export default function MyBookings() {
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="tabular mr-2 text-lg font-semibold">{formatBDT(b.payment?.amount ?? (b.tour?.costFrom ?? 0) * b.guestCount)}</span>
+                      {b.payment?.status === "paid" && <InvoiceButton bookingId={b._id} />}
+                      {b.tour && reviewable(b) &&
+                        (reviewByBooking.get(b._id) ? (
+                          <Button size="sm" variant="outline" onClick={() => setReviewing({ booking: b, review: reviewByBooking.get(b._id) })}>
+                            <Star className="fill-warning text-warning" /> Your review
+                          </Button>
+                        ) : (
+                          <Button size="sm" onClick={() => setReviewing({ booking: b })}>
+                            <Star /> Write a review
+                          </Button>
+                        ))}
                       {canPay && (
                         <>
                           <Button size="sm" variant="ghost" className="text-destructive hover:text-destructive" onClick={() => setCancelling(b)}>
@@ -162,6 +194,14 @@ export default function MyBookings() {
           })}
         </div>
       )}
+
+      <ReviewDialog
+        open={!!reviewing}
+        onOpenChange={(o) => !o && setReviewing(null)}
+        tourTitle={reviewing?.booking.tour?.title ?? ""}
+        bookingId={reviewing?.booking._id}
+        review={reviewing?.review}
+      />
 
       <ConfirmDialog
         open={!!cancelling}

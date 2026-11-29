@@ -8,7 +8,6 @@ import { CompanySettings } from "@/components/dashboard/settings/company-setting
 import { NotificationSettings } from "@/components/dashboard/settings/notification-settings";
 import { BillingSettings } from "@/components/dashboard/settings/billing-settings";
 import SecuritySettings from "@/pages/account/Security";
-import { DemoBanner } from "@/components/dashboard/demo-banner";
 import { useTheme } from "@/hooks/useTheme";
 import type { Theme } from "@/providers/theme.provider";
 import { cn } from "@/lib/utils";
@@ -18,7 +17,7 @@ const TABS = [
   { value: "company", label: "Company", icon: Building2 },
   { value: "appearance", label: "Appearance", icon: Palette },
   { value: "notifications", label: "Notifications", icon: Bell },
-  { value: "billing", label: "Billing", icon: CreditCard },
+  { value: "billing", label: "Payments & invoices", icon: CreditCard },
   { value: "security", label: "Security", icon: ShieldCheck },
 ] as const;
 
@@ -30,7 +29,7 @@ function AppearanceSettings() {
     { value: "system", label: "System", preview: "bg-gradient-to-r from-slate-50 from-50% to-slate-900 to-50%" },
   ];
   return (
-    <Card className="rounded-2xl shadow-none">
+    <Card className="rounded-xl shadow-none">
       <CardHeader>
         <CardTitle>Appearance</CardTitle>
         <CardDescription>Pick how TourPro looks on this device.</CardDescription>
@@ -85,10 +84,10 @@ export default function Settings() {
         </TabsList>
         <div className="min-w-0 flex-1 lg:max-w-3xl">
           <TabsContent value="profile"><ProfileSettings /></TabsContent>
-          <TabsContent value="company"><DemoBanner feature="Company settings" /><CompanySettings /></TabsContent>
+          <TabsContent value="company"><CompanySettings /></TabsContent>
           <TabsContent value="appearance"><AppearanceSettings /></TabsContent>
-          <TabsContent value="notifications"><DemoBanner feature="Notification preferences" /><NotificationSettings /></TabsContent>
-          <TabsContent value="billing"><DemoBanner feature="Billing" /><BillingSettings /></TabsContent>
+          <TabsContent value="notifications"><NotificationSettings /></TabsContent>
+          <TabsContent value="billing"><BillingSettings /></TabsContent>
           <TabsContent value="security"><SecuritySettings /></TabsContent>
         </div>
       </Tabs>

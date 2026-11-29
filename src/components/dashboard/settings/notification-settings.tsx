@@ -1,69 +1,91 @@
-import { useState } from "react";
+import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
+import { useNotificationPrefs, useSaveNotificationPrefs } from "@/api/settings";
+import { errorMessage } from "@/lib/api";
+import type { NotificationType } from "@/types/api";
 
-const GROUPS = [
+/** What each notification type means, grouped the way an operator thinks about them. */
+const GROUPS: { title: string; items: { type: NotificationType; label: string; hint: string }[] }[] = [
   {
-    title: "Bookings",
+    title: "Bookings & payments",
     items: [
-      { id: "new-booking", label: "New booking", description: "When a customer books any tour.", on: true },
-      { id: "cancellation", label: "Cancellations", description: "When a booking is cancelled or refunded.", on: true },
-      { id: "low-seats", label: "Low availability", description: "When a departure has fewer than 3 seats left.", on: false },
+      { type: "booking_created", label: "New bookings", hint: "A traveler books a tour (before paying)." },
+      { type: "booking_paid", label: "Payments received", hint: "A booking is paid through SSLCommerz." },
+      { type: "booking_cancelled", label: "Cancellations", hint: "A booking is cancelled by a traveler or the team." },
+      { type: "booking_payment_failed", label: "Failed payments", hint: "A payment attempt fails or is cancelled." },
+      { type: "booking_refunded", label: "Refunds", hint: "A refund is started." },
     ],
   },
   {
-    title: "Payments",
+    title: "Customers",
     items: [
-      { id: "payment", label: "Payment received", description: "Every successful payment.", on: false },
-      { id: "failed", label: "Failed payments", description: "When a payment attempt fails.", on: true },
+      { type: "user_registered", label: "New accounts", hint: "Someone signs up." },
+      { type: "review_created", label: "Reviews", hint: "A traveler leaves a review." },
+      { type: "inquiry_created", label: "Contact messages", hint: "A message arrives from the contact form or the AI assistant." },
     ],
   },
   {
-    title: "Reviews",
+    title: "About your own trips",
     items: [
-      { id: "review", label: "New review", description: "When a guest leaves a review.", on: true },
-      { id: "low-rating", label: "Low ratings only", description: "Only reviews of 3 stars or less.", on: false },
+      { type: "booking_confirmed", label: "Booking confirmed", hint: "When the team confirms one of your bookings." },
+      { type: "booking_completed", label: "Trip completed", hint: "The reminder to review a trip you took." },
+      { type: "guide_assigned", label: "Guide assignments", hint: "For guides: a tour is assigned to you." },
     ],
   },
 ];
 
+/** In-app and live notifications for the signed-in user; saved on the server and enforced when sending. */
 export function NotificationSettings() {
-  const [state, setState] = useState<Record<string, boolean>>(() =>
-    Object.fromEntries(GROUPS.flatMap((g) => g.items.map((i) => [i.id, i.on]))),
-  );
+  const { data, isLoading } = useNotificationPrefs();
+  const save = useSaveNotificationPrefs();
+  const muted = new Set(data?.muted ?? []);
+
+  const toggle = async (type: NotificationType, on: boolean) => {
+    const next = new Set(muted);
+    if (on) next.delete(type);
+    else next.add(type);
+    try {
+      await save.mutateAsync([...next]);
+      toast.success(on ? "Notifications on" : "Notifications off");
+    } catch (e) {
+      toast.error(errorMessage(e));
+    }
+  };
 
   return (
-    <Card className="rounded-2xl shadow-none">
+    <Card className="rounded-xl shadow-none">
       <CardHeader>
-        <CardTitle>Notifications</CardTitle>
-        <CardDescription>Choose what you hear about. Changes save automatically.</CardDescription>
+        <CardTitle className="flex items-center gap-2">Notifications {save.isPending && <Loader2 className="size-4 animate-spin text-muted-foreground" />}</CardTitle>
+        <CardDescription>Choose what appears in your notification bell. Emails to travelers about their own bookings are always sent.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
-        {GROUPS.map((group, gi) => (
-          <div key={group.title} className="space-y-4">
-            {gi > 0 && <Separator />}
-            <h4 className="text-sm font-medium">{group.title}</h4>
-            {group.items.map((item) => (
-              <div key={item.id} className="flex items-center justify-between gap-4">
-                <div className="space-y-0.5">
-                  <Label htmlFor={item.id}>{item.label}</Label>
-                  <p className="text-sm text-muted-foreground">{item.description}</p>
-                </div>
-                <Switch
-                  id={item.id}
-                  checked={state[item.id]}
-                  onCheckedChange={(on) => {
-                    setState((s) => ({ ...s, [item.id]: on }));
-                    toast.success(`${item.label} ${on ? "enabled" : "disabled"}`);
-                  }}
-                />
-              </div>
-            ))}
-          </div>
-        ))}
+        {isLoading ? (
+          <Skeleton className="h-64 rounded-lg" />
+        ) : (
+          GROUPS.map((g) => (
+            <section key={g.title}>
+              <h3 className="mb-2 text-sm font-semibold">{g.title}</h3>
+              <ul className="divide-y rounded-lg border">
+                {g.items
+                  .filter((i) => !data || data.types.includes(i.type))
+                  .map((i) => (
+                    <li key={i.type}>
+                      <label className="flex cursor-pointer items-center justify-between gap-4 px-4 py-3">
+                        <span>
+                          <span className="block text-sm font-medium">{i.label}</span>
+                          <span className="block text-xs text-muted-foreground">{i.hint}</span>
+                        </span>
+                        <Switch checked={!muted.has(i.type)} disabled={save.isPending} onCheckedChange={(on) => toggle(i.type, on)} aria-label={i.label} />
+                      </label>
+                    </li>
+                  ))}
+              </ul>
+            </section>
+          ))
+        )}
       </CardContent>
     </Card>
   );

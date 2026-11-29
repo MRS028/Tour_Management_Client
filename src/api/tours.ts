@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, toFormData } from "@/lib/api";
-import type { ListParams, Paginated, Tour, TourType } from "@/types/api";
+import type { GuideTour, ListParams, Paginated, Tour, TourType } from "@/types/api";
 
 export const tourKeys = {
   all: ["tours"] as const,
@@ -31,6 +31,23 @@ export function useTour(slug?: string) {
     queryFn: async () => (await api<Tour>(`/tour/${slug}`)).data,
     enabled: !!slug,
     retry: (count, error) => (error as { status?: number }).status !== 404 && count < 2,
+  });
+}
+
+/** GET /tour/guide/my-tours — tours the signed-in guide leads, with travelers */
+export function useMyGuideTours() {
+  return useQuery({
+    queryKey: [...tourKeys.all, "guide", "mine"],
+    queryFn: async () => (await api<GuideTour[]>("/tour/guide/my-tours")).data,
+  });
+}
+
+/** PUT /tour/:id/guides (admin) */
+export function useSetTourGuides() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, guides }: { id: string; guides: string[] }) => (await api<Tour>(`/tour/${id}/guides`, { method: "PUT", body: { guides } })).data,
+    onSuccess: () => qc.invalidateQueries({ queryKey: tourKeys.all }),
   });
 }
 

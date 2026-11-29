@@ -19,7 +19,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ModeToggle } from "@/components/layout/ModeToggler";
-import { NotificationsMenu } from "./notifications-menu";
+import { NotificationBell } from "@/components/notification-bell";
 import { CommandMenu } from "./command-menu";
 import { UserMenuItems } from "./nav-user";
 import { DASHBOARD_BASE, findNavItem } from "@/config/navigation";
@@ -91,7 +91,7 @@ export function SiteHeader() {
           <Search />
         </Button>
 
-        <NotificationsMenu />
+        <NotificationBell />
         <ModeToggle variant="ghost" />
 
         <DropdownMenu>

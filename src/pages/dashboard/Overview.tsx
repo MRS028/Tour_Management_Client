@@ -53,7 +53,7 @@ export default function Overview() {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {isLoading || !stats ? (
-          Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-32 rounded-2xl" />)
+          Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-32 rounded-xl" />)
         ) : (
           <>
             <StatCard label="Total revenue" value={formatBDT(stats.revenue.total)} icon={Wallet} change={stats.revenue.growth} comparison={`${formatBDT(stats.revenue.thisMonth)} this month`} />
@@ -65,7 +65,7 @@ export default function Overview() {
       </div>
 
       <div className="grid gap-4 xl:grid-cols-3">
-        <Card className="rounded-2xl shadow-none xl:col-span-2">
+        <Card className="rounded-xl shadow-none xl:col-span-2">
           <CardHeader>
             <CardTitle>Revenue</CardTitle>
             <CardDescription>Paid bookings, last 12 months</CardDescription>
@@ -95,7 +95,7 @@ export default function Overview() {
           </CardContent>
         </Card>
 
-        <Card className="rounded-2xl shadow-none">
+        <Card className="rounded-xl shadow-none">
           <CardHeader>
             <CardTitle>Booking status</CardTitle>
             <CardDescription>All bookings by current status</CardDescription>
@@ -133,7 +133,7 @@ export default function Overview() {
       </div>
 
       <div className="grid gap-4 xl:grid-cols-3">
-        <Card className="rounded-2xl shadow-none">
+        <Card className="rounded-xl shadow-none">
           <CardHeader>
             <CardTitle>Bookings per month</CardTitle>
             <CardDescription>New bookings created</CardDescription>
@@ -155,7 +155,7 @@ export default function Overview() {
           </CardContent>
         </Card>
 
-        <Card className="rounded-2xl shadow-none xl:col-span-2">
+        <Card className="rounded-xl shadow-none xl:col-span-2">
           <CardHeader>
             <CardTitle>Top tours</CardTitle>
             <CardDescription>By number of bookings</CardDescription>
@@ -192,7 +192,7 @@ export default function Overview() {
         </Card>
       </div>
 
-      <Card className="gap-4 rounded-2xl shadow-none">
+      <Card className="gap-4 rounded-xl shadow-none">
         <CardHeader>
           <CardTitle>Recent bookings</CardTitle>
           <CardAction>

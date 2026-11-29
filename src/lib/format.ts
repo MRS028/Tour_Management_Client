@@ -1,5 +1,3 @@
-/** "Today" for the mock data set, so dates in the demo always look current. */
-export const MOCK_TODAY = "2026-11-29";
 
 /** All money in the app is Bangladeshi Taka, matching the backend (SSLCommerz, BDT). */
 export const CURRENCY_SYMBOL = "৳";

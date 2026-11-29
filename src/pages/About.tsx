@@ -6,6 +6,7 @@ import { Container, SectionHeading } from "@/components/public/section-heading";
 import { PageHero } from "@/components/public/page-hero";
 import { photo, PHOTOS } from "@/data/images";
 import { initials } from "@/lib/format";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 const stats = [
   { value: "2016", label: "Founded in Dhaka" },
@@ -29,10 +30,10 @@ const team = [
 ];
 
 const About = () => {
+  usePageMeta({ title: "About us", description: "Meet TourPro — a Bangladeshi team of local guides and travel planners running small-group tours across the country." });
   return (
     <>
       <PageHero
-        eyebrow="About TourPro"
         title="We help people fall in love with Bangladesh"
         description="A Dhaka-based team of travelers, guides and planners building the trips we always wanted to take."
         image={photo(PHOTOS.lakeBoat, 1800)}
@@ -40,13 +41,12 @@ const About = () => {
 
       <Container className="grid items-center gap-12 py-16 md:py-24 lg:grid-cols-2">
         <div className="grid grid-cols-2 gap-4">
-          <img src={photo(PHOTOS.forestBridge, 700)} alt="Forest walkway" loading="lazy" className="aspect-[3/4] w-full rounded-3xl object-cover" />
-          <img src={photo(PHOTOS.coconutBeach, 700)} alt="Island beach" loading="lazy" className="mt-10 aspect-[3/4] w-full rounded-3xl object-cover" />
+          <img src={photo(PHOTOS.forestBridge, 700)} alt="Forest walkway" loading="lazy" className="aspect-[3/4] w-full rounded-xl object-cover" />
+          <img src={photo(PHOTOS.coconutBeach, 700)} alt="Island beach" loading="lazy" className="mt-10 aspect-[3/4] w-full rounded-xl object-cover" />
         </div>
         <div>
           <SectionHeading
             className="mb-6"
-            eyebrow="Our story"
             title="From weekend trips with friends to a team of forty"
           />
           <div className="space-y-4 text-pretty text-muted-foreground">
@@ -79,7 +79,7 @@ const About = () => {
       </section>
 
       <Container className="py-16 md:py-24">
-        <SectionHeading align="center" eyebrow="What we believe" title="The way we travel" />
+        <SectionHeading align="center" title="The way we travel" />
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {values.map((v) => (
             <div key={v.title} className="rounded-2xl border bg-card p-6">
@@ -95,7 +95,7 @@ const About = () => {
 
       <section className="bg-muted/40 py-16 md:py-24">
         <Container>
-          <SectionHeading align="center" eyebrow="The team" title="The people behind your trip" />
+          <SectionHeading align="center" title="The people behind your trip" />
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {team.map((m) => (
               <div key={m.name} className="rounded-2xl border bg-card p-6 text-center">

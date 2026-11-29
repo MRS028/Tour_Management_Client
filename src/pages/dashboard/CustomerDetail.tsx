@@ -20,7 +20,7 @@ export default function CustomerDetail() {
   const bookings = useAllBookings({ user: id, limit: 200, sort: "-createdAt" });
   const user = users.data?.data[0];
 
-  if (users.isLoading) return <Skeleton className="h-72 rounded-2xl" />;
+  if (users.isLoading) return <Skeleton className="h-72 rounded-xl" />;
   if (users.isError) return <QueryError error={users.error} onRetry={() => users.refetch()} />;
   if (!user) {
     return (
@@ -47,7 +47,7 @@ export default function CustomerDetail() {
         </Link>
       </Button>
 
-      <Card className="mb-6 gap-0 overflow-hidden rounded-2xl py-0 shadow-none">
+      <Card className="mb-6 gap-0 overflow-hidden rounded-xl py-0 shadow-none">
         <div className="h-20 bg-gradient-to-r from-primary/15 via-brand-accent/10 to-transparent" />
         <div className="flex flex-col gap-4 px-6 pb-6 sm:flex-row sm:items-end">
           <Avatar className="-mt-10 size-20 border-4 border-card shadow-sm">
@@ -79,7 +79,7 @@ export default function CustomerDetail() {
       </Card>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <Card className="rounded-2xl shadow-none">
+        <Card className="rounded-xl shadow-none">
           <CardHeader>
             <CardTitle>Contact</CardTitle>
           </CardHeader>
@@ -100,7 +100,7 @@ export default function CustomerDetail() {
           </CardContent>
         </Card>
 
-        <Card className="gap-4 rounded-2xl shadow-none lg:col-span-2">
+        <Card className="gap-4 rounded-xl shadow-none lg:col-span-2">
           <CardHeader>
             <CardTitle>Booking history</CardTitle>
             <CardDescription>All bookings made by this user</CardDescription>

@@ -22,17 +22,15 @@ export function StatCard({ label, value, icon: Icon, change, comparison = "vs la
   const positive = lowerIsBetter ? !up : up;
 
   return (
-    <Card className={cn("gap-0 rounded-2xl py-5 shadow-none transition-colors hover:border-primary/30", className)}>
+    <Card className={cn("gap-0 rounded-xl py-5 shadow-none", className)}>
       <CardContent className="px-5">
-        <div className="flex items-start justify-between">
-          <span className="text-sm font-medium text-muted-foreground">{label}</span>
-          <span className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            <Icon className="size-4.5" />
-          </span>
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Icon className="size-4 text-primary" />
+          <span className="font-medium">{label}</span>
         </div>
         <div className="mt-3 flex items-end justify-between gap-3">
           <div className="min-w-0">
-            <div className="tabular truncate text-2xl font-semibold tracking-tight lg:text-[1.65rem]">{value}</div>
+            <div className="tabular truncate font-display text-[2rem] leading-tight">{value}</div>
             {change !== undefined && (
               <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs">
                 <span

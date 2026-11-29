@@ -56,7 +56,7 @@ export function DestinationFormDialog({ open, onOpenChange, division }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={(o) => !save.isPending && onOpenChange(o)}>
-      <DialogContent className="rounded-2xl sm:max-w-lg">
+      <DialogContent className="rounded-xl sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{division ? "Edit division" : "Add division"}</DialogTitle>
           <DialogDescription>Divisions group your tours on the website and in filters.</DialogDescription>

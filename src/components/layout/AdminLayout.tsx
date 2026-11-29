@@ -5,10 +5,13 @@ import { AppSidebar } from "@/components/dashboard/app-sidebar";
 import { SiteHeader } from "@/components/dashboard/site-header";
 import { PageSkeleton } from "@/components/dashboard/page-skeleton";
 import { RequireAuth } from "@/components/auth/require-auth";
+import { usePageMeta } from "@/hooks/usePageMeta";
+import { findNavItem } from "@/config/navigation";
 
 /** Dashboard shell: collapsible sidebar + sticky header + routed page. Admins only. */
 export default function AdminLayout() {
   const { pathname } = useLocation();
+  usePageMeta({ title: `${findNavItem(pathname)?.title ?? "Dashboard"} · Admin`, noindex: true });
 
   return (
     <RequireAuth roles={["ADMIN", "SUPER_ADMIN"]}>

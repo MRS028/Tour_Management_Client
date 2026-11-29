@@ -3,7 +3,7 @@ import { useLocation } from "react-router";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Clock, Mail, MapPin, Phone, Send } from "lucide-react";
+import { Clock, Loader2, Mail, MapPin, Phone, Send } from "lucide-react";
 import { toast } from "sonner";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
@@ -14,8 +14,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Container, SectionHeading } from "@/components/public/section-heading";
 import { PageHero } from "@/components/public/page-hero";
 import { photo, PHOTOS } from "@/data/images";
+import { useAuth } from "@/hooks/useAuth";
+import { usePublicCompany } from "@/api/settings";
+import { api, errorMessage } from "@/lib/api";
+import { INQUIRY_TOPICS } from "@/types/api";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
-const TOPICS = ["Plan a new trip", "Existing booking", "Group or corporate tour", "Partnership", "Something else"] as const;
+const TOPICS = INQUIRY_TOPICS;
 
 const contactSchema = z.object({
   name: z.string().trim().min(2, "Enter your name"),
@@ -26,12 +31,6 @@ const contactSchema = z.object({
 
 type ContactValues = z.infer<typeof contactSchema>;
 
-const channels = [
-  { icon: Phone, title: "Call us", lines: ["+880 1700 000 000", "+880 2 0000 0000"] },
-  { icon: Mail, title: "Email", lines: ["hello@tourpro.app", "bookings@tourpro.app"] },
-  { icon: MapPin, title: "Visit", lines: ["House 12, Road 5, Gulshan", "Dhaka 1212, Bangladesh"] },
-  { icon: Clock, title: "Office hours", lines: ["Sat – Thu, 10am – 7pm", "24/7 on-trip support"] },
-];
 
 const faqs = [
   { q: "How do I pay for a tour?", a: "After you book, we send a secure SSLCommerz payment link. You can pay with bKash, Nagad, Rocket, or any Visa/Mastercard. Your booking is confirmed instantly after payment." },
@@ -42,9 +41,24 @@ const faqs = [
 ];
 
 export default function Contact() {
+  usePageMeta({ title: "Contact us", description: "Questions about a trip, a booking or a group tour? Message TourPro — we reply within one business day." });
   const { hash } = useLocation();
+  // contact details come from Settings → Company
+  const { data: company } = usePublicCompany();
+  const channels = [
+    { icon: Phone, title: "Call us", lines: [company?.phone ?? "…"] },
+    { icon: Mail, title: "Email", lines: [company?.email ?? "…"] },
+    { icon: MapPin, title: "Visit", lines: [company?.address ?? "…"] },
+    { icon: Clock, title: "Office hours", lines: [company?.supportHours ?? "…", "On-trip support from your guide"] },
+  ];
   const faqRef = useRef<HTMLElement>(null);
+  const { user } = useAuth();
   const form = useForm<ContactValues>({ resolver: zodResolver(contactSchema), defaultValues: { name: "", email: "", message: "" } });
+
+  // signed-in travelers don't need to type their details again
+  useEffect(() => {
+    if (user && !form.getValues("email")) form.reset({ ...form.getValues(), name: user.name, email: user.email });
+  }, [user, form]);
 
   // support /contact#faq links from the footer
   useEffect(() => {
@@ -57,7 +71,6 @@ export default function Contact() {
   return (
     <>
       <PageHero
-        eyebrow="Contact"
         title="We'd love to help plan your trip"
         description="Questions about a tour, a booking or a custom group trip? Our team usually replies within a few hours."
         image={photo(PHOTOS.coconutBeach, 1800)}
@@ -79,15 +92,20 @@ export default function Contact() {
         </div>
 
         <div className="mt-12 grid gap-10 lg:grid-cols-[1.2fr_1fr]">
-          <div className="rounded-3xl border bg-card p-6 md:p-8">
+          <div className="rounded-xl border bg-card p-6 md:p-8">
             <h2 className="text-2xl font-semibold tracking-tight">Send us a message</h2>
             <p className="mt-1 text-sm text-muted-foreground">Fill in the form and we'll get back to you within one business day.</p>
             <Form {...form}>
               <form
                 className="mt-6 grid items-start gap-4 sm:grid-cols-2"
-                onSubmit={form.handleSubmit((v) => {
-                  toast.success("Message sent!", { description: `Thanks ${v.name.split(" ")[0]}, we'll reply to ${v.email} soon.` });
-                  form.reset({ name: "", email: "", message: "" });
+                onSubmit={form.handleSubmit(async (v) => {
+                  try {
+                    await api("/inquiry", { method: "POST", body: v });
+                    toast.success("Message sent!", { description: `Thanks ${v.name.split(" ")[0]}, we'll reply to ${v.email} within one business day.` });
+                    form.reset({ name: user?.name ?? "", email: user?.email ?? "", message: "" });
+                  } catch (e) {
+                    toast.error("Couldn't send your message", { description: errorMessage(e) });
+                  }
                 })}
               >
                 <FormField control={form.control} name="name" render={({ field }) => (
@@ -125,15 +143,15 @@ export default function Contact() {
                     <FormMessage />
                   </FormItem>
                 )} />
-                <Button type="submit" size="lg" className="sm:col-span-2 sm:justify-self-start">
-                  <Send /> Send message
+                <Button type="submit" size="lg" className="sm:col-span-2 sm:justify-self-start" disabled={form.formState.isSubmitting}>
+                  {form.formState.isSubmitting ? <Loader2 className="animate-spin" /> : <Send />} Send message
                 </Button>
               </form>
             </Form>
           </div>
 
           <section ref={faqRef} id="faq" className="scroll-mt-24">
-            <SectionHeading className="mb-4" eyebrow="FAQ" title="Common questions" />
+            <SectionHeading className="mb-4" title="Common questions" />
             <Accordion type="single" collapsible defaultValue="item-0" className="rounded-2xl border bg-card px-5">
               {faqs.map((f, i) => (
                 <AccordionItem key={f.q} value={`item-${i}`}>

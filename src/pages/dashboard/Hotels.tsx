@@ -1,178 +1,173 @@
-import { useState } from "react";
-import { BedDouble, Car, Coffee, Dumbbell, MapPin, MoreHorizontal, Plus, Sparkles, Star, Waves, Wifi, type LucideIcon } from "lucide-react";
+import { useEffect, useState } from "react";
+import { BedDouble, Building2, CalendarClock, MapPin, MoreHorizontal, Pause, Pencil, Phone, Play, Plus, Star, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Progress } from "@/components/ui/progress";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/dashboard/page-header";
-import { DemoBanner } from "@/components/dashboard/demo-banner";
+import { StatCard } from "@/components/dashboard/stat-card";
 import { SearchInput } from "@/components/dashboard/search-input";
-import { StatusBadge } from "@/components/dashboard/status-badge";
 import { EmptyState } from "@/components/dashboard/empty-state";
-import { hotels as initialHotels, type Hotel } from "@/data/operations";
-import { formatCurrency, formatDate } from "@/lib/format";
-
-const AMENITY: Record<Hotel["amenities"][number], { icon: LucideIcon; label: string }> = {
-  wifi: { icon: Wifi, label: "Free Wi-Fi" },
-  pool: { icon: Waves, label: "Pool" },
-  spa: { icon: Sparkles, label: "Spa" },
-  breakfast: { icon: Coffee, label: "Breakfast included" },
-  parking: { icon: Car, label: "Parking" },
-  gym: { icon: Dumbbell, label: "Fitness center" },
-};
-
-function HotelCard({ hotel: h, onToggle }: { hotel: Hotel; onToggle: () => void }) {
-  const occupancy = Math.round((h.roomsBooked / h.roomsTotal) * 100);
-  return (
-    <Card className="group gap-0 overflow-hidden rounded-2xl py-0 shadow-none transition-all hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5">
-      <div className="relative aspect-[16/10] overflow-hidden bg-muted">
-        <img src={h.image} alt={h.name} loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-105" />
-        <div className="absolute inset-x-0 top-0 flex items-start justify-between p-3">
-          <StatusBadge status={h.status} className="border-transparent bg-background/90 backdrop-blur" />
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button size="icon-sm" variant="ghost" className="bg-background/80 backdrop-blur hover:bg-background" aria-label="Hotel actions">
-                <MoreHorizontal />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={() => toast.success("Allotment request sent", { description: h.name })}>Request more rooms</DropdownMenuItem>
-              <DropdownMenuItem onClick={onToggle}>{h.status === "Active" ? "Pause partnership" : "Resume partnership"}</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      </div>
-      <div className="p-4">
-        <div className="flex items-center gap-0.5">
-          {Array.from({ length: h.stars }).map((_, i) => (
-            <Star key={i} className="size-3 fill-warning text-warning" />
-          ))}
-        </div>
-        <h3 className="mt-1.5 font-semibold">{h.name}</h3>
-        <div className="mt-0.5 flex items-center gap-1 text-sm text-muted-foreground">
-          <MapPin className="size-3.5" /> {h.destination}, {h.country}
-        </div>
-
-        <div className="mt-3 flex gap-1.5">
-          {h.amenities.map((a) => {
-            const { icon: Icon, label } = AMENITY[a];
-            return (
-              <Tooltip key={a}>
-                <TooltipTrigger asChild>
-                  <span className="flex size-7 items-center justify-center rounded-md bg-muted text-muted-foreground">
-                    <Icon className="size-3.5" />
-                  </span>
-                </TooltipTrigger>
-                <TooltipContent>{label}</TooltipContent>
-              </Tooltip>
-            );
-          })}
-        </div>
-
-        <div className="mt-4 space-y-1.5">
-          <div className="flex justify-between text-xs">
-            <span className="flex items-center gap-1 text-muted-foreground">
-              <BedDouble className="size-3.5" /> Allotment
-            </span>
-            <span className="font-medium">
-              {h.roomsBooked}/{h.roomsTotal} rooms · {occupancy}%
-            </span>
-          </div>
-          <Progress value={occupancy} className="h-1.5" />
-        </div>
-
-        <div className="mt-4 flex items-end justify-between border-t pt-3">
-          <div>
-            <span className="tabular text-lg font-semibold">{formatCurrency(h.pricePerNight)}</span>
-            <span className="text-xs text-muted-foreground"> /night</span>
-          </div>
-          <div className="text-right text-xs text-muted-foreground">
-            <div className="flex items-center justify-end gap-1 font-medium text-foreground">
-              <Star className="size-3 fill-warning text-warning" /> {h.rating} ({h.reviews.toLocaleString()})
-            </div>
-            Contract to {formatDate(h.contractEnds)}
-          </div>
-        </div>
-      </div>
-    </Card>
-  );
-}
+import { ConfirmDialog } from "@/components/dashboard/confirm-dialog";
+import { QueryError } from "@/components/public/query-state";
+import { HotelDialog } from "@/components/dashboard/operations/hotel-dialog";
+import { useDeleteHotel, useHotels, useSaveHotel } from "@/api/operations";
+import { useDivisions } from "@/api/divisions";
+import { errorMessage } from "@/lib/api";
+import { formatBDT, formatDate } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import type { Hotel } from "@/types/api";
 
 export default function Hotels() {
-  const [items, setItems] = useState(initialHotels);
   const [query, setQuery] = useState("");
-  const [stars, setStars] = useState("all");
-  const [destination, setDestination] = useState("all");
+  const [search, setSearch] = useState("");
+  const [division, setDivision] = useState("all");
+  const [status, setStatus] = useState("all");
+  const [editing, setEditing] = useState<Hotel | undefined>();
+  const [formOpen, setFormOpen] = useState(false);
+  const [deleting, setDeleting] = useState<Hotel | null>(null);
 
-  const filtered = items
-    .filter((h) => stars === "all" || h.stars === Number(stars))
-    .filter((h) => destination === "all" || h.destination === destination)
-    .filter((h) => !query.trim() || `${h.name} ${h.destination}`.toLowerCase().includes(query.trim().toLowerCase()));
+  useEffect(() => {
+    const t = window.setTimeout(() => setSearch(query.trim()), 300);
+    return () => window.clearTimeout(t);
+  }, [query]);
 
-  const toggle = (h: Hotel) => {
-    const status = h.status === "Active" ? "Paused" : "Active";
-    setItems((prev) => prev.map((x) => (x.id === h.id ? { ...x, status } : x)));
-    toast.success(`${h.name} ${status === "Paused" ? "paused" : "resumed"}`);
+  const { data: divisions } = useDivisions();
+  const hotels = useHotels({ searchTerm: search || undefined, division: division === "all" ? undefined : division, status: status === "all" ? undefined : status });
+  const save = useSaveHotel();
+  const remove = useDeleteHotel();
+  const stats = hotels.data?.stats;
+
+  const open = (h?: Hotel) => {
+    setEditing(h);
+    setFormOpen(true);
+  };
+  const toggleStatus = async (h: Hotel) => {
+    const next = h.status === "active" ? "paused" : "active";
+    try {
+      await save.mutateAsync({ id: h._id, status: next });
+      toast.success(next === "paused" ? `${h.name} paused — hidden from tour pages` : `${h.name} is active again`);
+    } catch (e) {
+      toast.error(errorMessage(e));
+    }
   };
 
   return (
     <>
-      <DemoBanner feature="Hotel partner management" />
       <PageHeader
-        title="Hotels & Accommodation"
-        description={`${items.length} partner properties · ${items.reduce((s, h) => s + h.roomsTotal, 0)} contracted rooms`}
-        actions={
-          <Button onClick={() => toast.info("Partner onboarding link copied", { description: "Send it to the hotel's sales team." })}>
-            <Plus /> Add partner hotel
-          </Button>
-        }
+        title="Hotels & stays"
+        description="Partner hotels, the rooms they hold for us and the tours that use them."
+        actions={<Button onClick={() => open()}><Plus /> Add hotel</Button>}
       />
 
-      <div className="mb-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <Tabs value={stars} onValueChange={setStars}>
-          <TabsList>
-            <TabsTrigger value="all" className="px-3">All</TabsTrigger>
-            <TabsTrigger value="5" className="px-3">5 star</TabsTrigger>
-            <TabsTrigger value="4" className="px-3">4 star</TabsTrigger>
-            <TabsTrigger value="3" className="px-3">3 star</TabsTrigger>
-          </TabsList>
-        </Tabs>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <SearchInput value={query} onChange={setQuery} placeholder="Search hotels" />
-          <Select value={destination} onValueChange={setDestination}>
-            <SelectTrigger className="w-full bg-card sm:w-44">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All destinations</SelectItem>
-              {Array.from(new Set(items.map((h) => h.destination))).map((d) => (
-                <SelectItem key={d} value={d}>
-                  {d}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="Partner hotels" value={stats ? String(stats.total) : "—"} icon={Building2} />
+        <StatCard label="Active" value={stats ? String(stats.active) : "—"} icon={Play} />
+        <StatCard label="Rooms held for us" value={stats ? String(stats.rooms) : "—"} icon={BedDouble} />
+        <StatCard label="Contracts ending in 60 days" value={stats ? String(stats.expiringSoon) : "—"} icon={CalendarClock} />
       </div>
 
-      {filtered.length === 0 ? (
-        <EmptyState title="No hotels found" />
+      <div className="mb-4 flex flex-col gap-2 sm:flex-row">
+        <SearchInput value={query} onChange={setQuery} placeholder="Search name, area or contact" />
+        <Select value={division} onValueChange={setDivision}>
+          <SelectTrigger className="w-full bg-card sm:w-44"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All divisions</SelectItem>
+            {divisions?.data.map((d) => <SelectItem key={d._id} value={d._id}>{d.name}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        <Select value={status} onValueChange={setStatus}>
+          <SelectTrigger className="w-full bg-card sm:w-36"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Any status</SelectItem>
+            <SelectItem value="active">Active</SelectItem>
+            <SelectItem value="paused">Paused</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      {hotels.isError ? (
+        <QueryError error={hotels.error} onRetry={() => hotels.refetch()} />
+      ) : hotels.isLoading ? (
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-56 rounded-xl" />)}</div>
+      ) : !hotels.data?.items.length ? (
+        <EmptyState icon={Building2} title="No hotels" description={search || division !== "all" || status !== "all" ? "Nothing matches these filters." : "Add the hotels your tours stay at."} action={<Button onClick={() => open()}><Plus /> Add hotel</Button>} />
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-          {filtered.map((h) => (
-            <HotelCard key={h.id} hotel={h} onToggle={() => toggle(h)} />
-          ))}
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {hotels.data.items.map((h) => {
+            const ends = h.contractEndsAt ? new Date(h.contractEndsAt).getTime() - Date.now() : null;
+            const ending = ends !== null && ends < 60 * 864e5;
+            return (
+              <Card key={h._id} className={cn("gap-0 rounded-xl p-5 shadow-none", h.status === "paused" && "opacity-70")}>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-0.5" aria-label={`${h.stars} stars`}>
+                      {Array.from({ length: h.stars }).map((_, i) => <Star key={i} className="size-3.5 fill-warning text-warning" />)}
+                    </div>
+                    <h3 className="mt-1.5 truncate font-display text-xl leading-tight">{h.name}</h3>
+                    <p className="mt-1 flex items-center gap-1 truncate text-sm text-muted-foreground"><MapPin className="size-3.5 shrink-0" /> {h.location}, {h.division?.name}</p>
+                  </div>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon-sm" aria-label={`Actions for ${h.name}`}><MoreHorizontal /></Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-44">
+                      <DropdownMenuItem onClick={() => open(h)}><Pencil /> Edit</DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => toggleStatus(h)}>{h.status === "active" ? <><Pause /> Pause</> : <><Play /> Make active</>}</DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem variant="destructive" onClick={() => setDeleting(h)}><Trash2 /> Delete</DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+
+                <dl className="mt-4 grid grid-cols-2 gap-3 border-y py-3 text-sm">
+                  <div><dt className="text-xs text-muted-foreground">Rate per night</dt><dd className="tabular font-medium">{formatBDT(h.ratePerNight)}</dd></div>
+                  <div><dt className="text-xs text-muted-foreground">Rooms held</dt><dd className="tabular font-medium">{h.roomsContracted}</dd></div>
+                </dl>
+
+                <p className="mt-3 line-clamp-2 text-sm text-muted-foreground">{h.tours.length ? `Used by ${h.tours.map((t) => t.title).join(", ")}` : "Not linked to a tour yet"}</p>
+                {!!h.amenities.length && (
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {h.amenities.slice(0, 4).map((a) => <span key={a} className="rounded-full bg-muted px-2 py-0.5 text-xs">{a}</span>)}
+                  </div>
+                )}
+
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className={cn(ending ? "font-medium text-warning" : "text-muted-foreground")}>
+                    {h.contractEndsAt ? `Contract ${ends! < 0 ? "ended" : "ends"} ${formatDate(h.contractEndsAt)}` : "No contract date"}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    {h.status === "paused" && <Badge variant="outline" className="rounded-full">Paused</Badge>}
+                    {h.contactPhone && <a href={`tel:${h.contactPhone}`} className="flex items-center gap-1 text-muted-foreground hover:text-primary"><Phone className="size-3" /> {h.contactName ?? "Call"}</a>}
+                  </div>
+                </div>
+              </Card>
+            );
+          })}
         </div>
       )}
+
+      <HotelDialog open={formOpen} hotel={editing} onOpenChange={setFormOpen} />
+      <ConfirmDialog
+        open={!!deleting}
+        onOpenChange={(o) => !o && setDeleting(null)}
+        title={`Delete ${deleting?.name}?`}
+        description="It will be removed from your partners and no longer shown on tour pages. Pausing it keeps the record."
+        confirmLabel="Delete hotel"
+        onConfirm={async () => {
+          if (!deleting) return;
+          try {
+            await remove.mutateAsync(deleting._id);
+            toast.success("Hotel deleted");
+          } catch (e) {
+            toast.error(errorMessage(e));
+          }
+          setDeleting(null);
+        }}
+      />
     </>
   );
 }

@@ -68,6 +68,16 @@ export interface Tour {
   tourPlan?: string[];
   maxGuest?: number;
   minAge?: number;
+  ratingAvg?: number;
+  ratingCount?: number;
+  /** only on the single-tour endpoint */
+  seatsBooked?: number;
+  seatsLeft?: number | null;
+  /** populated: users with the GUIDE role leading this tour */
+  guides?: Pick<User, "_id" | "name" | "picture">[];
+  /** only on the single-tour endpoint: partner hotels and vehicle types */
+  stays?: { _id: string; name: string; stars: number; location: string; image?: string; amenities?: string[] }[];
+  transport?: string[];
   /** populated by the API */
   division: Pick<Division, "_id" | "name" | "slug" | "thumbnail">;
   tourType: Pick<TourType, "_id" | "name">;
@@ -87,6 +97,10 @@ export interface Payment {
   status: PaymentStatus;
   amount: number;
   invoiceUrl?: string;
+  originalAmount?: number;
+  discount?: number;
+  couponCode?: string;
+  refund?: { amount: number; status: "processing" | "refunded" | "cancelled"; requestedAt: string; refundedOn?: string; remarks?: string };
   createdAt?: string;
   updatedAt?: string;
 }
@@ -114,3 +128,161 @@ export interface Stats {
 
 /** Query params accepted by the backend QueryBuilder. */
 export type ListParams = Record<string, string | number | undefined>;
+
+export type NotificationType =
+  | "booking_created"
+  | "booking_paid"
+  | "booking_payment_failed"
+  | "booking_cancelled"
+  | "booking_confirmed"
+  | "booking_completed"
+  | "user_registered"
+  | "review_created"
+  | "inquiry_created"
+  | "guide_assigned"
+  | "booking_refunded";
+
+export interface AppNotification {
+  _id: string;
+  recipient: string;
+  type: NotificationType;
+  title: string;
+  message: string;
+  link?: string;
+  read: boolean;
+  createdAt: string;
+}
+
+export type ReviewStatus = "published" | "hidden";
+
+export interface Review {
+  _id: string;
+  user: Pick<User, "_id" | "name" | "picture"> & { email?: string };
+  /** id on public/my lists, populated on the admin list and "me" */
+  tour: string | Pick<Tour, "_id" | "title" | "slug" | "thumbnail">;
+  booking?: string;
+  rating: number;
+  comment: string;
+  status: ReviewStatus;
+  reply?: { message: string; repliedAt: string };
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface ReviewSummary {
+  average: number;
+  count: number;
+  stars: Record<"1" | "2" | "3" | "4" | "5", number>;
+}
+
+export interface ReviewAdminStats {
+  average: number;
+  total: number;
+  hidden: number;
+  unreplied: number;
+}
+
+export const INQUIRY_TOPICS = ["Plan a new trip", "Existing booking", "Group or corporate tour", "Partnership", "Something else"] as const;
+export type InquiryStatus = "new" | "read" | "replied" | "archived";
+
+export interface Inquiry {
+  _id: string;
+  name: string;
+  email: string;
+  topic: (typeof INQUIRY_TOPICS)[number];
+  message: string;
+  status: InquiryStatus;
+  user?: string;
+  reply?: { message: string; repliedAt: string; by?: { _id: string; name: string } };
+  createdAt: string;
+}
+
+/** GET /tour/guide/my-tours */
+export interface GuideTour extends Pick<Tour, "_id" | "title" | "slug" | "thumbnail" | "images" | "location" | "startDate" | "endDate" | "maxGuest" | "departureLocation"> {
+  travelers: number;
+  roster: { bookingId: string; status: BookingStatus; guestCount: number; user: Pick<User, "_id" | "name" | "email" | "phone"> | null }[];
+}
+
+/* ----------------------------- operations ----------------------------- */
+export const VEHICLE_TYPES = ["AC coach", "Non-AC bus", "Microbus", "Jeep (chander gari)", "Launch cabin", "Speedboat", "Sedan"] as const;
+export type VehicleType = (typeof VEHICLE_TYPES)[number];
+export type VehicleStatus = "available" | "on_trip" | "maintenance";
+type TourRef = Pick<Tour, "_id" | "title" | "slug" | "startDate" | "endDate">;
+
+export interface Vehicle {
+  _id: string;
+  name: string;
+  type: VehicleType;
+  plate: string;
+  capacity: number;
+  driverName?: string;
+  driverPhone?: string;
+  base: string;
+  status: VehicleStatus;
+  nextServiceAt?: string;
+  notes?: string;
+  tours: TourRef[];
+}
+
+export interface Departure extends Pick<Tour, "_id" | "title" | "slug" | "startDate" | "endDate" | "departureLocation" | "maxGuest"> {
+  travelers: number;
+  seats: number;
+  covered: boolean;
+  vehicles: Pick<Vehicle, "_id" | "name" | "type" | "plate" | "capacity" | "status" | "driverName" | "driverPhone">[];
+}
+
+export type HotelStatus = "active" | "paused";
+export interface Hotel {
+  _id: string;
+  name: string;
+  division: Pick<Division, "_id" | "name">;
+  location: string;
+  stars: number;
+  ratePerNight: number;
+  roomsContracted: number;
+  contactName?: string;
+  contactPhone?: string;
+  amenities: string[];
+  image?: string;
+  status: HotelStatus;
+  contractEndsAt?: string;
+  tours: TourRef[];
+}
+
+/* ------------------------------- coupons ------------------------------- */
+export type CouponType = "percent" | "fixed";
+
+export interface Coupon {
+  _id: string;
+  code: string;
+  title: string;
+  description?: string;
+  type: CouponType;
+  value: number;
+  maxDiscount?: number;
+  minSpend?: number;
+  startsAt?: string;
+  endsAt?: string;
+  usageLimit?: number;
+  perUserLimit: number;
+  tours: Pick<Tour, "_id" | "title" | "slug">[];
+  divisions: Pick<Division, "_id" | "name">[];
+  isPublic: boolean;
+  active: boolean;
+  /** admin list only */
+  uses?: number;
+  discountGiven?: number;
+}
+
+/** GET /coupon/offers */
+export interface PublicOffer extends Pick<Coupon, "_id" | "code" | "title" | "description" | "type" | "value" | "maxDiscount" | "minSpend" | "endsAt" | "divisions"> {
+  tours: Pick<Tour, "_id" | "title" | "slug" | "thumbnail" | "images">[];
+  spotsLeft: number | null;
+}
+
+export interface PricePreview {
+  subtotal: number;
+  discount: number;
+  total: number;
+  coupon?: { code: string; title: string };
+}

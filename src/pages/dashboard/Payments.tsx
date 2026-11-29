@@ -88,7 +88,7 @@ export default function Payments() {
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {isLoading ? (
-          Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-28 rounded-2xl" />)
+          Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-28 rounded-xl" />)
         ) : (
           <>
             <StatCard label="Collected" value={formatBDT(sum("paid"))} icon={CircleDollarSign} change={stats?.revenue.growth} comparison={`${formatBDT(stats?.revenue.thisMonth ?? 0)} this month`} />
@@ -102,7 +102,7 @@ export default function Payments() {
       {isError ? (
         <QueryError error={error} onRetry={() => refetch()} />
       ) : isLoading ? (
-        <Skeleton className="h-96 rounded-2xl" />
+        <Skeleton className="h-96 rounded-xl" />
       ) : (
         <DataTable
           columns={columns}

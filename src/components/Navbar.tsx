@@ -9,6 +9,7 @@ import { publicNav } from "@/config/public-nav";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
 import { UserMenu } from "./auth/user-menu";
+import { NotificationBell } from "./notification-bell";
 
 /** Pages whose hero is a full-bleed photo, so the navbar starts transparent. */
 const OVERLAY_PAGES = ["/"];
@@ -38,7 +39,7 @@ export default function Navbar() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 md:px-6">
         <Link to="/" className="flex items-center gap-2.5">
           <BrandMark />
-          <span className="text-lg font-semibold tracking-tight">TourPro</span>
+          <span className="font-display text-[1.35rem] leading-none">TourPro</span>
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex">
@@ -70,13 +71,16 @@ export default function Navbar() {
             <ModeToggle variant="ghost" />
           </div>
           {user ? (
-            <UserMenu user={user} />
+            <>
+              <NotificationBell className={cn(overlay && "text-white hover:bg-white/10 hover:text-white")} />
+              <UserMenu user={user} />
+            </>
           ) : (
             <>
               <Button asChild variant="ghost" className={cn("hidden sm:inline-flex", overlay && "text-white hover:bg-white/10 hover:text-white")}>
                 <Link to="/login">Sign in</Link>
               </Button>
-              <Button asChild className="hidden sm:inline-flex">
+              <Button asChild className={cn("hidden sm:inline-flex", overlay && "bg-white text-primary hover:bg-white/90")}>
                 <Link to="/tours">Plan a trip</Link>
               </Button>
             </>

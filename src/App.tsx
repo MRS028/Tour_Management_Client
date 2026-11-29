@@ -3,6 +3,7 @@ import { Outlet, useLocation } from "react-router"
 import CommonLayout from "./components/layout/commonLayout"
 import Navbar from "./components/Navbar"
 import Footer from "./components/layout/Footer"
+import { ChatWidget } from "./components/assistant/chat-widget"
 import { cn } from "./lib/utils"
 
 function App() {
@@ -22,6 +23,7 @@ function App() {
         <Outlet />
       </main>
       <Footer />
+      <ChatWidget />
     </CommonLayout>
   )
 }
