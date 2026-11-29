@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router";
-import { LayoutDashboard, LogOut, Ticket } from "lucide-react";
+import { CalendarCheck, LayoutDashboard, LogOut, Ticket, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -42,6 +42,16 @@ export function UserMenu({ user }: { user: AuthUser }) {
             </Link>
           </DropdownMenuItem>
         )}
+        <DropdownMenuItem asChild>
+          <Link to="/account/bookings">
+            <CalendarCheck /> My bookings
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link to="/account/profile">
+            <UserRound /> Profile
+          </Link>
+        </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link to="/tours">
             <Ticket /> Browse tours

@@ -36,6 +36,17 @@ export const router = createBrowserRouter([
       { path: "payment/success", lazy: () => import("@/pages/public/PaymentResult").then((m) => ({ Component: m.PaymentSuccess })) },
       { path: "payment/fail", lazy: () => import("@/pages/public/PaymentResult").then((m) => ({ Component: m.PaymentFail })) },
       { path: "payment/cancel", lazy: () => import("@/pages/public/PaymentResult").then((m) => ({ Component: m.PaymentCancel })) },
+      // signed-in traveler area
+      {
+        path: "account",
+        lazy: () => import("@/components/account/account-layout").then((m) => ({ Component: m.default })),
+        children: [
+          { index: true, loader: () => redirect("/account/bookings") },
+          { path: "bookings", lazy: () => import("@/pages/account/MyBookings").then((m) => ({ Component: m.default })) },
+          { path: "profile", lazy: () => import("@/pages/account/Profile").then((m) => ({ Component: m.default })) },
+          { path: "security", lazy: () => import("@/pages/account/Security").then((m) => ({ Component: m.default })) },
+        ],
+      },
     ],
   },
   {
